@@ -1,0 +1,208 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../di/providers.dart';
+import '../../../domain/models/cadence.dart';
+import '../../../domain/models/category.dart';
+import '../../../domain/models/expense.dart';
+import '../../home/view_model/home_view_model.dart';
+import '../../settings/view_model/settings_view_model.dart';
+
+class CategoryOptionUi {
+  const CategoryOptionUi({
+    required this.id,
+    required this.label,
+  });
+
+  final String id;
+  final String label;
+}
+
+class ExpenseFormArgs {
+  const ExpenseFormArgs({
+    required this.categories,
+    this.existing,
+  });
+
+  final List<BudgetCategory> categories;
+  final Expense? existing;
+
+  @override
+  bool operator ==(Object other) =>
+      other is ExpenseFormArgs &&
+      other.existing?.id == existing?.id &&
+      other.categories.length == categories.length;
+
+  @override
+  int get hashCode => Object.hash(existing?.id, categories.length);
+}
+
+class ExpenseFormUiState {
+  const ExpenseFormUiState({
+    required this.name,
+    required this.amountText,
+    required this.notes,
+    required this.cadence,
+    required this.categoryId,
+    required this.categoryOptions,
+    required this.isEditing,
+    this.occursOn,
+    this.isSaving = false,
+    this.errorMessage,
+  });
+
+  final String name;
+  final String amountText;
+  final String notes;
+  final Cadence cadence;
+  final String categoryId;
+  final List<CategoryOptionUi> categoryOptions;
+  final DateTime? occursOn;
+  final bool isEditing;
+  final bool isSaving;
+  final String? errorMessage;
+
+  bool get showDatePicker => cadence == Cadence.oneTime;
+
+  ExpenseFormUiState copyWith({
+    String? name,
+    String? amountText,
+    String? notes,
+    Cadence? cadence,
+    String? categoryId,
+    DateTime? occursOn,
+    bool clearOccursOn = false,
+    bool? isSaving,
+    String? errorMessage,
+    bool clearError = false,
+  }) {
+    return ExpenseFormUiState(
+      name: name ?? this.name,
+      amountText: amountText ?? this.amountText,
+      notes: notes ?? this.notes,
+      cadence: cadence ?? this.cadence,
+      categoryId: categoryId ?? this.categoryId,
+      categoryOptions: categoryOptions,
+      occursOn: clearOccursOn ? null : (occursOn ?? this.occursOn),
+      isEditing: isEditing,
+      isSaving: isSaving ?? this.isSaving,
+      errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+    );
+  }
+}
+
+final expenseFormViewModelProvider = StateNotifierProvider.autoDispose
+    .family<ExpenseFormViewModel, ExpenseFormUiState, ExpenseFormArgs>(
+  (ref, args) => ExpenseFormViewModel(ref, args),
+);
+
+class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
+  ExpenseFormViewModel(this._ref, ExpenseFormArgs args)
+      : _existing = args.existing,
+        super(_initial(args));
+
+  final Ref _ref;
+  final Expense? _existing;
+
+  static ExpenseFormUiState _initial(ExpenseFormArgs args) {
+    final options = _options(args.categories);
+    final existing = args.existing;
+    return ExpenseFormUiState(
+      name: existing?.name ?? '',
+      amountText:
+          existing == null ? '' : existing.amount.toStringAsFixed(2),
+      notes: existing?.notes ?? '',
+      cadence: existing?.cadence ?? Cadence.monthly,
+      categoryId: existing?.categoryId ?? options.first.id,
+      categoryOptions: options,
+      occursOn: existing?.occursOn,
+      isEditing: existing != null,
+    );
+  }
+
+  static List<CategoryOptionUi> _options(List<BudgetCategory> categories) {
+    final tops = categories.where((c) => c.isTopLevel).toList();
+    final items = <CategoryOptionUi>[];
+    for (final top in tops) {
+      items.add(CategoryOptionUi(id: top.id, label: top.name));
+      for (final child in categories.where((c) => c.parentId == top.id)) {
+        items.add(
+          CategoryOptionUi(
+            id: child.id,
+            label: '${top.name} → ${child.name}',
+          ),
+        );
+      }
+    }
+    return items;
+  }
+
+  void setName(String value) => state = state.copyWith(name: value);
+  void setAmountText(String value) => state = state.copyWith(amountText: value);
+  void setNotes(String value) => state = state.copyWith(notes: value);
+  void setCadence(Cadence value) => state = state.copyWith(cadence: value);
+  void setCategoryId(String value) =>
+      state = state.copyWith(categoryId: value);
+  void setOccursOn(DateTime? value) => state = state.copyWith(
+        occursOn: value,
+        clearOccursOn: value == null,
+      );
+
+  String? validateName(String? value) {
+    final l10n = _ref.read(appLocalizationsProvider);
+    return (value == null || value.trim().isEmpty) ? l10n.required : null;
+  }
+
+  String? validateAmount(String? value) {
+    final l10n = _ref.read(appLocalizationsProvider);
+    final parsed = double.tryParse(value ?? '');
+    if (parsed == null) return l10n.amountInvalid;
+    if (parsed < 0) return l10n.amountNegative;
+    return null;
+  }
+
+  Future<bool> save() async {
+    final l10n = _ref.read(appLocalizationsProvider);
+    final amount = double.tryParse(state.amountText);
+    if (amount == null) {
+      state = state.copyWith(errorMessage: l10n.amountInvalid);
+      return false;
+    }
+    if (state.cadence == Cadence.oneTime && state.occursOn == null) {
+      state = state.copyWith(errorMessage: l10n.oneTimeNeedsDate);
+      return false;
+    }
+
+    state = state.copyWith(isSaving: true, clearError: true);
+    try {
+      final repo = _ref.read(expenseRepositoryProvider);
+      if (_existing == null) {
+        await repo.create(
+          categoryId: state.categoryId,
+          name: state.name.trim(),
+          amount: amount,
+          cadence: state.cadence.apiValue,
+          occursOn: state.occursOn,
+          notes: state.notes.trim(),
+        );
+      } else {
+        await repo.update(
+          _existing.copyWith(
+            categoryId: state.categoryId,
+            name: state.name.trim(),
+            amount: amount,
+            cadence: state.cadence,
+            occursOn: state.occursOn,
+            notes: state.notes.trim(),
+            clearOccursOn: state.occursOn == null,
+          ),
+        );
+      }
+      _ref.invalidate(expensesModelProvider);
+      state = state.copyWith(isSaving: false);
+      return true;
+    } catch (e) {
+      state = state.copyWith(isSaving: false, errorMessage: e.toString());
+      return false;
+    }
+  }
+}
