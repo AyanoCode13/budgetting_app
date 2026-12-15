@@ -7,6 +7,7 @@ class SpendTransaction {
     required this.spentOn,
     this.expenseId,
     this.notes,
+    this.receiptPath,
   });
 
   final String id;
@@ -17,24 +18,42 @@ class SpendTransaction {
   final String? expenseId;
   final String? notes;
 
+  /// Relative filename under the local receipts directory (device-only).
+  final String? receiptPath;
+
   factory SpendTransaction.fromJson(Map<String, dynamic> json) {
     return SpendTransaction(
       id: json['id'] as String,
-      userId: json['user_id'] as String,
+      // Optimistic local rows may omit user_id until sync.
+      userId: (json['user_id'] as String?) ?? '',
       categoryId: json['category_id'] as String,
       amount: _toDouble(json['amount']),
       spentOn: DateTime.parse(json['spent_on'] as String),
       expenseId: json['expense_id'] as String?,
       notes: json['notes'] as String?,
+      receiptPath: json['receipt_path'] as String?,
     );
   }
 
-  Map<String, dynamic> toInsertJson() => {
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'user_id': userId,
+        'category_id': categoryId,
+        'amount': amount,
+        'spent_on': _formatDate(spentOn),
+        'expense_id': expenseId,
+        'notes': notes,
+        'receipt_path': receiptPath,
+      };
+
+  Map<String, dynamic> toInsertJson({bool includeId = false}) => {
+        if (includeId) 'id': id,
         'category_id': categoryId,
         'amount': amount,
         'spent_on': _formatDate(spentOn),
         'expense_id': ?expenseId,
         if (notes != null && notes!.isNotEmpty) 'notes': notes,
+        'receipt_path': ?receiptPath,
       };
 
   Map<String, dynamic> toUpdateJson() => {
@@ -43,6 +62,7 @@ class SpendTransaction {
         'spent_on': _formatDate(spentOn),
         'expense_id': expenseId,
         'notes': notes,
+        'receipt_path': receiptPath,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
 
@@ -54,8 +74,10 @@ class SpendTransaction {
     DateTime? spentOn,
     String? expenseId,
     String? notes,
+    String? receiptPath,
     bool clearExpenseId = false,
     bool clearNotes = false,
+    bool clearReceiptPath = false,
   }) {
     return SpendTransaction(
       id: id ?? this.id,
@@ -65,6 +87,8 @@ class SpendTransaction {
       spentOn: spentOn ?? this.spentOn,
       expenseId: clearExpenseId ? null : (expenseId ?? this.expenseId),
       notes: clearNotes ? null : (notes ?? this.notes),
+      receiptPath:
+          clearReceiptPath ? null : (receiptPath ?? this.receiptPath),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:budgeting_app/domain/models/cadence.dart';
 import 'package:budgeting_app/domain/models/category.dart';
 import 'package:budgeting_app/domain/models/expense.dart';
 import 'package:budgeting_app/domain/models/income_source.dart';
+import 'package:budgeting_app/domain/models/saving_contribution.dart';
 import 'package:budgeting_app/domain/models/saving_goal.dart';
 import 'package:budgeting_app/domain/models/spend_transaction.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -91,6 +92,7 @@ void main() {
         categories: categories,
         month: month,
         budgetLookbackStart: month,
+        rolloverUsesActuals: false,
       );
 
       expect(summary.totalIncome, 5000);
@@ -164,6 +166,7 @@ void main() {
         categories: categories,
         month: april,
         budgetLookbackStart: month,
+        rolloverUsesActuals: false,
       );
 
       final groceries = summary.categoryBreakdown
@@ -203,6 +206,7 @@ void main() {
         categories: cats,
         month: april,
         budgetLookbackStart: month,
+        rolloverUsesActuals: false,
       );
 
       final groceries = summary.categoryBreakdown.first;
@@ -289,6 +293,143 @@ void main() {
         savingForMonth(goal, DateTime(2026, 1)),
         closeTo(50 * 52 / 12, 0.001),
       );
+    });
+  });
+
+  group('budget rollover from actuals', () {
+    test('rolls unspent from logged spend, not the plan', () {
+      final april = DateTime(2026, 4, 1);
+      final summary = buildBudgetSummary(
+        incomes: const [],
+        expenses: [
+          const Expense(
+            id: 'e2',
+            userId: 'u1',
+            categoryId: 'groc',
+            name: 'Food plan',
+            amount: 400,
+            cadence: Cadence.monthly,
+          ),
+        ],
+        categories: [
+          const BudgetCategory(
+            id: 'groc',
+            userId: 'u1',
+            name: 'Groceries',
+            sortOrder: 0,
+            monthlyBudget: 500,
+          ),
+        ],
+        transactions: [
+          SpendTransaction(
+            id: 't1',
+            userId: 'u1',
+            categoryId: 'groc',
+            amount: 300,
+            spentOn: DateTime(2026, 3, 10),
+          ),
+          SpendTransaction(
+            id: 't2',
+            userId: 'u1',
+            categoryId: 'groc',
+            amount: 250,
+            spentOn: DateTime(2026, 4, 5),
+          ),
+        ],
+        month: april,
+        budgetLookbackStart: DateTime(2026, 3, 1),
+        rolloverUsesActuals: true,
+      );
+
+      final groceries = summary.categoryBreakdown.single;
+      // March actual 300 → 200 unspent → April budget 700; remaining vs April actual 250
+      expect(groceries.budget, 700);
+      expect(groceries.rollover, 200);
+      expect(groceries.amount, 400);
+      expect(groceries.actualAmount, 250);
+      expect(groceries.remaining, 450);
+    });
+
+    test('with no logs, full base rolls forward each month', () {
+      final april = DateTime(2026, 4, 1);
+      final summary = buildBudgetSummary(
+        incomes: const [],
+        expenses: [
+          const Expense(
+            id: 'e2',
+            userId: 'u1',
+            categoryId: 'groc',
+            name: 'Food plan',
+            amount: 400,
+            cadence: Cadence.monthly,
+          ),
+        ],
+        categories: [
+          const BudgetCategory(
+            id: 'groc',
+            userId: 'u1',
+            name: 'Groceries',
+            sortOrder: 0,
+            monthlyBudget: 500,
+          ),
+        ],
+        month: april,
+        budgetLookbackStart: DateTime(2026, 3, 1),
+        rolloverUsesActuals: true,
+      );
+
+      final groceries = summary.categoryBreakdown.single;
+      // March actual 0 → 500 unspent → April 1000
+      expect(groceries.budget, 1000);
+      expect(groceries.rollover, 500);
+      expect(groceries.remaining, 1000);
+    });
+  });
+
+  group('saving progress', () {
+    test('sums contributions and computes progress ratio', () {
+      final contributions = [
+        SavingContribution(
+          id: 'c1',
+          userId: 'u1',
+          goalId: 'g1',
+          amount: 100,
+          contributedOn: DateTime(2026, 1, 5),
+        ),
+        SavingContribution(
+          id: 'c2',
+          userId: 'u1',
+          goalId: 'g1',
+          amount: 50,
+          contributedOn: DateTime(2026, 2, 1),
+        ),
+        SavingContribution(
+          id: 'c3',
+          userId: 'u1',
+          goalId: 'g2',
+          amount: 999,
+          contributedOn: DateTime(2026, 2, 1),
+        ),
+      ];
+
+      expect(
+        savingContributedTotal(goalId: 'g1', contributions: contributions),
+        150,
+      );
+      expect(
+        savingContributedInMonth(
+          goalId: 'g1',
+          contributions: contributions,
+          month: DateTime(2026, 2),
+        ),
+        50,
+      );
+      expect(
+        savingProgressRatio(contributed: 150, targetAmount: 500),
+        closeTo(0.3, 0.0001),
+      );
+      expect(savingProgressRatio(contributed: 150, targetAmount: null), isNull);
+      expect(savingProgressRatio(contributed: 150, targetAmount: 0), isNull);
     });
   });
 

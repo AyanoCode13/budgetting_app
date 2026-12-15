@@ -77,10 +77,18 @@
   "add": "Adaugă",
   "cancel": "Anulează",
   "delete": "Șterge",
+  "undo": "Anulează",
+  "categoryDeleted": "„{name}” a fost ștearsă",
+  "itemDeleted": "„{name}” a fost șters/ștearsă",
+  "contributionDeleted": "Contribuție ștearsă",
+  "couldNotDeleteCategory": "Nu s-a putut șterge categoria: {error}",
+  "couldNotDelete": "Nu s-a putut șterge: {error}",
   "deleteCategoryTitle": "Ștergi categoria?",
   "deleteCategoryBody": "Ștergi \"{name}\"? Cheltuielile care o folosesc trebuie eliminate mai întâi.",
   "account": "Cont",
   "settings": "Setări",
+  "budgetRolloverUsesActuals": "Reportează bugetele din cheltuieli reale",
+  "budgetRolloverUsesActualsHelp": "Envelope-urile necheltuite folosesc cheltuielile înregistrate. Dezactivează pentru a raporta din plan.",
   "settingsSubtitle": "Limbă și monedă",
   "language": "Limbă",
   "currency": "Monedă",
@@ -115,7 +123,7 @@
   "notificationsEnabled": "Notificările sunt activate. Reminder-ele vor fi programate.",
   "notificationsDenied": "Permisiunea pentru notificări a fost refuzată.",
   "savings": "Economii",
-  "savingsSubtitle": "Obiective și contribuții periodice",
+  "savingsSubtitle": "Obiective, contribuții înregistrate și progres spre țintă",
   "savingsPlanned": "Economii (planificate)",
   "addSavingGoal": "Adaugă obiectiv de economisire",
   "editSavingGoal": "Editează obiectiv",
@@ -130,6 +138,30 @@
       "amount": { "type": "String" }
     }
   },
+  "logContribution": "Înregistrează contribuție",
+  "editContribution": "Editează contribuția",
+  "logContributionHint": "Înregistrează banii puși deoparte pentru acest obiectiv.",
+  "contributedOn": "Data contribuției",
+  "savingProgress": "{contributed} din {target} · {percent}%",
+  "@savingProgress": {
+    "placeholders": {
+      "contributed": { "type": "String" },
+      "target": { "type": "String" },
+      "percent": { "type": "int" }
+    }
+  },
+  "savingContributed": "Contribuit {amount}",
+  "@savingContributed": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "savingMoreContributions": "+{count} în plus",
+  "@savingMoreContributions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "actualSpend": "Cheltuieli reale",
   "actualSpendSubtitle": "Înregistrează cheltuielile reale față de plan",
   "actualVsPlanned": "Real vs planificat",
@@ -140,6 +172,12 @@
   "logSpend": "Înregistrează cheltuială",
   "editSpend": "Editează cheltuiala",
   "logSpendHint": "Înregistrează ce ai cheltuit efectiv luna aceasta.",
+  "logSpendFor": "Pentru {name}",
+  "@logSpendFor": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "spendEntry": "Cheltuială",
   "spentOn": "Data cheltuielii",
   "linkPlannedExpenseOptional": "Leagă de cheltuiala planificată (opțional)",
@@ -150,5 +188,73 @@
       "planned": { "type": "String" },
       "actual": { "type": "String" }
     }
-  }
+  },
+  "markAsPaid": "Marchează ca plătit",
+  "markedAsPaid": "{name} marcat ca plătit",
+  "@markedAsPaid": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "spendPending": "În așteptare sincronizare",
+  "spendSyncFailed": "Nu s-a putut sincroniza cheltuiala: {error}",
+  "@spendSyncFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "exportCsv": "Export CSV",
+  "exportCsvSubtitle": "Descarcă cheltuielile reale pentru taxe sau foi de calcul",
+  "exportCsvHelp": "Exportă cheltuielile înregistrate pe o lună sau pe un an ca fișier CSV.",
+  "exportMonth": "Lună",
+  "exportYear": "An",
+  "exportDownload": "Descarcă",
+  "exportStillLoading": "Datele încă se încarcă. Încearcă din nou imediat.",
+  "exportCsvSubject": "Export cheltuieli Budget — {period}",
+  "@exportCsvSubject": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
+  "searchSpendHint": "Caută cheltuieli",
+  "searchExpensesHint": "Caută cheltuieli planificate",
+  "noSearchResults": "Niciun rezultat",
+  "theme": "Temă",
+  "themeSystem": "Sistem",
+  "themeLight": "Deschisă",
+  "themeDark": "Întunecată",
+  "backupData": "Backup",
+  "backupDataSubtitle": "Partajează o copie JSON a tuturor datelor",
+  "backupShareSubject": "Backup Budget",
+  "backupSuccess": "Backup pregătit pentru partajare",
+  "backupInProgress": "Se pregătește backup-ul…",
+  "restoreData": "Restaurare",
+  "restoreDataSubtitle": "Unește un backup JSON în acest cont după id",
+  "restoreConfirm": "Backup-ul se unește în contul autentificat (upsert după id). Rândurile absente din fișier rămân. Reîncercarea e sigură dacă cade rețeaua. Continui?",
+  "restoreSuccess": "Backup restaurat",
+  "appLockTitle": "Blocare aplicație",
+  "appLockSubtitle": "Introdu PIN-ul pentru a continua",
+  "appLockSettingsHelp": "Cere PIN sau biometrie la revenirea în aplicație",
+  "appLockPinLabel": "PIN",
+  "appLockPinConfirm": "Confirmă PIN",
+  "appLockPinToDisable": "PIN actual",
+  "appLockPinInvalid": "PIN-ul trebuie să aibă 4–8 cifre",
+  "appLockPinMismatch": "PIN-urile nu coincid",
+  "appLockWrongPin": "PIN incorect",
+  "appLockUnlock": "Deblochează",
+  "appLockUseBiometric": "Folosește biometria",
+  "appLockBiometricReason": "Deblochează Budget",
+  "appLockEnableBiometric": "Permite biometria",
+  "appLockEnable": "Activează blocarea",
+  "appLockDisable": "Dezactivează blocarea",
+  "appLockEnabled": "Blocare activată",
+  "appLockDisabled": "Blocare dezactivată",
+  "receipt": "Chitanță",
+  "receiptAttached": "Chitanță atașată",
+  "scanReceipt": "Scanează chitanța",
+  "chooseReceipt": "Alege foto",
+  "removeReceipt": "Elimină chitanța",
+  "receiptAmountDetected": "Sumă detectată: {amount}",
+  "receiptAmountNotFound": "Chitanță salvată — introdu suma manual",
+  "receiptScanFailed": "Nu s-a putut scana chitanța: {error}"
 }

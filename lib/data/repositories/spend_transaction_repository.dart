@@ -20,10 +20,13 @@ class SpendTransactionRepository {
     required String categoryId,
     required double amount,
     required DateTime spentOn,
+    String? id,
     String? expenseId,
     String? notes,
+    String? receiptPath,
   }) async {
     final body = {
+      if (id != null) 'id': id,
       'category_id': categoryId,
       'amount': amount,
       'spent_on':
@@ -32,6 +35,7 @@ class SpendTransactionRepository {
           '${spentOn.day.toString().padLeft(2, '0')}',
       'expense_id': ?expenseId,
       if (notes != null && notes.isNotEmpty) 'notes': notes,
+      'receipt_path': ?receiptPath,
     };
     final rows = await _api.insert('spend_transactions', body);
     return SpendTransaction.fromJson(rows.first);
@@ -55,5 +59,12 @@ class SpendTransactionRepository {
         'id': 'eq.$id',
       },
     );
+  }
+
+  /// Re-insert/update with the same id (for undo delete).
+  Future<SpendTransaction> restore(SpendTransaction transaction) async {
+    final body = transaction.toCacheJson()..remove('user_id');
+    final rows = await _api.upsert('spend_transactions', body);
+    return SpendTransaction.fromJson(rows.first);
   }
 }

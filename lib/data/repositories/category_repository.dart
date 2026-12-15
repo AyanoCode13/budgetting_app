@@ -52,6 +52,21 @@ class CategoryRepository {
     );
   }
 
+  /// Re-insert/update a category with the same id (for undo delete).
+  Future<BudgetCategory> restore(BudgetCategory category) async {
+    final rows = await _api.upsert(
+      'categories',
+      {
+        'id': category.id,
+        'name': category.name,
+        'sort_order': category.sortOrder,
+        'parent_id': category.parentId,
+        'monthly_budget': category.monthlyBudget,
+      },
+    );
+    return BudgetCategory.fromJson(rows.first);
+  }
+
   Future<void> seedDefaultsIfNeeded() async {
     final existing = await list();
     if (existing.isNotEmpty) return;

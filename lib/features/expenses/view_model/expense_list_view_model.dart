@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../l10n/cadence_l10n.dart';
 import '../../home/view_model/home_view_model.dart';
 import '../../settings/view_model/settings_view_model.dart';
+import '../../spend/view_model/spend_transactions_controller.dart';
 
 class ExpenseListItemUi {
   const ExpenseListItemUi({
@@ -35,12 +36,16 @@ class ExpenseListUiState {
   const ExpenseListUiState({
     required this.groups,
     required this.categories,
+    this.query = '',
     this.errorMessage,
+    this.undoMessage,
   });
 
   final AsyncValue<List<ExpenseGroupUi>> groups;
   final List<BudgetCategory> categories;
+  final String query;
   final String? errorMessage;
+  final String? undoMessage;
 
   bool get hasCategories => categories.isNotEmpty;
 }
@@ -66,23 +71,102 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
   }
 
   final Ref _ref;
+  Expense? _pendingDeletion;
+  /// Receipt relative paths to remove after snackbar dismiss (not on Undo).
+  List<String> _pendingReceiptPaths = const [];
+
+  void setQuery(String value) {
+    state = ExpenseListUiState(
+      groups: state.groups,
+      categories: state.categories,
+      query: value,
+      errorMessage: state.errorMessage,
+      undoMessage: state.undoMessage,
+    );
+    _rebuild();
+  }
 
   Future<void> refresh() async {
     _ref.invalidate(expensesModelProvider);
     _ref.invalidate(categoriesModelProvider);
   }
 
-  Future<void> delete(String id) async {
+  /// Deletes immediately; call [undoDelete] from the snackbar action.
+  Future<bool> delete(String id) async {
+    final l10n = _ref.read(appLocalizationsProvider);
+    final expenses = _ref.read(expensesModelProvider).valueOrNull ?? const [];
+    Expense? target;
+    for (final e in expenses) {
+      if (e.id == id) {
+        target = e;
+        break;
+      }
+    }
+    if (target == null) return false;
+
+    // Capture receipt paths before FK SET NULL clears expense_id on spends.
+    final linkedReceipts = _ref
+        .read(spendTransactionsControllerProvider)
+        .transactions
+        .where((tx) => tx.expenseId == id)
+        .map((tx) => tx.receiptPath)
+        .whereType<String>()
+        .where((p) => p.isNotEmpty)
+        .toList();
+
     try {
       await _ref.read(expenseRepositoryProvider).delete(id);
+      _pendingDeletion = target;
+      _pendingReceiptPaths = linkedReceipts;
+      _ref.invalidate(expensesModelProvider);
+      await _ref.read(reminderSchedulerProvider).rescheduleAll();
+      state = ExpenseListUiState(
+        groups: state.groups,
+        categories: state.categories,
+        query: state.query,
+        undoMessage: l10n.itemDeleted(target.name),
+      );
+      return true;
+    } catch (e) {
+      _pendingDeletion = null;
+      _pendingReceiptPaths = const [];
+      state = ExpenseListUiState(
+        groups: state.groups,
+        categories: state.categories,
+        query: state.query,
+        errorMessage: l10n.couldNotDelete(e.toString()),
+      );
+      return false;
+    }
+  }
+
+  Future<void> undoDelete() async {
+    final pending = _pendingDeletion;
+    if (pending == null) return;
+    _pendingDeletion = null;
+    _pendingReceiptPaths = const [];
+    try {
+      await _ref.read(expenseRepositoryProvider).restore(pending);
       _ref.invalidate(expensesModelProvider);
       await _ref.read(reminderSchedulerProvider).rescheduleAll();
     } catch (e) {
       state = ExpenseListUiState(
         groups: state.groups,
         categories: state.categories,
+        query: state.query,
         errorMessage: e.toString(),
       );
+    }
+  }
+
+  void clearPendingDeletion() {
+    final paths = _pendingReceiptPaths;
+    _pendingDeletion = null;
+    _pendingReceiptPaths = const [];
+    if (paths.isNotEmpty) {
+      _ref
+          .read(spendTransactionsControllerProvider.notifier)
+          .deleteReceiptFiles(paths);
     }
   }
 
@@ -90,6 +174,17 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
     state = ExpenseListUiState(
       groups: state.groups,
       categories: state.categories,
+      query: state.query,
+      undoMessage: state.undoMessage,
+    );
+  }
+
+  void clearUndoMessage() {
+    state = ExpenseListUiState(
+      groups: state.groups,
+      categories: state.categories,
+      query: state.query,
+      errorMessage: state.errorMessage,
     );
   }
 
@@ -99,11 +194,17 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
     final categories = categoriesAsync.valueOrNull ?? const <BudgetCategory>[];
     final settings = _ref.read(settingsViewModelProvider);
     final l10n = _ref.read(appLocalizationsProvider);
+    final query = state.query;
+    final errorMessage = state.errorMessage;
+    final undoMessage = state.undoMessage;
 
     if (expensesAsync.isLoading || categoriesAsync.isLoading) {
       state = ExpenseListUiState(
         groups: const AsyncValue.loading(),
         categories: categories,
+        query: query,
+        errorMessage: errorMessage,
+        undoMessage: undoMessage,
       );
       return;
     }
@@ -111,6 +212,9 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
       state = ExpenseListUiState(
         groups: AsyncValue.error(expensesAsync.error!, StackTrace.current),
         categories: categories,
+        query: query,
+        errorMessage: errorMessage,
+        undoMessage: undoMessage,
       );
       return;
     }
@@ -118,6 +222,9 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
       state = ExpenseListUiState(
         groups: AsyncValue.error(categoriesAsync.error!, StackTrace.current),
         categories: categories,
+        query: query,
+        errorMessage: errorMessage,
+        undoMessage: undoMessage,
       );
       return;
     }
@@ -129,9 +236,13 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
           categories,
           settings: settings,
           l10n: l10n,
+          query: query,
         ),
       ),
       categories: categories,
+      query: query,
+      errorMessage: errorMessage,
+      undoMessage: undoMessage,
     );
   }
 
@@ -140,7 +251,9 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
     List<BudgetCategory> categories, {
     required SettingsUiState settings,
     required AppLocalizations l10n,
+    String query = '',
   }) {
+    final needle = query.trim().toLowerCase();
     final byId = {for (final c in categories) c.id: c};
     final grouped = <String, List<Expense>>{};
     for (final expense in expenses) {
@@ -156,8 +269,11 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
         return an.compareTo(bn);
       });
 
-    return keys.map((topId) {
-      final items = grouped[topId]!.map((item) {
+    final groups = <ExpenseGroupUi>[];
+    for (final topId in keys) {
+      final groupTitle = byId[topId]?.name ?? 'Other';
+      final items = <ExpenseListItemUi>[];
+      for (final item in grouped[topId]!) {
         final cat = byId[item.categoryId];
         final subLabel = cat?.parentId == null ? null : cat?.name;
         final monthly = monthlyEquivalent(item.amount, item.cadence);
@@ -168,13 +284,20 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
           if (item.cadence != Cadence.monthly)
             '${settings.money(monthly)}${l10n.perMonth}',
         ].join(' · ');
-        return ExpenseListItemUi(expense: item, subtitle: subtitle);
-      }).toList();
-
-      return ExpenseGroupUi(
-        title: byId[topId]?.name ?? 'Other',
-        items: items,
-      );
-    }).toList();
+        if (needle.isNotEmpty) {
+          final haystack = [
+            item.name,
+            subtitle,
+            groupTitle,
+            item.notes ?? '',
+          ].join(' ').toLowerCase();
+          if (!haystack.contains(needle)) continue;
+        }
+        items.add(ExpenseListItemUi(expense: item, subtitle: subtitle));
+      }
+      if (items.isEmpty) continue;
+      groups.add(ExpenseGroupUi(title: groupTitle, items: items));
+    }
+    return groups;
   }
 }

@@ -43,6 +43,20 @@ class Expense {
     );
   }
 
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'user_id': userId,
+        'category_id': categoryId,
+        'name': name,
+        'amount': amount,
+        'cadence': cadence.apiValue,
+        'occurs_on': occursOn == null ? null : _formatDate(occursOn!),
+        'notes': notes,
+        'time_sensitive': timeSensitive,
+        'notify_days_before': notifyDaysBefore,
+        'due_day': dueDay,
+      };
+
   Map<String, dynamic> toInsertJson() => {
         'category_id': categoryId,
         'name': name,

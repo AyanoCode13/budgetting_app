@@ -564,6 +564,42 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get delete;
 
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @categoryDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted'**
+  String categoryDeleted(String name);
+
+  /// No description provided for @itemDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" deleted'**
+  String itemDeleted(String name);
+
+  /// No description provided for @contributionDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Contribution deleted'**
+  String get contributionDeleted;
+
+  /// No description provided for @couldNotDeleteCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete category: {error}'**
+  String couldNotDeleteCategory(String error);
+
+  /// No description provided for @couldNotDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete: {error}'**
+  String couldNotDelete(String error);
+
   /// No description provided for @deleteCategoryTitle.
   ///
   /// In en, this message translates to:
@@ -587,6 +623,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
+
+  /// No description provided for @budgetRolloverUsesActuals.
+  ///
+  /// In en, this message translates to:
+  /// **'Roll budgets from actual spend'**
+  String get budgetRolloverUsesActuals;
+
+  /// No description provided for @budgetRolloverUsesActualsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Unspent category envelopes use logged spend. Turn off to roll from the plan instead.'**
+  String get budgetRolloverUsesActualsHelp;
 
   /// No description provided for @settingsSubtitle.
   ///
@@ -795,7 +843,7 @@ abstract class AppLocalizations {
   /// No description provided for @savingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Goals and periodic contributions'**
+  /// **'Goals, logged contributions, and progress to target'**
   String get savingsSubtitle;
 
   /// No description provided for @savingsPlanned.
@@ -851,6 +899,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Target {amount}'**
   String savingGoalTarget(String amount);
+
+  /// No description provided for @logContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Log contribution'**
+  String get logContribution;
+
+  /// No description provided for @editContribution.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit contribution'**
+  String get editContribution;
+
+  /// No description provided for @logContributionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log money you’ve set aside toward this goal.'**
+  String get logContributionHint;
+
+  /// No description provided for @contributedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Date contributed'**
+  String get contributedOn;
+
+  /// No description provided for @savingProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{contributed} of {target} · {percent}%'**
+  String savingProgress(String contributed, String target, int percent);
+
+  /// No description provided for @savingContributed.
+  ///
+  /// In en, this message translates to:
+  /// **'Contributed {amount}'**
+  String savingContributed(String amount);
+
+  /// No description provided for @savingMoreContributions.
+  ///
+  /// In en, this message translates to:
+  /// **'+{count} more'**
+  String savingMoreContributions(int count);
 
   /// No description provided for @actualSpend.
   ///
@@ -912,6 +1002,12 @@ abstract class AppLocalizations {
   /// **'Log what you actually spent this month.'**
   String get logSpendHint;
 
+  /// No description provided for @logSpendFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String logSpendFor(String name);
+
   /// No description provided for @spendEntry.
   ///
   /// In en, this message translates to:
@@ -941,6 +1037,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Planned {planned} · Actual {actual}'**
   String plannedVsActual(String planned, String actual);
+
+  /// No description provided for @markAsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as paid'**
+  String get markAsPaid;
+
+  /// No description provided for @markedAsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked {name} as paid'**
+  String markedAsPaid(String name);
+
+  /// No description provided for @spendPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending sync'**
+  String get spendPending;
+
+  /// No description provided for @spendSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sync spend: {error}'**
+  String spendSyncFailed(String error);
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportCsvSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download actual spend for taxes or spreadsheets'**
+  String get exportCsvSubtitle;
+
+  /// No description provided for @exportCsvHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports logged spend for a month or full year as a CSV file.'**
+  String get exportCsvHelp;
+
+  /// No description provided for @exportMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get exportMonth;
+
+  /// No description provided for @exportYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get exportYear;
+
+  /// No description provided for @exportDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get exportDownload;
+
+  /// No description provided for @exportStillLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Still loading spend data. Try again in a moment.'**
+  String get exportStillLoading;
+
+  /// No description provided for @exportCsvSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget spend export — {period}'**
+  String exportCsvSubject(String period);
+
+  /// No description provided for @searchSpendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search spend'**
+  String get searchSpendHint;
+
+  /// No description provided for @searchExpensesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search expenses'**
+  String get searchExpensesHint;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get noSearchResults;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @backupData.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get backupData;
+
+  /// No description provided for @backupDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a JSON copy of all your budget data'**
+  String get backupDataSubtitle;
+
+  /// No description provided for @backupShareSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget backup'**
+  String get backupShareSubject;
+
+  /// No description provided for @backupSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup ready to share'**
+  String get backupSuccess;
+
+  /// No description provided for @backupInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing backup…'**
+  String get backupInProgress;
+
+  /// No description provided for @restoreData.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restoreData;
+
+  /// No description provided for @restoreDataSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge a backup JSON into this account by id'**
+  String get restoreDataSubtitle;
+
+  /// No description provided for @restoreConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This merges the backup into your signed-in account (upsert by id). Existing rows not in the file are kept. Retry is safe if the network drops. Continue?'**
+  String get restoreConfirm;
+
+  /// No description provided for @restoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup restored'**
+  String get restoreSuccess;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your PIN to continue'**
+  String get appLockSubtitle;
+
+  /// No description provided for @appLockSettingsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Require PIN or biometrics when returning to the app'**
+  String get appLockSettingsHelp;
+
+  /// No description provided for @appLockPinLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN'**
+  String get appLockPinLabel;
+
+  /// No description provided for @appLockPinConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm PIN'**
+  String get appLockPinConfirm;
+
+  /// No description provided for @appLockPinToDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Current PIN'**
+  String get appLockPinToDisable;
+
+  /// No description provided for @appLockPinInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'PIN must be 4–8 digits'**
+  String get appLockPinInvalid;
+
+  /// No description provided for @appLockPinMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'PINs do not match'**
+  String get appLockPinMismatch;
+
+  /// No description provided for @appLockWrongPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN'**
+  String get appLockWrongPin;
+
+  /// No description provided for @appLockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get appLockUnlock;
+
+  /// No description provided for @appLockUseBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Use biometrics'**
+  String get appLockUseBiometric;
+
+  /// No description provided for @appLockBiometricReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Budget'**
+  String get appLockBiometricReason;
+
+  /// No description provided for @appLockEnableBiometric.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow biometrics'**
+  String get appLockEnableBiometric;
+
+  /// No description provided for @appLockEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable app lock'**
+  String get appLockEnable;
+
+  /// No description provided for @appLockDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable app lock'**
+  String get appLockDisable;
+
+  /// No description provided for @appLockEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock enabled'**
+  String get appLockEnabled;
+
+  /// No description provided for @appLockDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock disabled'**
+  String get appLockDisabled;
+
+  /// No description provided for @receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt'**
+  String get receipt;
+
+  /// No description provided for @receiptAttached.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt attached'**
+  String get receiptAttached;
+
+  /// No description provided for @scanReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan receipt'**
+  String get scanReceipt;
+
+  /// No description provided for @chooseReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get chooseReceipt;
+
+  /// No description provided for @removeReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove receipt'**
+  String get removeReceipt;
+
+  /// No description provided for @receiptAmountDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount detected: {amount}'**
+  String receiptAmountDetected(String amount);
+
+  /// No description provided for @receiptAmountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt saved — enter the amount manually'**
+  String get receiptAmountNotFound;
+
+  /// No description provided for @receiptScanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not scan receipt: {error}'**
+  String receiptScanFailed(String error);
 }
 
 class _AppLocalizationsDelegate

@@ -31,6 +31,16 @@ class SavingGoal {
     );
   }
 
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'user_id': userId,
+        'name': name,
+        'target_amount': targetAmount,
+        'periodic_amount': periodicAmount,
+        'cadence': cadence.apiValue,
+        'target_date': targetDate == null ? null : _formatDate(targetDate!),
+      };
+
   Map<String, dynamic> toInsertJson() => {
         'name': name,
         if (targetAmount != null) 'target_amount': targetAmount,

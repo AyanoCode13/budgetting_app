@@ -57,4 +57,11 @@ class IncomeRepository {
       },
     );
   }
+
+  /// Re-insert/update with the same id (for undo delete).
+  Future<IncomeSource> restore(IncomeSource source) async {
+    final body = source.toCacheJson()..remove('user_id');
+    final rows = await _api.upsert('income_sources', body);
+    return IncomeSource.fromJson(rows.first);
+  }
 }

@@ -31,6 +31,16 @@ class IncomeSource {
     );
   }
 
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'user_id': userId,
+        'name': name,
+        'amount': amount,
+        'cadence': cadence.apiValue,
+        'category_id': categoryId,
+        'starts_on': startsOn == null ? null : _formatDate(startsOn!),
+      };
+
   Map<String, dynamic> toInsertJson() => {
         'name': name,
         'amount': amount,

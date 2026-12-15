@@ -77,10 +77,18 @@
   "add": "Ajouter",
   "cancel": "Annuler",
   "delete": "Supprimer",
+  "undo": "Annuler",
+  "categoryDeleted": "« {name} » supprimée",
+  "itemDeleted": "« {name} » supprimé(e)",
+  "contributionDeleted": "Contribution supprimée",
+  "couldNotDeleteCategory": "Impossible de supprimer la catégorie : {error}",
+  "couldNotDelete": "Impossible de supprimer : {error}",
   "deleteCategoryTitle": "Supprimer la catégorie ?",
   "deleteCategoryBody": "Supprimer « {name} » ? Les dépenses associées doivent d'abord être retirées.",
   "account": "Compte",
   "settings": "Paramètres",
+  "budgetRolloverUsesActuals": "Reporter les budgets selon les dépenses réelles",
+  "budgetRolloverUsesActualsHelp": "Les enveloppes non dépensées utilisent les dépenses enregistrées. Désactiver pour reporter selon le plan.",
   "settingsSubtitle": "Langue et devise",
   "language": "Langue",
   "currency": "Devise",
@@ -115,7 +123,7 @@
   "notificationsEnabled": "Notifications activées. Les rappels seront planifiés.",
   "notificationsDenied": "L’autorisation de notification a été refusée.",
   "savings": "Épargne",
-  "savingsSubtitle": "Objectifs et contributions périodiques",
+  "savingsSubtitle": "Objectifs, contributions enregistrées et progression",
   "savingsPlanned": "Épargne (prévue)",
   "addSavingGoal": "Ajouter un objectif d’épargne",
   "editSavingGoal": "Modifier l’objectif",
@@ -130,6 +138,30 @@
       "amount": { "type": "String" }
     }
   },
+  "logContribution": "Enregistrer une contribution",
+  "editContribution": "Modifier la contribution",
+  "logContributionHint": "Enregistrez l’argent mis de côté pour cet objectif.",
+  "contributedOn": "Date de contribution",
+  "savingProgress": "{contributed} sur {target} · {percent}%",
+  "@savingProgress": {
+    "placeholders": {
+      "contributed": { "type": "String" },
+      "target": { "type": "String" },
+      "percent": { "type": "int" }
+    }
+  },
+  "savingContributed": "Contribué {amount}",
+  "@savingContributed": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "savingMoreContributions": "+{count} de plus",
+  "@savingMoreContributions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "actualSpend": "Dépenses réelles",
   "actualSpendSubtitle": "Enregistrer les dépenses réelles par rapport au plan",
   "actualVsPlanned": "Réel vs prévu",
@@ -140,6 +172,12 @@
   "logSpend": "Enregistrer une dépense",
   "editSpend": "Modifier la dépense",
   "logSpendHint": "Enregistrez ce que vous avez vraiment dépensé ce mois-ci.",
+  "logSpendFor": "Pour {name}",
+  "@logSpendFor": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "spendEntry": "Dépense",
   "spentOn": "Date de dépense",
   "linkPlannedExpenseOptional": "Lier une dépense prévue (facultatif)",
@@ -150,5 +188,73 @@
       "planned": { "type": "String" },
       "actual": { "type": "String" }
     }
-  }
+  },
+  "markAsPaid": "Marquer comme payé",
+  "markedAsPaid": "{name} marqué comme payé",
+  "@markedAsPaid": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "spendPending": "En attente de sync",
+  "spendSyncFailed": "Impossible de synchroniser la dépense : {error}",
+  "@spendSyncFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "exportCsv": "Exporter en CSV",
+  "exportCsvSubtitle": "Télécharger les dépenses réelles pour impôts ou tableurs",
+  "exportCsvHelp": "Exporte les dépenses enregistrées pour un mois ou une année en fichier CSV.",
+  "exportMonth": "Mois",
+  "exportYear": "Année",
+  "exportDownload": "Télécharger",
+  "exportStillLoading": "Les données se chargent encore. Réessayez dans un instant.",
+  "exportCsvSubject": "Export dépenses Budget — {period}",
+  "@exportCsvSubject": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
+  "searchSpendHint": "Rechercher une dépense",
+  "searchExpensesHint": "Rechercher une dépense prévue",
+  "noSearchResults": "Aucun résultat",
+  "theme": "Thème",
+  "themeSystem": "Système",
+  "themeLight": "Clair",
+  "themeDark": "Sombre",
+  "backupData": "Sauvegarde",
+  "backupDataSubtitle": "Partager une copie JSON de toutes vos données",
+  "backupShareSubject": "Sauvegarde Budget",
+  "backupSuccess": "Sauvegarde prête à partager",
+  "backupInProgress": "Préparation de la sauvegarde…",
+  "restoreData": "Restaurer",
+  "restoreDataSubtitle": "Fusionner un JSON de sauvegarde dans ce compte par id",
+  "restoreConfirm": "La sauvegarde sera fusionnée dans le compte connecté (upsert par id). Les lignes absentes du fichier sont conservées. En cas de coupure réseau, un nouvel essai est sûr. Continuer ?",
+  "restoreSuccess": "Sauvegarde restaurée",
+  "appLockTitle": "Verrouillage",
+  "appLockSubtitle": "Saisissez votre code PIN pour continuer",
+  "appLockSettingsHelp": "Exiger un PIN ou la biométrie au retour dans l'app",
+  "appLockPinLabel": "PIN",
+  "appLockPinConfirm": "Confirmer le PIN",
+  "appLockPinToDisable": "PIN actuel",
+  "appLockPinInvalid": "Le PIN doit contenir 4 à 8 chiffres",
+  "appLockPinMismatch": "Les PIN ne correspondent pas",
+  "appLockWrongPin": "PIN incorrect",
+  "appLockUnlock": "Déverrouiller",
+  "appLockUseBiometric": "Utiliser la biométrie",
+  "appLockBiometricReason": "Déverrouiller Budget",
+  "appLockEnableBiometric": "Autoriser la biométrie",
+  "appLockEnable": "Activer le verrouillage",
+  "appLockDisable": "Désactiver le verrouillage",
+  "appLockEnabled": "Verrouillage activé",
+  "appLockDisabled": "Verrouillage désactivé",
+  "receipt": "Reçu",
+  "receiptAttached": "Reçu joint",
+  "scanReceipt": "Scanner le reçu",
+  "chooseReceipt": "Choisir une photo",
+  "removeReceipt": "Supprimer le reçu",
+  "receiptAmountDetected": "Montant détecté : {amount}",
+  "receiptAmountNotFound": "Reçu enregistré — saisissez le montant",
+  "receiptScanFailed": "Impossible de lire le reçu : {error}"
 }

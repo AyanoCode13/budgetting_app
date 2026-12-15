@@ -28,7 +28,7 @@ class CategoryBreakdown {
   /// Effective budget for the month: base + rollover. Null = no budget.
   final double? budget;
 
-  /// budget - planned spend. Null = no budget.
+  /// budget − spend used for envelopes (actual or planned). Null = no budget.
   final double? remaining;
 
   /// actualAmount - planned amount (positive = over plan).

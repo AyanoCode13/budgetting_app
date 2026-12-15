@@ -21,6 +21,30 @@ class IncomeCategoriesView extends ConsumerWidget {
         );
         vm.clearError();
       }
+
+      final undo = next.undoMessage;
+      if (undo != null && undo != previous?.undoMessage) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+              SnackBar(
+                content: Text(undo),
+                action: SnackBarAction(
+                  label: l10n.undo,
+                  onPressed: () {
+                    vm.undoDelete();
+                  },
+                ),
+              ),
+            )
+            .closed
+            .then((reason) {
+          if (reason != SnackBarClosedReason.action) {
+            vm.clearPendingDeletion();
+          }
+        });
+        vm.clearUndoMessage();
+      }
     });
 
     return Scaffold(
@@ -47,26 +71,7 @@ class IncomeCategoriesView extends ConsumerWidget {
                 trailing: IconButton(
                   tooltip: l10n.delete,
                   icon: const Icon(Icons.delete_outline),
-                  onPressed: () async {
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Text(l10n.deleteIncomeCategoryTitle),
-                        content: Text(l10n.deleteIncomeCategoryBody(item.name)),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, false),
-                            child: Text(l10n.cancel),
-                          ),
-                          FilledButton(
-                            onPressed: () => Navigator.pop(context, true),
-                            child: Text(l10n.delete),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirmed == true) await vm.delete(item.id);
-                  },
+                  onPressed: () => vm.delete(item.id),
                 ),
               );
             },

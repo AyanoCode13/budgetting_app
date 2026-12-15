@@ -261,6 +261,32 @@ class AppLocalizationsRo extends AppLocalizations {
   String get delete => 'Șterge';
 
   @override
+  String get undo => 'Anulează';
+
+  @override
+  String categoryDeleted(String name) {
+    return '„$name” a fost ștearsă';
+  }
+
+  @override
+  String itemDeleted(String name) {
+    return '„$name” a fost șters/ștearsă';
+  }
+
+  @override
+  String get contributionDeleted => 'Contribuție ștearsă';
+
+  @override
+  String couldNotDeleteCategory(String error) {
+    return 'Nu s-a putut șterge categoria: $error';
+  }
+
+  @override
+  String couldNotDelete(String error) {
+    return 'Nu s-a putut șterge: $error';
+  }
+
+  @override
   String get deleteCategoryTitle => 'Ștergi categoria?';
 
   @override
@@ -273,6 +299,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get settings => 'Setări';
+
+  @override
+  String get budgetRolloverUsesActuals =>
+      'Reportează bugetele din cheltuieli reale';
+
+  @override
+  String get budgetRolloverUsesActualsHelp =>
+      'Envelope-urile necheltuite folosesc cheltuielile înregistrate. Dezactivează pentru a raporta din plan.';
 
   @override
   String get settingsSubtitle => 'Limbă și monedă';
@@ -399,7 +433,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get savings => 'Economii';
 
   @override
-  String get savingsSubtitle => 'Obiective și contribuții periodice';
+  String get savingsSubtitle =>
+      'Obiective, contribuții înregistrate și progres spre țintă';
 
   @override
   String get savingsPlanned => 'Economii (planificate)';
@@ -430,6 +465,34 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String savingGoalTarget(String amount) {
     return 'Țintă $amount';
+  }
+
+  @override
+  String get logContribution => 'Înregistrează contribuție';
+
+  @override
+  String get editContribution => 'Editează contribuția';
+
+  @override
+  String get logContributionHint =>
+      'Înregistrează banii puși deoparte pentru acest obiectiv.';
+
+  @override
+  String get contributedOn => 'Data contribuției';
+
+  @override
+  String savingProgress(String contributed, String target, int percent) {
+    return '$contributed din $target · $percent%';
+  }
+
+  @override
+  String savingContributed(String amount) {
+    return 'Contribuit $amount';
+  }
+
+  @override
+  String savingMoreContributions(int count) {
+    return '+$count în plus';
   }
 
   @override
@@ -466,6 +529,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Înregistrează ce ai cheltuit efectiv luna aceasta.';
 
   @override
+  String logSpendFor(String name) {
+    return 'Pentru $name';
+  }
+
+  @override
   String get spendEntry => 'Cheltuială';
 
   @override
@@ -481,5 +549,180 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String plannedVsActual(String planned, String actual) {
     return 'Planificat $planned · Real $actual';
+  }
+
+  @override
+  String get markAsPaid => 'Marchează ca plătit';
+
+  @override
+  String markedAsPaid(String name) {
+    return '$name marcat ca plătit';
+  }
+
+  @override
+  String get spendPending => 'În așteptare sincronizare';
+
+  @override
+  String spendSyncFailed(String error) {
+    return 'Nu s-a putut sincroniza cheltuiala: $error';
+  }
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get exportCsvSubtitle =>
+      'Descarcă cheltuielile reale pentru taxe sau foi de calcul';
+
+  @override
+  String get exportCsvHelp =>
+      'Exportă cheltuielile înregistrate pe o lună sau pe un an ca fișier CSV.';
+
+  @override
+  String get exportMonth => 'Lună';
+
+  @override
+  String get exportYear => 'An';
+
+  @override
+  String get exportDownload => 'Descarcă';
+
+  @override
+  String get exportStillLoading =>
+      'Datele încă se încarcă. Încearcă din nou imediat.';
+
+  @override
+  String exportCsvSubject(String period) {
+    return 'Export cheltuieli Budget — $period';
+  }
+
+  @override
+  String get searchSpendHint => 'Caută cheltuieli';
+
+  @override
+  String get searchExpensesHint => 'Caută cheltuieli planificate';
+
+  @override
+  String get noSearchResults => 'Niciun rezultat';
+
+  @override
+  String get theme => 'Temă';
+
+  @override
+  String get themeSystem => 'Sistem';
+
+  @override
+  String get themeLight => 'Deschisă';
+
+  @override
+  String get themeDark => 'Întunecată';
+
+  @override
+  String get backupData => 'Backup';
+
+  @override
+  String get backupDataSubtitle => 'Partajează o copie JSON a tuturor datelor';
+
+  @override
+  String get backupShareSubject => 'Backup Budget';
+
+  @override
+  String get backupSuccess => 'Backup pregătit pentru partajare';
+
+  @override
+  String get backupInProgress => 'Se pregătește backup-ul…';
+
+  @override
+  String get restoreData => 'Restaurare';
+
+  @override
+  String get restoreDataSubtitle =>
+      'Unește un backup JSON în acest cont după id';
+
+  @override
+  String get restoreConfirm =>
+      'Backup-ul se unește în contul autentificat (upsert după id). Rândurile absente din fișier rămân. Reîncercarea e sigură dacă cade rețeaua. Continui?';
+
+  @override
+  String get restoreSuccess => 'Backup restaurat';
+
+  @override
+  String get appLockTitle => 'Blocare aplicație';
+
+  @override
+  String get appLockSubtitle => 'Introdu PIN-ul pentru a continua';
+
+  @override
+  String get appLockSettingsHelp =>
+      'Cere PIN sau biometrie la revenirea în aplicație';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinConfirm => 'Confirmă PIN';
+
+  @override
+  String get appLockPinToDisable => 'PIN actual';
+
+  @override
+  String get appLockPinInvalid => 'PIN-ul trebuie să aibă 4–8 cifre';
+
+  @override
+  String get appLockPinMismatch => 'PIN-urile nu coincid';
+
+  @override
+  String get appLockWrongPin => 'PIN incorect';
+
+  @override
+  String get appLockUnlock => 'Deblochează';
+
+  @override
+  String get appLockUseBiometric => 'Folosește biometria';
+
+  @override
+  String get appLockBiometricReason => 'Deblochează Budget';
+
+  @override
+  String get appLockEnableBiometric => 'Permite biometria';
+
+  @override
+  String get appLockEnable => 'Activează blocarea';
+
+  @override
+  String get appLockDisable => 'Dezactivează blocarea';
+
+  @override
+  String get appLockEnabled => 'Blocare activată';
+
+  @override
+  String get appLockDisabled => 'Blocare dezactivată';
+
+  @override
+  String get receipt => 'Chitanță';
+
+  @override
+  String get receiptAttached => 'Chitanță atașată';
+
+  @override
+  String get scanReceipt => 'Scanează chitanța';
+
+  @override
+  String get chooseReceipt => 'Alege foto';
+
+  @override
+  String get removeReceipt => 'Elimină chitanța';
+
+  @override
+  String receiptAmountDetected(String amount) {
+    return 'Sumă detectată: $amount';
+  }
+
+  @override
+  String get receiptAmountNotFound => 'Chitanță salvată — introdu suma manual';
+
+  @override
+  String receiptScanFailed(String error) {
+    return 'Nu s-a putut scana chitanța: $error';
   }
 }

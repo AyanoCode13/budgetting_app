@@ -65,4 +65,11 @@ class ExpenseRepository {
       },
     );
   }
+
+  /// Re-insert/update with the same id (for undo delete).
+  Future<Expense> restore(Expense expense) async {
+    final body = expense.toCacheJson()..remove('user_id');
+    final rows = await _api.upsert('expenses', body);
+    return Expense.fromJson(rows.first);
+  }
 }

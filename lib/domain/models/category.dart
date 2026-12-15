@@ -32,6 +32,15 @@ class BudgetCategory {
     );
   }
 
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'user_id': userId,
+        'name': name,
+        'sort_order': sortOrder,
+        'parent_id': parentId,
+        'monthly_budget': monthlyBudget,
+      };
+
   Map<String, dynamic> toInsertJson() => {
         'name': name,
         'sort_order': sortOrder,

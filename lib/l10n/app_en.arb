@@ -113,6 +113,32 @@
   "add": "Add",
   "cancel": "Cancel",
   "delete": "Delete",
+  "undo": "Undo",
+  "categoryDeleted": "\"{name}\" deleted",
+  "@categoryDeleted": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "itemDeleted": "\"{name}\" deleted",
+  "@itemDeleted": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "contributionDeleted": "Contribution deleted",
+  "couldNotDeleteCategory": "Could not delete category: {error}",
+  "@couldNotDeleteCategory": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "couldNotDelete": "Could not delete: {error}",
+  "@couldNotDelete": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
   "deleteCategoryTitle": "Delete category?",
   "deleteCategoryBody": "Delete \"{name}\"? Expenses using it must be removed first.",
   "@deleteCategoryBody": {
@@ -122,6 +148,8 @@
   },
   "account": "Account",
   "settings": "Settings",
+  "budgetRolloverUsesActuals": "Roll budgets from actual spend",
+  "budgetRolloverUsesActualsHelp": "Unspent category envelopes use logged spend. Turn off to roll from the plan instead.",
   "settingsSubtitle": "Language and currency",
   "language": "Language",
   "currency": "Currency",
@@ -182,7 +210,7 @@
   "notificationsEnabled": "Notifications enabled. Reminders will be scheduled.",
   "notificationsDenied": "Notification permission was denied.",
   "savings": "Savings",
-  "savingsSubtitle": "Goals and periodic contributions",
+  "savingsSubtitle": "Goals, logged contributions, and progress to target",
   "savingsPlanned": "Savings (planned)",
   "addSavingGoal": "Add saving goal",
   "editSavingGoal": "Edit saving goal",
@@ -197,6 +225,30 @@
       "amount": { "type": "String" }
     }
   },
+  "logContribution": "Log contribution",
+  "editContribution": "Edit contribution",
+  "logContributionHint": "Log money you’ve set aside toward this goal.",
+  "contributedOn": "Date contributed",
+  "savingProgress": "{contributed} of {target} · {percent}%",
+  "@savingProgress": {
+    "placeholders": {
+      "contributed": { "type": "String" },
+      "target": { "type": "String" },
+      "percent": { "type": "int" }
+    }
+  },
+  "savingContributed": "Contributed {amount}",
+  "@savingContributed": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "savingMoreContributions": "+{count} more",
+  "@savingMoreContributions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "actualSpend": "Actual spend",
   "actualSpendSubtitle": "Log real spending against your plan",
   "actualVsPlanned": "Actual vs planned",
@@ -207,6 +259,12 @@
   "logSpend": "Log spend",
   "editSpend": "Edit spend",
   "logSpendHint": "Log what you actually spent this month.",
+  "logSpendFor": "For {name}",
+  "@logSpendFor": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "spendEntry": "Spend",
   "spentOn": "Date spent",
   "linkPlannedExpenseOptional": "Link planned expense (optional)",
@@ -216,6 +274,84 @@
     "placeholders": {
       "planned": { "type": "String" },
       "actual": { "type": "String" }
+    }
+  },
+  "markAsPaid": "Mark as paid",
+  "markedAsPaid": "Marked {name} as paid",
+  "@markedAsPaid": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "spendPending": "Pending sync",
+  "spendSyncFailed": "Could not sync spend: {error}",
+  "@spendSyncFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "exportCsv": "Export CSV",
+  "exportCsvSubtitle": "Download actual spend for taxes or spreadsheets",
+  "exportCsvHelp": "Exports logged spend for a month or full year as a CSV file.",
+  "exportMonth": "Month",
+  "exportYear": "Year",
+  "exportDownload": "Download",
+  "exportStillLoading": "Still loading spend data. Try again in a moment.",
+  "exportCsvSubject": "Budget spend export — {period}",
+  "@exportCsvSubject": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
+  "searchSpendHint": "Search spend",
+  "searchExpensesHint": "Search expenses",
+  "noSearchResults": "No matches",
+  "theme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "backupData": "Backup",
+  "backupDataSubtitle": "Share a JSON copy of all your budget data",
+  "backupShareSubject": "Budget backup",
+  "backupSuccess": "Backup ready to share",
+  "backupInProgress": "Preparing backup…",
+  "restoreData": "Restore",
+  "restoreDataSubtitle": "Merge a backup JSON into this account by id",
+  "restoreConfirm": "This merges the backup into your signed-in account (upsert by id). Existing rows not in the file are kept. Retry is safe if the network drops. Continue?",
+  "restoreSuccess": "Backup restored",
+  "appLockTitle": "App lock",
+  "appLockSubtitle": "Enter your PIN to continue",
+  "appLockSettingsHelp": "Require PIN or biometrics when returning to the app",
+  "appLockPinLabel": "PIN",
+  "appLockPinConfirm": "Confirm PIN",
+  "appLockPinToDisable": "Current PIN",
+  "appLockPinInvalid": "PIN must be 4–8 digits",
+  "appLockPinMismatch": "PINs do not match",
+  "appLockWrongPin": "Incorrect PIN",
+  "appLockUnlock": "Unlock",
+  "appLockUseBiometric": "Use biometrics",
+  "appLockBiometricReason": "Unlock Budget",
+  "appLockEnableBiometric": "Allow biometrics",
+  "appLockEnable": "Enable app lock",
+  "appLockDisable": "Disable app lock",
+  "appLockEnabled": "App lock enabled",
+  "appLockDisabled": "App lock disabled",
+  "receipt": "Receipt",
+  "receiptAttached": "Receipt attached",
+  "scanReceipt": "Scan receipt",
+  "chooseReceipt": "Choose photo",
+  "removeReceipt": "Remove receipt",
+  "receiptAmountDetected": "Amount detected: {amount}",
+  "@receiptAmountDetected": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "receiptAmountNotFound": "Receipt saved — enter the amount manually",
+  "receiptScanFailed": "Could not scan receipt: {error}",
+  "@receiptScanFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
     }
   }
 }

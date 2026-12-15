@@ -1,5 +1,9 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../domain/models/category.dart';
 import '../../../domain/models/expense.dart';
@@ -14,11 +18,13 @@ class SpendFormView extends ConsumerStatefulWidget {
     required this.categories,
     required this.expenses,
     this.existing,
+    this.prefillExpense,
   });
 
   final List<BudgetCategory> categories;
   final List<Expense> expenses;
   final SpendTransaction? existing;
+  final Expense? prefillExpense;
 
   @override
   ConsumerState<SpendFormView> createState() => _SpendFormViewState();
@@ -37,10 +43,13 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
       categories: widget.categories,
       expenses: widget.expenses,
       existing: widget.existing,
+      prefillExpense: widget.prefillExpense,
     );
     final existing = widget.existing;
+    final prefill = widget.prefillExpense;
+    final initialAmount = existing?.amount ?? prefill?.amount;
     _amount = TextEditingController(
-      text: existing == null ? '' : existing.amount.toStringAsFixed(2),
+      text: initialAmount == null ? '' : initialAmount.toStringAsFixed(2),
     );
     _notes = TextEditingController(text: existing?.notes ?? '');
   }
@@ -66,6 +75,17 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
           SnackBar(content: Text(message)),
         );
       }
+      final info = next.infoMessage;
+      if (info != null && info != previous?.infoMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(info)),
+        );
+        vm.clearInfo();
+      }
+      if (next.amountText != previous?.amountText &&
+          next.amountText != _amount.text) {
+        _amount.text = next.amountText;
+      }
     });
 
     return Padding(
@@ -81,6 +101,15 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
                 ui.isEditing ? l10n.editSpend : l10n.logSpend,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
+              if (widget.prefillExpense != null && !ui.isEditing) ...[
+                const SizedBox(height: 4),
+                Text(
+                  l10n.logSpendFor(widget.prefillExpense!.name),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
               const SizedBox(height: 16),
               AmountField(controller: _amount),
               const SizedBox(height: 12),
@@ -143,7 +172,17 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
                     ),
                   ),
                 ],
-                onChanged: vm.setExpenseId,
+                onChanged: (value) {
+                  vm.setExpenseId(value);
+                  if (value != null && _amount.text.trim().isEmpty) {
+                    for (final expense in widget.expenses) {
+                      if (expense.id == value) {
+                        _amount.text = expense.amount.toStringAsFixed(2);
+                        break;
+                      }
+                    }
+                  }
+                },
               ),
               const SizedBox(height: 12),
               TextFormField(
@@ -155,9 +194,65 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
                 onChanged: vm.setNotes,
                 maxLines: 2,
               ),
+              const SizedBox(height: 12),
+              Text(
+                l10n.receipt,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 8),
+              if (ui.receiptAbsolutePath != null && !kIsWeb)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.file(
+                    File(ui.receiptAbsolutePath!),
+                    height: 140,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
+                )
+              else if (ui.hasReceipt)
+                Text(
+                  l10n.receiptAttached,
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: ui.isScanning || ui.isSaving
+                        ? null
+                        : () => vm.scanReceipt(ImageSource.camera),
+                    icon: ui.isScanning
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.photo_camera_outlined),
+                    label: Text(l10n.scanReceipt),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: ui.isScanning || ui.isSaving
+                        ? null
+                        : () => vm.scanReceipt(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(l10n.chooseReceipt),
+                  ),
+                  if (ui.hasReceipt)
+                    TextButton.icon(
+                      onPressed: ui.isScanning || ui.isSaving
+                          ? null
+                          : () => vm.removeReceipt(),
+                      icon: const Icon(Icons.delete_outline),
+                      label: Text(l10n.removeReceipt),
+                    ),
+                ],
+              ),
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: ui.isSaving
+                onPressed: ui.isSaving || ui.isScanning
                     ? null
                     : () async {
                         if (!_formKey.currentState!.validate()) return;

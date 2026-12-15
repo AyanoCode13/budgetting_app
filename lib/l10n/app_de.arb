@@ -77,10 +77,18 @@
   "add": "Hinzufügen",
   "cancel": "Abbrechen",
   "delete": "Löschen",
+  "undo": "Rückgängig",
+  "categoryDeleted": "\"{name}\" gelöscht",
+  "itemDeleted": "\"{name}\" gelöscht",
+  "contributionDeleted": "Beitrag gelöscht",
+  "couldNotDeleteCategory": "Kategorie konnte nicht gelöscht werden: {error}",
+  "couldNotDelete": "Löschen fehlgeschlagen: {error}",
   "deleteCategoryTitle": "Kategorie löschen?",
   "deleteCategoryBody": "\"{name}\" löschen? Zugehörige Ausgaben müssen zuerst entfernt werden.",
   "account": "Konto",
   "settings": "Einstellungen",
+  "budgetRolloverUsesActuals": "Budgets aus Ist-Ausgaben übertragen",
+  "budgetRolloverUsesActualsHelp": "Unverbrauchte Kategorie-Envelopes nutzen erfasste Ausgaben. Aus = Übertragung aus dem Plan.",
   "settingsSubtitle": "Sprache und Währung",
   "language": "Sprache",
   "currency": "Währung",
@@ -115,7 +123,7 @@
   "notificationsEnabled": "Benachrichtigungen aktiviert. Erinnerungen werden geplant.",
   "notificationsDenied": "Benachrichtigungsberechtigung wurde verweigert.",
   "savings": "Sparen",
-  "savingsSubtitle": "Ziele und regelmäßige Beiträge",
+  "savingsSubtitle": "Ziele, erfasste Beiträge und Fortschritt zum Ziel",
   "savingsPlanned": "Sparen (geplant)",
   "addSavingGoal": "Sparziel hinzufügen",
   "editSavingGoal": "Sparziel bearbeiten",
@@ -130,6 +138,30 @@
       "amount": { "type": "String" }
     }
   },
+  "logContribution": "Beitrag erfassen",
+  "editContribution": "Beitrag bearbeiten",
+  "logContributionHint": "Erfasse Geld, das du für dieses Ziel zurückgelegt hast.",
+  "contributedOn": "Beitragsdatum",
+  "savingProgress": "{contributed} von {target} · {percent}%",
+  "@savingProgress": {
+    "placeholders": {
+      "contributed": { "type": "String" },
+      "target": { "type": "String" },
+      "percent": { "type": "int" }
+    }
+  },
+  "savingContributed": "Eingezahlt {amount}",
+  "@savingContributed": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "savingMoreContributions": "+{count} weitere",
+  "@savingMoreContributions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "actualSpend": "Tatsächliche Ausgaben",
   "actualSpendSubtitle": "Reale Ausgaben gegen den Plan erfassen",
   "actualVsPlanned": "Ist vs. Plan",
@@ -140,6 +172,12 @@
   "logSpend": "Ausgabe erfassen",
   "editSpend": "Ausgabe bearbeiten",
   "logSpendHint": "Erfasse, was du diesen Monat wirklich ausgegeben hast.",
+  "logSpendFor": "Für {name}",
+  "@logSpendFor": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "spendEntry": "Ausgabe",
   "spentOn": "Ausgabedatum",
   "linkPlannedExpenseOptional": "Geplante Ausgabe verknüpfen (optional)",
@@ -150,5 +188,73 @@
       "planned": { "type": "String" },
       "actual": { "type": "String" }
     }
-  }
+  },
+  "markAsPaid": "Als bezahlt markieren",
+  "markedAsPaid": "{name} als bezahlt markiert",
+  "@markedAsPaid": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "spendPending": "Wartet auf Sync",
+  "spendSyncFailed": "Ausgabe konnte nicht synchronisiert werden: {error}",
+  "@spendSyncFailed": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "exportCsv": "CSV exportieren",
+  "exportCsvSubtitle": "Ist-Ausgaben für Steuern oder Tabellen herunterladen",
+  "exportCsvHelp": "Exportiert erfasste Ausgaben für einen Monat oder ein ganzes Jahr als CSV.",
+  "exportMonth": "Monat",
+  "exportYear": "Jahr",
+  "exportDownload": "Herunterladen",
+  "exportStillLoading": "Ausgabendaten laden noch. Bitte gleich nochmal versuchen.",
+  "exportCsvSubject": "Budget Ausgabenexport — {period}",
+  "@exportCsvSubject": {
+    "placeholders": {
+      "period": { "type": "String" }
+    }
+  },
+  "searchSpendHint": "Ausgaben suchen",
+  "searchExpensesHint": "Geplante Ausgaben suchen",
+  "noSearchResults": "Keine Treffer",
+  "theme": "Design",
+  "themeSystem": "System",
+  "themeLight": "Hell",
+  "themeDark": "Dunkel",
+  "backupData": "Sicherung",
+  "backupDataSubtitle": "JSON-Kopie aller Budgetdaten teilen",
+  "backupShareSubject": "Budget-Sicherung",
+  "backupSuccess": "Sicherung bereit zum Teilen",
+  "backupInProgress": "Sicherung wird vorbereitet…",
+  "restoreData": "Wiederherstellen",
+  "restoreDataSubtitle": "Backup-JSON per ID in dieses Konto mergen",
+  "restoreConfirm": "Das Backup wird in dein angemeldetes Konto gemerged (Upsert per ID). Zeilen, die nicht in der Datei sind, bleiben. Bei Netzwerkabbruch ist ein erneuter Versuch sicher. Fortfahren?",
+  "restoreSuccess": "Backup wiederhergestellt",
+  "appLockTitle": "App-Sperre",
+  "appLockSubtitle": "PIN eingeben, um fortzufahren",
+  "appLockSettingsHelp": "PIN oder Biometrie beim Zurückkehren zur App verlangen",
+  "appLockPinLabel": "PIN",
+  "appLockPinConfirm": "PIN bestätigen",
+  "appLockPinToDisable": "Aktuelle PIN",
+  "appLockPinInvalid": "PIN muss 4–8 Ziffern haben",
+  "appLockPinMismatch": "PINs stimmen nicht überein",
+  "appLockWrongPin": "Falsche PIN",
+  "appLockUnlock": "Entsperren",
+  "appLockUseBiometric": "Biometrie nutzen",
+  "appLockBiometricReason": "Budget entsperren",
+  "appLockEnableBiometric": "Biometrie erlauben",
+  "appLockEnable": "App-Sperre aktivieren",
+  "appLockDisable": "App-Sperre deaktivieren",
+  "appLockEnabled": "App-Sperre aktiviert",
+  "appLockDisabled": "App-Sperre deaktiviert",
+  "receipt": "Beleg",
+  "receiptAttached": "Beleg angehängt",
+  "scanReceipt": "Beleg scannen",
+  "chooseReceipt": "Foto wählen",
+  "removeReceipt": "Beleg entfernen",
+  "receiptAmountDetected": "Betrag erkannt: {amount}",
+  "receiptAmountNotFound": "Beleg gespeichert — Betrag manuell eingeben",
+  "receiptScanFailed": "Beleg konnte nicht gelesen werden: {error}"
 }

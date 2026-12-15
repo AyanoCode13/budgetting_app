@@ -30,6 +30,7 @@ List<MonthTrendPoint> buildSpendTrend({
   required DateTime endMonth,
   List<SavingGoal> savingGoals = const [],
   List<SpendTransaction> transactions = const [],
+  bool rolloverUsesActuals = true,
   int monthCount = 6,
 }) {
   final end = monthStart(endMonth);
@@ -42,6 +43,7 @@ List<MonthTrendPoint> buildSpendTrend({
       categories: categories,
       savingGoals: savingGoals,
       transactions: transactions,
+      rolloverUsesActuals: rolloverUsesActuals,
       month: month,
     );
     points.add(

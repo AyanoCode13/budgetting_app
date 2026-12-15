@@ -1,5 +1,7 @@
 import 'models/cadence.dart';
 import 'models/expense.dart';
+import 'models/spend_transaction.dart';
+import 'spend_occurrence.dart';
 
 class DueSoonItem {
   const DueSoonItem({
@@ -87,10 +89,13 @@ DateTime? notifyAtFor(Expense expense, DateTime from) {
 }
 
 /// Expenses that are time-sensitive and due within [windowDays] (inclusive).
+///
+/// When [transactions] is provided, occurrences already marked paid are omitted.
 List<DueSoonItem> dueSoon(
   List<Expense> expenses,
   DateTime now, {
   int windowDays = 14,
+  List<SpendTransaction> transactions = const [],
 }) {
   final today = _dateOnly(now);
   final items = <DueSoonItem>[];
@@ -101,6 +106,10 @@ List<DueSoonItem> dueSoon(
     if (due == null) continue;
     final daysUntil = due.difference(today).inDays;
     if (daysUntil < 0 || daysUntil > windowDays) continue;
+    if (transactions.isNotEmpty &&
+        isOccurrencePaid(expense, due, transactions)) {
+      continue;
+    }
     final notifyAt = due.subtract(
       Duration(days: expense.notifyDaysBefore ?? 0),
     );

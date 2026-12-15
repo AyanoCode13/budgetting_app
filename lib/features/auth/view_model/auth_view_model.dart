@@ -104,6 +104,7 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
       }
     } catch (_) {}
     await _ref.read(authRepositoryProvider).signOut();
+    await _ref.read(entityListCacheProvider).clearAll();
     state = const AsyncValue.data(null);
   }
 

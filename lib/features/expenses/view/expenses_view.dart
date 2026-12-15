@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/models/expense.dart';
+import '../../../domain/reminder_math.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/list_search_field.dart';
+import '../../spend/view/show_log_spend_sheet.dart';
+import '../../spend/view_model/spend_transactions_controller.dart';
 import '../view_model/expense_list_view_model.dart';
 import 'expense_form_view.dart';
 
@@ -23,6 +27,30 @@ class ExpensesView extends ConsumerWidget {
         );
         vm.clearError();
       }
+
+      final undo = next.undoMessage;
+      if (undo != null && undo != previous?.undoMessage) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+              SnackBar(
+                content: Text(undo),
+                action: SnackBarAction(
+                  label: l10n.undo,
+                  onPressed: () {
+                    vm.undoDelete();
+                  },
+                ),
+              ),
+            )
+            .closed
+            .then((reason) {
+          if (reason != SnackBarClosedReason.action) {
+            vm.clearPendingDeletion();
+          }
+        });
+        vm.clearUndoMessage();
+      }
     });
 
     return Scaffold(
@@ -31,48 +59,120 @@ class ExpensesView extends ConsumerWidget {
         onPressed: () => _openForm(context, ref),
         child: const Icon(Icons.add),
       ),
-      body: ui.groups.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text(l10n.errorGeneric(e.toString()))),
-        data: (groups) {
-          if (groups.isEmpty) {
-            return Center(child: Text(l10n.addExpenseHint));
-          }
-          return ListView.builder(
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
-            itemCount: groups.length,
-            itemBuilder: (context, index) {
-              final group = groups[index];
-              return ExpansionTile(
-                initiallyExpanded: true,
-                title: Text(group.title),
-                children: group.items
-                    .map(
-                      (item) => ListTile(
-                        leading: item.expense.timeSensitive
-                            ? Icon(
-                                Icons.notifications_active_outlined,
-                                color: Theme.of(context).colorScheme.primary,
-                              )
-                            : null,
-                        title: Text(item.expense.name),
-                        subtitle: Text(item.subtitle),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => vm.delete(item.expense.id),
-                        ),
-                        onTap: () => _openForm(
-                          context,
-                          ref,
-                          existing: item.expense,
-                        ),
-                      ),
-                    )
-                    .toList(),
-              );
-            },
-          );
-        },
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: ListSearchField(
+              hintText: l10n.searchExpensesHint,
+              initialQuery: ui.query,
+              onChanged: vm.setQuery,
+            ),
+          ),
+          Expanded(
+            child: ui.groups.when(
+              loading: () =>
+                  const Center(child: CircularProgressIndicator()),
+              error: (e, _) =>
+                  Center(child: Text(l10n.errorGeneric(e.toString()))),
+              data: (groups) {
+                if (groups.isEmpty) {
+                  final emptyMessage = ui.query.trim().isEmpty
+                      ? l10n.addExpenseHint
+                      : l10n.noSearchResults;
+                  return Center(child: Text(emptyMessage));
+                }
+                return ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 88),
+                  itemCount: groups.length,
+                  itemBuilder: (context, index) {
+                    final group = groups[index];
+                    return ExpansionTile(
+                      initiallyExpanded: true,
+                      title: Text(group.title),
+                      children: group.items
+                          .map(
+                            (item) => ListTile(
+                              leading: item.expense.timeSensitive
+                                  ? Icon(
+                                      Icons.notifications_active_outlined,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
+                                    )
+                                  : null,
+                              title: Text(item.expense.name),
+                              subtitle: Text(item.subtitle),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (item.expense.timeSensitive)
+                                    IconButton(
+                                      tooltip: l10n.markAsPaid,
+                                      icon: const Icon(
+                                        Icons.check_circle_outline,
+                                      ),
+                                      onPressed: () async {
+                                        final due = nextDueDate(
+                                          item.expense,
+                                          DateTime.now(),
+                                        );
+                                        if (due == null) return;
+                                        await ref
+                                            .read(
+                                              spendTransactionsControllerProvider
+                                                  .notifier,
+                                            )
+                                            .markExpensePaid(
+                                              item.expense,
+                                              due,
+                                            );
+                                        if (!context.mounted) return;
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              l10n.markedAsPaid(
+                                                item.expense.name,
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  IconButton(
+                                    tooltip: l10n.logSpend,
+                                    icon: const Icon(
+                                      Icons.receipt_long_outlined,
+                                    ),
+                                    onPressed: () => showLogSpendSheet(
+                                      context,
+                                      ref,
+                                      linkedExpense: item.expense,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline),
+                                    onPressed: () =>
+                                        vm.delete(item.expense.id),
+                                  ),
+                                ],
+                              ),
+                              onTap: () => _openForm(
+                                context,
+                                ref,
+                                existing: item.expense,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

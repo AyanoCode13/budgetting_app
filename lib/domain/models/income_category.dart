@@ -19,6 +19,13 @@ class IncomeCategory {
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
     );
   }
+
+  Map<String, dynamic> toCacheJson() => {
+        'id': id,
+        'user_id': userId,
+        'name': name,
+        'sort_order': sortOrder,
+      };
 }
 
 class IncomeCategorySeed {

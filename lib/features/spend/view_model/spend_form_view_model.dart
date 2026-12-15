@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../di/providers.dart';
 import '../../../domain/models/category.dart';
@@ -6,25 +9,31 @@ import '../../../domain/models/expense.dart';
 import '../../../domain/models/spend_transaction.dart';
 import '../../expenses/view_model/expense_form_view_model.dart';
 import '../../settings/view_model/settings_view_model.dart';
-import 'spend_list_view_model.dart';
+import 'spend_transactions_controller.dart';
 
 class SpendFormArgs {
   const SpendFormArgs({
     required this.categories,
     required this.expenses,
     this.existing,
+    this.prefillExpense,
   });
 
   final List<BudgetCategory> categories;
   final List<Expense> expenses;
   final SpendTransaction? existing;
 
-  @override
-  bool operator ==(Object other) =>
-      other is SpendFormArgs && other.existing?.id == existing?.id;
+  /// When creating a new log, optionally link/prefill from a planned expense.
+  final Expense? prefillExpense;
 
   @override
-  int get hashCode => existing?.id.hashCode ?? 0;
+  bool operator ==(Object other) =>
+      other is SpendFormArgs &&
+      other.existing?.id == existing?.id &&
+      other.prefillExpense?.id == prefillExpense?.id;
+
+  @override
+  int get hashCode => Object.hash(existing?.id, prefillExpense?.id);
 }
 
 class ExpenseOptionUi {
@@ -44,8 +53,12 @@ class SpendFormUiState {
     required this.isEditing,
     this.expenseId,
     this.notes = '',
+    this.receiptPath,
+    this.receiptAbsolutePath,
+    this.isScanning = false,
     this.isSaving = false,
     this.errorMessage,
+    this.infoMessage,
   });
 
   final String amountText;
@@ -53,11 +66,18 @@ class SpendFormUiState {
   final DateTime spentOn;
   final String? expenseId;
   final String notes;
+  final String? receiptPath;
+  final String? receiptAbsolutePath;
   final List<CategoryOptionUi> categoryOptions;
   final List<ExpenseOptionUi> expenseOptions;
   final bool isEditing;
+  final bool isScanning;
   final bool isSaving;
   final String? errorMessage;
+  final String? infoMessage;
+
+  bool get hasReceipt =>
+      receiptPath != null && receiptPath!.trim().isNotEmpty;
 
   SpendFormUiState copyWith({
     String? amountText,
@@ -66,11 +86,18 @@ class SpendFormUiState {
     String? expenseId,
     bool clearExpenseId = false,
     String? notes,
+    String? receiptPath,
+    bool clearReceiptPath = false,
+    String? receiptAbsolutePath,
+    bool clearReceiptAbsolutePath = false,
     List<CategoryOptionUi>? categoryOptions,
     List<ExpenseOptionUi>? expenseOptions,
+    bool? isScanning,
     bool? isSaving,
     String? errorMessage,
     bool clearError = false,
+    String? infoMessage,
+    bool clearInfo = false,
   }) {
     return SpendFormUiState(
       amountText: amountText ?? this.amountText,
@@ -78,11 +105,18 @@ class SpendFormUiState {
       spentOn: spentOn ?? this.spentOn,
       expenseId: clearExpenseId ? null : (expenseId ?? this.expenseId),
       notes: notes ?? this.notes,
+      receiptPath:
+          clearReceiptPath ? null : (receiptPath ?? this.receiptPath),
+      receiptAbsolutePath: clearReceiptAbsolutePath
+          ? null
+          : (receiptAbsolutePath ?? this.receiptAbsolutePath),
       categoryOptions: categoryOptions ?? this.categoryOptions,
       expenseOptions: expenseOptions ?? this.expenseOptions,
       isEditing: isEditing,
+      isScanning: isScanning ?? this.isScanning,
       isSaving: isSaving ?? this.isSaving,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      infoMessage: clearInfo ? null : (infoMessage ?? this.infoMessage),
     );
   }
 }
@@ -96,27 +130,79 @@ class SpendFormViewModel extends StateNotifier<SpendFormUiState> {
   SpendFormViewModel(this._ref, SpendFormArgs args)
       : _existing = args.existing,
         _expenses = args.expenses,
-        super(_initial(args));
+        _initialReceiptPath = args.existing?.receiptPath,
+        super(_initial(args)) {
+    _resolveReceiptPreview();
+  }
 
   final Ref _ref;
   final SpendTransaction? _existing;
   final List<Expense> _expenses;
+  final String? _initialReceiptPath;
+  bool _committed = false;
+
+  @override
+  void dispose() {
+    if (!_committed) {
+      final path = state.receiptPath;
+      if (path != null && path != _initialReceiptPath) {
+        unawaited(_ref.read(receiptStoreProvider).delete(path));
+      }
+    }
+    super.dispose();
+  }
 
   static SpendFormUiState _initial(SpendFormArgs args) {
     final options = _categoryOptions(args.categories);
     final expenseOptions = _expenseOptions(args.expenses);
     final existing = args.existing;
+    final prefill = args.prefillExpense;
+
+    if (existing != null) {
+      return SpendFormUiState(
+        amountText: existing.amount.toStringAsFixed(2),
+        categoryId: existing.categoryId,
+        spentOn: existing.spentOn,
+        expenseId: existing.expenseId,
+        notes: existing.notes ?? '',
+        receiptPath: existing.receiptPath,
+        categoryOptions: options,
+        expenseOptions: expenseOptions,
+        isEditing: true,
+      );
+    }
+
+    if (prefill != null) {
+      return SpendFormUiState(
+        amountText: prefill.amount.toStringAsFixed(2),
+        categoryId: prefill.categoryId,
+        spentOn: DateTime.now(),
+        expenseId: prefill.id,
+        notes: '',
+        categoryOptions: options,
+        expenseOptions: expenseOptions,
+        isEditing: false,
+      );
+    }
+
     return SpendFormUiState(
-      amountText: existing == null ? '' : existing.amount.toStringAsFixed(2),
-      categoryId: existing?.categoryId ??
-          (options.isEmpty ? null : options.first.id),
-      spentOn: existing?.spentOn ?? DateTime.now(),
-      expenseId: existing?.expenseId,
-      notes: existing?.notes ?? '',
+      amountText: '',
+      categoryId: options.isEmpty ? null : options.first.id,
+      spentOn: DateTime.now(),
       categoryOptions: options,
       expenseOptions: expenseOptions,
-      isEditing: existing != null,
+      isEditing: false,
     );
+  }
+
+  Future<void> _resolveReceiptPreview() async {
+    final relative = state.receiptPath;
+    if (relative == null || relative.isEmpty) return;
+    final file = await _ref.read(receiptStoreProvider).fileFor(relative);
+    if (!mounted) return;
+    if (file != null) {
+      state = state.copyWith(receiptAbsolutePath: file.path);
+    }
   }
 
   static List<CategoryOptionUi> _categoryOptions(
@@ -188,12 +274,72 @@ class SpendFormViewModel extends StateNotifier<SpendFormUiState> {
 
   void setNotes(String value) => state = state.copyWith(notes: value);
 
+  void clearInfo() => state = state.copyWith(clearInfo: true);
+
   String? validateAmount(String? value) {
     final l10n = _ref.read(appLocalizationsProvider);
     final parsed = double.tryParse(value ?? '');
     if (parsed == null) return l10n.amountInvalid;
     if (parsed < 0) return l10n.amountNegative;
     return null;
+  }
+
+  Future<void> scanReceipt(ImageSource source) async {
+    final l10n = _ref.read(appLocalizationsProvider);
+    state = state.copyWith(isScanning: true, clearError: true, clearInfo: true);
+    try {
+      final scan = await _ref.read(receiptScannerProvider).pickAndScan(
+            source: source,
+          );
+      if (scan == null) {
+        state = state.copyWith(isScanning: false);
+        return;
+      }
+
+      final store = _ref.read(receiptStoreProvider);
+      final previous = state.receiptPath;
+      final relative = await store.importFromPath(scan.sourcePath);
+      // Drop a newly imported file if we replace another new one this session.
+      if (previous != null &&
+          previous.isNotEmpty &&
+          previous != _initialReceiptPath) {
+        await store.delete(previous);
+      }
+
+      final abs = await store.absolutePath(relative);
+      final amountText = scan.amount != null
+          ? scan.amount!.toStringAsFixed(2)
+          : state.amountText;
+
+      state = state.copyWith(
+        isScanning: false,
+        receiptPath: relative,
+        receiptAbsolutePath: abs,
+        amountText: amountText,
+        infoMessage: scan.amount != null
+            ? l10n.receiptAmountDetected(amountText)
+            : l10n.receiptAmountNotFound,
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isScanning: false,
+        errorMessage: l10n.receiptScanFailed(e.toString()),
+      );
+    }
+  }
+
+  Future<void> removeReceipt() async {
+    final current = state.receiptPath;
+    if (current == null) return;
+    // Only delete immediately if this file was added in this edit session.
+    if (current != _initialReceiptPath) {
+      await _ref.read(receiptStoreProvider).delete(current);
+    }
+    state = state.copyWith(
+      clearReceiptPath: true,
+      clearReceiptAbsolutePath: true,
+      clearInfo: true,
+    );
   }
 
   Future<bool> save() async {
@@ -210,17 +356,21 @@ class SpendFormViewModel extends StateNotifier<SpendFormUiState> {
 
     state = state.copyWith(isSaving: true, clearError: true);
     try {
-      final repo = _ref.read(spendTransactionRepositoryProvider);
+      final controller =
+          _ref.read(spendTransactionsControllerProvider.notifier);
+      final receiptPath = state.receiptPath;
       if (_existing == null) {
-        await repo.create(
+        await controller.logSpend(
           categoryId: state.categoryId!,
           amount: amount,
           spentOn: state.spentOn,
           expenseId: state.expenseId,
           notes: state.notes.trim().isEmpty ? null : state.notes.trim(),
+          receiptPath: receiptPath,
         );
       } else {
-        await repo.update(
+        final clearReceipt = receiptPath == null || receiptPath.isEmpty;
+        await controller.update(
           _existing.copyWith(
             categoryId: state.categoryId!,
             amount: amount,
@@ -229,10 +379,15 @@ class SpendFormViewModel extends StateNotifier<SpendFormUiState> {
             clearExpenseId: state.expenseId == null,
             notes: state.notes.trim().isEmpty ? null : state.notes.trim(),
             clearNotes: state.notes.trim().isEmpty,
+            receiptPath: clearReceipt ? null : receiptPath,
+            clearReceiptPath: clearReceipt,
           ),
+          previousReceiptPath: clearReceipt || receiptPath != _initialReceiptPath
+              ? _initialReceiptPath
+              : null,
         );
       }
-      _ref.invalidate(spendTransactionsModelProvider);
+      _committed = true;
       state = state.copyWith(isSaving: false);
       return true;
     } catch (e) {

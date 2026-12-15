@@ -34,6 +34,19 @@ class IncomeCategoryRepository {
     );
   }
 
+  /// Re-insert/update with the same id (for undo delete).
+  Future<IncomeCategory> restore(IncomeCategory category) async {
+    final rows = await _api.upsert(
+      'income_categories',
+      {
+        'id': category.id,
+        'name': category.name,
+        'sort_order': category.sortOrder,
+      },
+    );
+    return IncomeCategory.fromJson(rows.first);
+  }
+
   Future<void> seedDefaultsIfNeeded() async {
     final existing = await list();
     if (existing.isNotEmpty) return;

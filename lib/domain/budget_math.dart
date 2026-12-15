@@ -5,6 +5,7 @@ import 'models/cadence.dart';
 import 'models/category.dart';
 import 'models/expense.dart';
 import 'models/income_source.dart';
+import 'models/saving_contribution.dart';
 import 'models/saving_goal.dart';
 import 'models/spend_transaction.dart';
 
@@ -57,6 +58,42 @@ double savingForMonth(SavingGoal goal, DateTime month) {
     if (target.isAfter(end)) return 0;
   }
   return monthlyEquivalent(goal.periodicAmount, goal.cadence);
+}
+
+/// Sum of logged contributions for a goal (all time).
+double savingContributedTotal({
+  required String goalId,
+  required List<SavingContribution> contributions,
+}) {
+  return contributions.fold<double>(
+    0,
+    (sum, c) => sum + (c.goalId == goalId ? c.amount : 0),
+  );
+}
+
+/// Logged contributions for a goal in a calendar month.
+double savingContributedInMonth({
+  required String goalId,
+  required List<SavingContribution> contributions,
+  required DateTime month,
+}) {
+  return contributions.fold<double>(0, (sum, c) {
+    if (c.goalId != goalId) return sum;
+    if (c.contributedOn.year != month.year ||
+        c.contributedOn.month != month.month) {
+      return sum;
+    }
+    return sum + c.amount;
+  });
+}
+
+/// Progress toward target as 0..1+. Null when no target is set.
+double? savingProgressRatio({
+  required double contributed,
+  required double? targetAmount,
+}) {
+  if (targetAmount == null || targetAmount <= 0) return null;
+  return contributed / targetAmount;
 }
 
 /// Planned spend for a top-level category (includes subcategory expenses).
@@ -113,6 +150,9 @@ double totalActualSpendForMonth(
 ///
 /// Rollover chains month-to-month from [lookbackStart] (inclusive).
 /// Overspend does not create negative rollover.
+///
+/// When [rolloverUsesActuals] is true, unspent is computed from logged
+/// [transactions]; otherwise from planned [expenses].
 double effectiveCategoryBudget({
   required double baseBudget,
   required String topCategoryId,
@@ -120,6 +160,8 @@ double effectiveCategoryBudget({
   required Map<String, BudgetCategory> byId,
   required DateTime month,
   DateTime? lookbackStart,
+  List<SpendTransaction> transactions = const [],
+  bool rolloverUsesActuals = true,
 }) {
   final target = monthStart(month);
   final start = monthStart(
@@ -129,12 +171,19 @@ double effectiveCategoryBudget({
   var cursor = start;
   var available = baseBudget;
   while (cursor.isBefore(target)) {
-    final spend = categorySpendForMonth(
-      topCategoryId: topCategoryId,
-      expenses: expenses,
-      byId: byId,
-      month: cursor,
-    );
+    final spend = rolloverUsesActuals
+        ? categoryActualSpendForMonth(
+            topCategoryId: topCategoryId,
+            transactions: transactions,
+            byId: byId,
+            month: cursor,
+          )
+        : categorySpendForMonth(
+            topCategoryId: topCategoryId,
+            expenses: expenses,
+            byId: byId,
+            month: cursor,
+          );
     final unspent = math.max(0.0, available - spend);
     cursor = DateTime(cursor.year, cursor.month + 1);
     available = baseBudget + unspent;
@@ -150,6 +199,7 @@ BudgetSummary buildBudgetSummary({
   DateTime? budgetLookbackStart,
   List<SavingGoal> savingGoals = const [],
   List<SpendTransaction> transactions = const [],
+  bool rolloverUsesActuals = true,
 }) {
   final monthKey = monthStart(month);
   final totalIncome =
@@ -206,9 +256,12 @@ BudgetSummary buildBudgetSummary({
         byId: byId,
         month: monthKey,
         lookbackStart: budgetLookbackStart,
+        transactions: transactions,
+        rolloverUsesActuals: rolloverUsesActuals,
       );
       rollover = math.max(0.0, budget - base);
-      remaining = budget - e.value;
+      // Envelope remaining vs the same basis used for rollover.
+      remaining = budget - (rolloverUsesActuals ? actual : e.value);
     }
     return CategoryBreakdown(
       categoryId: e.key,

@@ -1,4 +1,8 @@
 -- Actual spend log (vs planned expense templates).
+-- After applying on production (and any other branch with Data API enabled),
+-- refresh the Neon Data API schema cache or `spend_transactions` will 404/PGRST205:
+--   Console → Postgres → Data API → Refresh schema cache
+--   or: .\tool\refresh_neon_schema_cache.ps1
 
 CREATE TABLE IF NOT EXISTS spend_transactions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

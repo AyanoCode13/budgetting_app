@@ -23,6 +23,30 @@ class IncomeView extends ConsumerWidget {
         );
         vm.clearError();
       }
+
+      final undo = next.undoMessage;
+      if (undo != null && undo != previous?.undoMessage) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+              SnackBar(
+                content: Text(undo),
+                action: SnackBarAction(
+                  label: l10n.undo,
+                  onPressed: () {
+                    vm.undoDelete();
+                  },
+                ),
+              ),
+            )
+            .closed
+            .then((reason) {
+          if (reason != SnackBarClosedReason.action) {
+            vm.clearPendingDeletion();
+          }
+        });
+        vm.clearUndoMessage();
+      }
     });
 
     return Scaffold(

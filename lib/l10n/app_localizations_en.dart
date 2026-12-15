@@ -259,6 +259,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get delete => 'Delete';
 
   @override
+  String get undo => 'Undo';
+
+  @override
+  String categoryDeleted(String name) {
+    return '\"$name\" deleted';
+  }
+
+  @override
+  String itemDeleted(String name) {
+    return '\"$name\" deleted';
+  }
+
+  @override
+  String get contributionDeleted => 'Contribution deleted';
+
+  @override
+  String couldNotDeleteCategory(String error) {
+    return 'Could not delete category: $error';
+  }
+
+  @override
+  String couldNotDelete(String error) {
+    return 'Could not delete: $error';
+  }
+
+  @override
   String get deleteCategoryTitle => 'Delete category?';
 
   @override
@@ -271,6 +297,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings => 'Settings';
+
+  @override
+  String get budgetRolloverUsesActuals => 'Roll budgets from actual spend';
+
+  @override
+  String get budgetRolloverUsesActualsHelp =>
+      'Unspent category envelopes use logged spend. Turn off to roll from the plan instead.';
 
   @override
   String get settingsSubtitle => 'Language and currency';
@@ -396,7 +429,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get savings => 'Savings';
 
   @override
-  String get savingsSubtitle => 'Goals and periodic contributions';
+  String get savingsSubtitle =>
+      'Goals, logged contributions, and progress to target';
 
   @override
   String get savingsPlanned => 'Savings (planned)';
@@ -426,6 +460,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String savingGoalTarget(String amount) {
     return 'Target $amount';
+  }
+
+  @override
+  String get logContribution => 'Log contribution';
+
+  @override
+  String get editContribution => 'Edit contribution';
+
+  @override
+  String get logContributionHint =>
+      'Log money you’ve set aside toward this goal.';
+
+  @override
+  String get contributedOn => 'Date contributed';
+
+  @override
+  String savingProgress(String contributed, String target, int percent) {
+    return '$contributed of $target · $percent%';
+  }
+
+  @override
+  String savingContributed(String amount) {
+    return 'Contributed $amount';
+  }
+
+  @override
+  String savingMoreContributions(int count) {
+    return '+$count more';
   }
 
   @override
@@ -460,6 +522,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logSpendHint => 'Log what you actually spent this month.';
 
   @override
+  String logSpendFor(String name) {
+    return 'For $name';
+  }
+
+  @override
   String get spendEntry => 'Spend';
 
   @override
@@ -474,5 +541,181 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String plannedVsActual(String planned, String actual) {
     return 'Planned $planned · Actual $actual';
+  }
+
+  @override
+  String get markAsPaid => 'Mark as paid';
+
+  @override
+  String markedAsPaid(String name) {
+    return 'Marked $name as paid';
+  }
+
+  @override
+  String get spendPending => 'Pending sync';
+
+  @override
+  String spendSyncFailed(String error) {
+    return 'Could not sync spend: $error';
+  }
+
+  @override
+  String get exportCsv => 'Export CSV';
+
+  @override
+  String get exportCsvSubtitle =>
+      'Download actual spend for taxes or spreadsheets';
+
+  @override
+  String get exportCsvHelp =>
+      'Exports logged spend for a month or full year as a CSV file.';
+
+  @override
+  String get exportMonth => 'Month';
+
+  @override
+  String get exportYear => 'Year';
+
+  @override
+  String get exportDownload => 'Download';
+
+  @override
+  String get exportStillLoading =>
+      'Still loading spend data. Try again in a moment.';
+
+  @override
+  String exportCsvSubject(String period) {
+    return 'Budget spend export — $period';
+  }
+
+  @override
+  String get searchSpendHint => 'Search spend';
+
+  @override
+  String get searchExpensesHint => 'Search expenses';
+
+  @override
+  String get noSearchResults => 'No matches';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get backupData => 'Backup';
+
+  @override
+  String get backupDataSubtitle => 'Share a JSON copy of all your budget data';
+
+  @override
+  String get backupShareSubject => 'Budget backup';
+
+  @override
+  String get backupSuccess => 'Backup ready to share';
+
+  @override
+  String get backupInProgress => 'Preparing backup…';
+
+  @override
+  String get restoreData => 'Restore';
+
+  @override
+  String get restoreDataSubtitle =>
+      'Merge a backup JSON into this account by id';
+
+  @override
+  String get restoreConfirm =>
+      'This merges the backup into your signed-in account (upsert by id). Existing rows not in the file are kept. Retry is safe if the network drops. Continue?';
+
+  @override
+  String get restoreSuccess => 'Backup restored';
+
+  @override
+  String get appLockTitle => 'App lock';
+
+  @override
+  String get appLockSubtitle => 'Enter your PIN to continue';
+
+  @override
+  String get appLockSettingsHelp =>
+      'Require PIN or biometrics when returning to the app';
+
+  @override
+  String get appLockPinLabel => 'PIN';
+
+  @override
+  String get appLockPinConfirm => 'Confirm PIN';
+
+  @override
+  String get appLockPinToDisable => 'Current PIN';
+
+  @override
+  String get appLockPinInvalid => 'PIN must be 4–8 digits';
+
+  @override
+  String get appLockPinMismatch => 'PINs do not match';
+
+  @override
+  String get appLockWrongPin => 'Incorrect PIN';
+
+  @override
+  String get appLockUnlock => 'Unlock';
+
+  @override
+  String get appLockUseBiometric => 'Use biometrics';
+
+  @override
+  String get appLockBiometricReason => 'Unlock Budget';
+
+  @override
+  String get appLockEnableBiometric => 'Allow biometrics';
+
+  @override
+  String get appLockEnable => 'Enable app lock';
+
+  @override
+  String get appLockDisable => 'Disable app lock';
+
+  @override
+  String get appLockEnabled => 'App lock enabled';
+
+  @override
+  String get appLockDisabled => 'App lock disabled';
+
+  @override
+  String get receipt => 'Receipt';
+
+  @override
+  String get receiptAttached => 'Receipt attached';
+
+  @override
+  String get scanReceipt => 'Scan receipt';
+
+  @override
+  String get chooseReceipt => 'Choose photo';
+
+  @override
+  String get removeReceipt => 'Remove receipt';
+
+  @override
+  String receiptAmountDetected(String amount) {
+    return 'Amount detected: $amount';
+  }
+
+  @override
+  String get receiptAmountNotFound =>
+      'Receipt saved — enter the amount manually';
+
+  @override
+  String receiptScanFailed(String error) {
+    return 'Could not scan receipt: $error';
   }
 }

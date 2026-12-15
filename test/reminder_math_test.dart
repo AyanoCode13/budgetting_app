@@ -1,6 +1,8 @@
 import 'package:budgeting_app/domain/models/cadence.dart';
 import 'package:budgeting_app/domain/models/expense.dart';
+import 'package:budgeting_app/domain/models/spend_transaction.dart';
 import 'package:budgeting_app/domain/reminder_math.dart';
+import 'package:budgeting_app/domain/spend_occurrence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Expense _expense({
@@ -121,6 +123,67 @@ void main() {
       expect(items.first.dueDate, DateTime(2026, 4, 5));
       expect(items.first.daysUntilDue, 4);
       expect(items.last.dueDate, DateTime(2026, 4, 10));
+    });
+
+    test('excludes occurrences already paid', () {
+      final rent = _expense(dueDay: 10, notifyDaysBefore: 1);
+      final items = dueSoon(
+        [rent],
+        DateTime(2026, 4, 1),
+        windowDays: 14,
+        transactions: [
+          SpendTransaction(
+            id: 't1',
+            userId: 'u1',
+            categoryId: 'c1',
+            amount: 1000,
+            spentOn: DateTime(2026, 4, 9),
+            expenseId: rent.id,
+          ),
+        ],
+      );
+      expect(items, isEmpty);
+    });
+  });
+
+  group('isOccurrencePaid', () {
+    test('matches linked spend within slack days', () {
+      final expense = _expense(dueDay: 15);
+      final due = DateTime(2026, 4, 15);
+      expect(
+        isOccurrencePaid(
+          expense,
+          due,
+          [
+            SpendTransaction(
+              id: 't1',
+              userId: 'u1',
+              categoryId: 'c1',
+              amount: 1000,
+              spentOn: DateTime(2026, 4, 13),
+              expenseId: 'e1',
+            ),
+          ],
+        ),
+        isTrue,
+      );
+      expect(
+        isOccurrencePaid(
+          expense,
+          due,
+          [
+            SpendTransaction(
+              id: 't2',
+              userId: 'u1',
+              categoryId: 'c1',
+              amount: 1000,
+              spentOn: DateTime(2026, 4, 1),
+              expenseId: 'e1',
+            ),
+          ],
+        ),
+        isFalse,
+      );
     });
   });
 }

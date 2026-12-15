@@ -57,4 +57,11 @@ class SavingGoalRepository {
       },
     );
   }
+
+  /// Re-insert/update with the same id (for undo delete).
+  Future<SavingGoal> restore(SavingGoal goal) async {
+    final body = goal.toCacheJson()..remove('user_id');
+    final rows = await _api.upsert('saving_goals', body);
+    return SavingGoal.fromJson(rows.first);
+  }
 }

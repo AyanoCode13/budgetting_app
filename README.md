@@ -27,7 +27,12 @@ The mobile app never opens a Postgres connection.
    - [`db/migrations/005_expense_reminders.sql`](db/migrations/005_expense_reminders.sql)
    - [`db/migrations/006_income_categories.sql`](db/migrations/006_income_categories.sql)
    - [`db/migrations/006_saving_goals.sql`](db/migrations/006_saving_goals.sql)
-4. Click **Refresh schema cache** on the Data API page.
+   - [`db/migrations/007_spend_transactions.sql`](db/migrations/007_spend_transactions.sql)
+   - [`db/migrations/008_saving_contributions.sql`](db/migrations/008_saving_contributions.sql)
+   - [`db/migrations/009_spend_receipt_path.sql`](db/migrations/009_spend_receipt_path.sql)
+4. **Refresh the Data API schema cache** on every branch that serves the app (including **production**). Until you do, new tables/columns are invisible to the REST API (`PGRST205` / missing relation).
+   - Neon Console → **Postgres** → **Data API** → **Refresh schema cache**
+   - Or run [`tool/refresh_neon_schema_cache.ps1`](tool/refresh_neon_schema_cache.ps1) with `NEON_API_KEY` / project / branch set in `tool/local.env`
 5. Copy:
    - **Data API URL** (ends with `/rest/v1`) → `NEON_DATA_API_URL`
    - **Auth URL** (ends with `/auth`) → `NEON_AUTH_URL`
@@ -69,16 +74,22 @@ Add the same `--dart-define=...` values to your Run/Debug configuration.
 - Email/password + Google authentication
 - Income sources with cadence and income categories (Salary, Dividends, …)
 - Expense categories + subcategories (seeded on first sign-in)
-- Monthly budget caps per top-level category (unspent rolls to next month)
+- Monthly budget caps per top-level category (unspent rolls to next month; default from actual spend, toggle in Settings)
 - Expenses with category, cadence, optional notes (the plan)
 - Actual spend log vs the plan (tracker: variance + left after actual)
-- Saving goals with periodic contributions (reduces “left to spend” on the home dashboard)
+- Optimistic spend creates (SharedPreferences outbox + client UUIDs; sync on resume/connectivity)
+- Receipt photo on actual spend (device-only file + `receipt_path` on the row; scan/OCR prefills amount; remove clears the file; deleting spend or linked planned expense cleans up images)
+- Mark as paid on Due soon (one-tap linked spend; hides that occurrence)
+- Export CSV of actual spend (month or year) from Settings for taxes/spreadsheets
+- Full JSON backup / restore (all entities + settings; upsert-by-id merge; no new DB tables)
+- Saving goals with planned periodic amounts, logged contributions, and % progress to target
 - Time-sensitive payment reminders (lead time + local notifications; in-app “Due soon”)
 - Home dashboard: income, expenses, remaining, category breakdown vs budget
 - Home charts: 6-month income/expense trend + category pie/bar
-- Android home-screen widget for “Left to spend”
+- Home-screen widget for “Left to spend” (Android + iOS WidgetKit)
 - Month switcher (one-time items apply only to their month)
-- Language + currency settings
+- Language, currency, and theme (system / light / dark) settings
+- App lock (local PIN + optional biometrics on resume; Neon auth unchanged)
 
 ### Cadence → monthly
 
@@ -110,6 +121,8 @@ DI          di/providers.dart
 
 Views never call repositories directly. ViewModels own presentation state and commands; Models own persistence and domain math.
 
+Core entity lists (income, categories, expenses, savings) use **SharedPreferences snapshots** plus Riverpod `keepAlive` (soft 5‑minute refresh) so tab switches stay warm and a cold start can fall back offline after the first successful fetch. Writes stay online-first; snapshots refresh after a successful `list()`. Spend logging has its own optimistic outbox (see Features).
+
 ## Project layout
 
 ```
@@ -130,24 +143,47 @@ lib/
 flutter test
 ```
 
-## Home-screen widget (Android)
+## Home-screen widget
 
-1. Open the app once while signed in so it can compute this month’s remaining.
-2. On the Android home screen: long-press → Widgets → **budgeting_app** → **Left to spend**.
-3. The widget updates when the Home tab recomputes (month change, pull-to-refresh, data edits). Tap it to open the app.
+Flutter writes `left_to_spend_*` via `home_widget`. Open the app once while signed in so Home can sync the remaining amount; the widget refreshes when Home recomputes.
 
-iOS WidgetKit support needs an Xcode Widget Extension named `LeftToSpendWidget` (App Group + `home_widget`); data is already written from Flutter when running on iOS.
+### Android
+
+Long-press the home screen → Widgets → **budgeting_app** → **Left to spend**.
+
+### iOS (WidgetKit)
+
+Sources live under `ios/LeftToSpendWidget/` (kind `LeftToSpendWidget`), embedded by the Runner target.
+
+1. In [Apple Developer](https://developer.apple.com/account/) (or Xcode → Signing & Capabilities), enable the **App Group** `group.com.budgeting.budgetingApp` on both **Runner** and **LeftToSpendWidgetExtension**.
+2. Open `ios/Runner.xcworkspace` in Xcode, select your team for both targets, then run on a device/simulator.
+3. Add the widget: long-press home screen → **Edit** → **Add Widget** → **Left to spend**.
+
+Entitlements: `ios/Runner/Runner.entitlements` and `ios/LeftToSpendWidgetExtension.entitlements`.
 
 ## Actual vs planned
 
-1. Apply migration `007_spend_transactions.sql` and refresh the Data API schema cache.
-2. Under **More → Actual spend**, log real purchases (amount, category, date; optionally link a planned expense).
-3. Home shows **Actual vs planned** (actual total, variance, left after actual) and per-category planned · actual lines.
-4. Expense templates stay the plan; the spend log is the tracker.
+1. Apply migration [`007_spend_transactions.sql`](db/migrations/007_spend_transactions.sql) on your **production** (and other live) Neon branch.
+2. **Required in prod:** refresh the Data API schema cache on that same branch (Console **Refresh schema cache**, or `.\tool\refresh_neon_schema_cache.ps1`). Skipping this leaves spend logging broken even though SQL applied.
+3. Under **More → Actual spend**, log real purchases (amount, category, date; optionally link a planned expense).
+4. Home shows **Actual vs planned** (actual total, variance, left after actual) and per-category planned · actual lines.
+5. Expense templates stay the plan; the spend log is the tracker.
+6. Quick log: Home **Log spend** FAB, or the receipt icon on an expense / Due soon row (prefills amount, category, and link).
+
+## Category budget rollover
+
+Under **More → Settings**, **Roll budgets from actual spend** (on by default) computes unspent envelopes from logged spend. Turn it off to roll from planned expense templates instead.
+
+## Savings progress
+
+1. Apply migration `008_saving_contributions.sql`, then refresh the Data API schema cache on **production** (and every branch with Data API).
+2. Under **More → Savings**, create a goal with an optional target amount.
+3. Tap **+** on a goal to log a contribution (defaults to the planned period amount).
+4. The list shows contributed total, % of target, a progress bar, and recent contribution history.
 
 ## Payment reminders
 
-1. Apply migration `005_expense_reminders.sql` and refresh the Data API schema cache.
+1. Apply migration `005_expense_reminders.sql`, then refresh the Data API schema cache on **production** (and every branch with Data API).
 2. On Android/iOS, allow notifications under **More → Settings** (or when enabling a time-sensitive expense).
 3. Edit an expense → enable **Time sensitive** → choose lead time and due day (or series start for weekly/biweekly).
 4. Home shows a **Due soon** list; the OS schedules a local notification at 09:00 on the remind day.
@@ -156,4 +192,4 @@ Web builds show the in-app list only (no OS scheduling).
 
 ## Notes
 
-- Out of scope for v1: bank sync, receipts, multi-currency FX, shared households.
+- Out of scope for v1: bank sync, multi-currency FX, shared households. Receipt images are device-local (not synced via Neon).

@@ -35,11 +35,13 @@ class IncomeListUiState {
     required this.groups,
     required this.categories,
     this.errorMessage,
+    this.undoMessage,
   });
 
   final AsyncValue<List<IncomeGroupUi>> groups;
   final List<IncomeCategory> categories;
   final String? errorMessage;
+  final String? undoMessage;
 
   bool get hasCategories => categories.isNotEmpty;
 }
@@ -65,15 +67,53 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
   }
 
   final Ref _ref;
+  IncomeSource? _pendingDeletion;
 
   Future<void> refresh() async {
     _ref.invalidate(incomesModelProvider);
     _ref.invalidate(incomeCategoriesModelProvider);
   }
 
-  Future<void> delete(String id) async {
+  /// Deletes immediately; call [undoDelete] from the snackbar action.
+  Future<bool> delete(String id) async {
+    final l10n = _ref.read(appLocalizationsProvider);
+    final incomes = _ref.read(incomesModelProvider).valueOrNull ?? const [];
+    IncomeSource? target;
+    for (final s in incomes) {
+      if (s.id == id) {
+        target = s;
+        break;
+      }
+    }
+    if (target == null) return false;
+
     try {
       await _ref.read(incomeRepositoryProvider).delete(id);
+      _pendingDeletion = target;
+      _ref.invalidate(incomesModelProvider);
+      state = IncomeListUiState(
+        groups: state.groups,
+        categories: state.categories,
+        undoMessage: l10n.itemDeleted(target.name),
+      );
+      return true;
+    } catch (e) {
+      _pendingDeletion = null;
+      state = IncomeListUiState(
+        groups: state.groups,
+        categories: state.categories,
+        errorMessage: l10n.couldNotDelete(e.toString()),
+      );
+      return false;
+    }
+  }
+
+  Future<void> undoDelete() async {
+    final pending = _pendingDeletion;
+    if (pending == null) return;
+    _pendingDeletion = null;
+    try {
+      await _ref.read(incomeRepositoryProvider).restore(pending);
       _ref.invalidate(incomesModelProvider);
     } catch (e) {
       state = IncomeListUiState(
@@ -84,10 +124,23 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
     }
   }
 
+  void clearPendingDeletion() {
+    _pendingDeletion = null;
+  }
+
   void clearError() {
     state = IncomeListUiState(
       groups: state.groups,
       categories: state.categories,
+      undoMessage: state.undoMessage,
+    );
+  }
+
+  void clearUndoMessage() {
+    state = IncomeListUiState(
+      groups: state.groups,
+      categories: state.categories,
+      errorMessage: state.errorMessage,
     );
   }
 
@@ -97,11 +150,15 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
     final categories = categoriesAsync.valueOrNull ?? const <IncomeCategory>[];
     final settings = _ref.read(settingsViewModelProvider);
     final l10n = _ref.read(appLocalizationsProvider);
+    final errorMessage = state.errorMessage;
+    final undoMessage = state.undoMessage;
 
     if (incomesAsync.isLoading || categoriesAsync.isLoading) {
       state = IncomeListUiState(
         groups: const AsyncValue.loading(),
         categories: categories,
+        errorMessage: errorMessage,
+        undoMessage: undoMessage,
       );
       return;
     }
@@ -109,6 +166,8 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
       state = IncomeListUiState(
         groups: AsyncValue.error(incomesAsync.error!, StackTrace.current),
         categories: categories,
+        errorMessage: errorMessage,
+        undoMessage: undoMessage,
       );
       return;
     }
@@ -116,6 +175,8 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
       state = IncomeListUiState(
         groups: AsyncValue.error(categoriesAsync.error!, StackTrace.current),
         categories: categories,
+        errorMessage: errorMessage,
+        undoMessage: undoMessage,
       );
       return;
     }
@@ -130,6 +191,8 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
         ),
       ),
       categories: categories,
+      errorMessage: errorMessage,
+      undoMessage: undoMessage,
     );
   }
 

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../data/cache/cached_list_loader.dart';
+import '../../../data/cache/entity_list_cache.dart';
 import '../../../data/widgets/left_to_spend_widget.dart';
 import '../../../di/providers.dart';
 import '../../../domain/budget_math.dart';
@@ -15,27 +17,83 @@ import '../../../domain/models/income_source.dart';
 import '../../../domain/reminder_math.dart';
 import '../../savings/view_model/saving_goal_list_view_model.dart';
 import '../../settings/view_model/settings_view_model.dart';
-import '../../spend/view_model/spend_list_view_model.dart';
+import '../../spend/view_model/spend_transactions_controller.dart';
 
-final _incomesProvider = FutureProvider<List<IncomeSource>>((ref) {
-  return ref.watch(incomeRepositoryProvider).list();
+final _incomesProvider = FutureProvider<List<IncomeSource>>((ref) async {
+  keepAliveWithSoftTtl(ref);
+  final cache = ref.read(entityListCacheProvider);
+  return loadCachedList<IncomeSource>(
+    fetch: () => ref.read(incomeRepositoryProvider).list(),
+    loadSnapshot: () =>
+        cache.load(EntityCacheKeys.incomes, IncomeSource.fromJson),
+    saveSnapshot: (items) => cache.save(
+      EntityCacheKeys.incomes,
+      items,
+      (e) => e.toCacheJson(),
+    ),
+  );
 });
 
 final _categoriesProvider = FutureProvider<List<BudgetCategory>>((ref) async {
-  final repo = ref.watch(categoryRepositoryProvider);
-  await repo.seedDefaultsIfNeeded();
-  return repo.list();
+  keepAliveWithSoftTtl(ref);
+  final cache = ref.read(entityListCacheProvider);
+  return loadCachedList<BudgetCategory>(
+    fetch: () async {
+      final repo = ref.read(categoryRepositoryProvider);
+      try {
+        await repo.seedDefaultsIfNeeded();
+      } catch (_) {
+        // Offline: still try list/snapshot below.
+      }
+      return repo.list();
+    },
+    loadSnapshot: () =>
+        cache.load(EntityCacheKeys.categories, BudgetCategory.fromJson),
+    saveSnapshot: (items) => cache.save(
+      EntityCacheKeys.categories,
+      items,
+      (e) => e.toCacheJson(),
+    ),
+  );
 });
 
 final _incomeCategoriesProvider =
     FutureProvider<List<IncomeCategory>>((ref) async {
-  final repo = ref.watch(incomeCategoryRepositoryProvider);
-  await repo.seedDefaultsIfNeeded();
-  return repo.list();
+  keepAliveWithSoftTtl(ref);
+  final cache = ref.read(entityListCacheProvider);
+  return loadCachedList<IncomeCategory>(
+    fetch: () async {
+      final repo = ref.read(incomeCategoryRepositoryProvider);
+      try {
+        await repo.seedDefaultsIfNeeded();
+      } catch (_) {}
+      return repo.list();
+    },
+    loadSnapshot: () => cache.load(
+      EntityCacheKeys.incomeCategories,
+      IncomeCategory.fromJson,
+    ),
+    saveSnapshot: (items) => cache.save(
+      EntityCacheKeys.incomeCategories,
+      items,
+      (e) => e.toCacheJson(),
+    ),
+  );
 });
 
-final _expensesProvider = FutureProvider<List<Expense>>((ref) {
-  return ref.watch(expenseRepositoryProvider).list();
+final _expensesProvider = FutureProvider<List<Expense>>((ref) async {
+  keepAliveWithSoftTtl(ref);
+  final cache = ref.read(entityListCacheProvider);
+  return loadCachedList<Expense>(
+    fetch: () => ref.read(expenseRepositoryProvider).list(),
+    loadSnapshot: () =>
+        cache.load(EntityCacheKeys.expenses, Expense.fromJson),
+    saveSnapshot: (items) => cache.save(
+      EntityCacheKeys.expenses,
+      items,
+      (e) => e.toCacheJson(),
+    ),
+  );
 });
 
 /// Shared model streams used by feature ViewModels.
@@ -91,7 +149,7 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
     _ref.listen(savingGoalsModelProvider, (previous, next) {
       _recompute();
     });
-    _ref.listen(spendTransactionsModelProvider, (previous, next) {
+    _ref.listen(spendTransactionsControllerProvider, (previous, next) {
       _recompute();
     });
     _recompute();
@@ -122,7 +180,7 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
     _ref.invalidate(_expensesProvider);
     _ref.invalidate(_categoriesProvider);
     _ref.invalidate(savingGoalsModelProvider);
-    _ref.invalidate(spendTransactionsModelProvider);
+    await _ref.read(spendTransactionsControllerProvider.notifier).refresh();
   }
 
   void _setMonth(DateTime month) {
@@ -141,7 +199,8 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
     final expenses = _ref.read(_expensesProvider);
     final categories = _ref.read(_categoriesProvider);
     final savingGoals = _ref.read(savingGoalsModelProvider);
-    final transactions = _ref.read(spendTransactionsModelProvider);
+    final transactions =
+        _ref.read(spendTransactionsControllerProvider).asAsync;
 
     AsyncValue<BudgetSummary> summary;
     var dueSoonItems = const <DueSoonItem>[];
@@ -169,6 +228,8 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
       final categoryList = categories.requireValue;
       final goals = savingGoals.requireValue;
       final txList = transactions.requireValue;
+      final settings = _ref.read(settingsViewModelProvider);
+      final rolloverUsesActuals = settings.budgetRolloverUsesActuals;
       summary = AsyncValue.data(
         buildBudgetSummary(
           incomes: incomeList,
@@ -176,20 +237,25 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
           categories: categoryList,
           savingGoals: goals,
           transactions: txList,
+          rolloverUsesActuals: rolloverUsesActuals,
           month: state.month,
         ),
       );
-      dueSoonItems = dueSoon(expenseList, DateTime.now());
+      dueSoonItems = dueSoon(
+        expenseList,
+        DateTime.now(),
+        transactions: txList,
+      );
       trend = buildSpendTrend(
         incomes: incomeList,
         expenses: expenseList,
         categories: categoryList,
         savingGoals: goals,
         transactions: txList,
+        rolloverUsesActuals: rolloverUsesActuals,
         endMonth: state.month,
       );
       final current = summary.requireValue;
-      final settings = _ref.read(settingsViewModelProvider);
       final l10n = _ref.read(appLocalizationsProvider);
       unawaited(
         LeftToSpendWidgetSync.update(

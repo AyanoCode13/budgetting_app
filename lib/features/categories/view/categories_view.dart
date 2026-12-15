@@ -22,6 +22,30 @@ class CategoriesView extends ConsumerWidget {
         );
         vm.clearError();
       }
+
+      final undo = next.undoMessage;
+      if (undo != null && undo != previous?.undoMessage) {
+        ScaffoldMessenger.of(context).clearSnackBars();
+        ScaffoldMessenger.of(context)
+            .showSnackBar(
+              SnackBar(
+                content: Text(undo),
+                action: SnackBarAction(
+                  label: l10n.undo,
+                  onPressed: () {
+                    vm.undoDelete();
+                  },
+                ),
+              ),
+            )
+            .closed
+            .then((reason) {
+          if (reason != SnackBarClosedReason.action) {
+            vm.clearPendingDeletion();
+          }
+        });
+        vm.clearUndoMessage();
+      }
     });
 
     return Scaffold(
@@ -73,11 +97,7 @@ class CategoriesView extends ConsumerWidget {
                     IconButton(
                       tooltip: l10n.delete,
                       icon: const Icon(Icons.delete_outline),
-                      onPressed: () async {
-                        final confirmed =
-                            await _confirmDelete(context, node.name);
-                        if (confirmed == true) await vm.delete(node.id);
-                      },
+                      onPressed: () => vm.delete(node.id),
                     ),
                   ],
                 ),
@@ -93,13 +113,7 @@ class CategoriesView extends ConsumerWidget {
                         title: Text(child.name),
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline),
-                          onPressed: () async {
-                            final confirmed =
-                                await _confirmDelete(context, child.name);
-                            if (confirmed == true) {
-                              await vm.delete(child.id);
-                            }
-                          },
+                          onPressed: () => vm.delete(child.id),
                         ),
                       ),
                     ),
@@ -108,27 +122,6 @@ class CategoriesView extends ConsumerWidget {
             },
           );
         },
-      ),
-    );
-  }
-
-  Future<bool?> _confirmDelete(BuildContext context, String name) {
-    final l10n = AppLocalizations.of(context);
-    return showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.deleteCategoryTitle),
-        content: Text(l10n.deleteCategoryBody(name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.delete),
-          ),
-        ],
       ),
     );
   }

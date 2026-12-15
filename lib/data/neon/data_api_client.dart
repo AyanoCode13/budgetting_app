@@ -93,6 +93,25 @@ class DataApiClient {
     return _asMapList(response.data);
   }
 
+  /// Insert or update on conflict ([onConflict] column, usually `id`).
+  Future<List<Map<String, dynamic>>> upsert(
+    String table,
+    Object body, {
+    String onConflict = 'id',
+  }) async {
+    final response = await _dio.post<List<dynamic>>(
+      '/$table',
+      data: body,
+      queryParameters: {'on_conflict': onConflict},
+      options: Options(
+        headers: const {
+          'Prefer': 'resolution=merge-duplicates,return=representation',
+        },
+      ),
+    );
+    return _asMapList(response.data);
+  }
+
   Future<List<Map<String, dynamic>>> update(
     String table, {
     required Map<String, dynamic> query,

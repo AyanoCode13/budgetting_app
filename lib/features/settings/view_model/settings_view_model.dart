@@ -13,11 +13,17 @@ class SettingsUiState {
   const SettingsUiState({
     required this.languageCode,
     required this.currencyCode,
+    this.themeMode = ThemeMode.system,
+    this.budgetRolloverUsesActuals = true,
   });
 
   /// `null` = follow system language.
   final String? languageCode;
   final String currencyCode;
+  final ThemeMode themeMode;
+
+  /// Category envelope rollover from logged spend (true) or plan (false).
+  final bool budgetRolloverUsesActuals;
 
   Locale get resolvedLocale {
     if (languageCode != null) {
@@ -46,10 +52,15 @@ class SettingsUiState {
     String? languageCode,
     bool clearLanguage = false,
     String? currencyCode,
+    ThemeMode? themeMode,
+    bool? budgetRolloverUsesActuals,
   }) {
     return SettingsUiState(
       languageCode: clearLanguage ? null : (languageCode ?? this.languageCode),
       currencyCode: currencyCode ?? this.currencyCode,
+      themeMode: themeMode ?? this.themeMode,
+      budgetRolloverUsesActuals:
+          budgetRolloverUsesActuals ?? this.budgetRolloverUsesActuals,
     );
   }
 }
@@ -70,10 +81,29 @@ class SettingsViewModel extends StateNotifier<SettingsUiState> {
           SettingsUiState(
             languageCode: _repository.readLanguageCode(),
             currencyCode: _repository.readCurrencyCode(),
+            themeMode: themeModeFromStorage(_repository.readThemeMode()),
+            budgetRolloverUsesActuals:
+                _repository.readBudgetRolloverUsesActuals(),
           ),
         );
 
   final SettingsRepository _repository;
+
+  static ThemeMode themeModeFromStorage(String value) {
+    return switch (value) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
+  }
+
+  static String themeModeToStorage(ThemeMode mode) {
+    return switch (mode) {
+      ThemeMode.light => 'light',
+      ThemeMode.dark => 'dark',
+      ThemeMode.system => 'system',
+    };
+  }
 
   Future<void> setLanguageCode(String? languageCode) async {
     await _repository.saveLanguageCode(languageCode);
@@ -86,5 +116,25 @@ class SettingsViewModel extends StateNotifier<SettingsUiState> {
   Future<void> setCurrencyCode(String currencyCode) async {
     await _repository.saveCurrencyCode(currencyCode);
     state = state.copyWith(currencyCode: currencyCode);
+  }
+
+  Future<void> setThemeMode(ThemeMode themeMode) async {
+    await _repository.saveThemeMode(themeModeToStorage(themeMode));
+    state = state.copyWith(themeMode: themeMode);
+  }
+
+  Future<void> setBudgetRolloverUsesActuals(bool value) async {
+    await _repository.saveBudgetRolloverUsesActuals(value);
+    state = state.copyWith(budgetRolloverUsesActuals: value);
+  }
+
+  /// Re-read prefs after an external write (e.g. backup restore).
+  void reloadFromRepository() {
+    state = SettingsUiState(
+      languageCode: _repository.readLanguageCode(),
+      currencyCode: _repository.readCurrencyCode(),
+      themeMode: themeModeFromStorage(_repository.readThemeMode()),
+      budgetRolloverUsesActuals: _repository.readBudgetRolloverUsesActuals(),
+    );
   }
 }

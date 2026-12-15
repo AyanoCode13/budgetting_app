@@ -5,6 +5,8 @@ import '../../../domain/models/budget_summary.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/money_text.dart';
 import '../../settings/view_model/settings_view_model.dart';
+import '../../spend/view/show_log_spend_sheet.dart';
+import '../../spend/view_model/spend_transactions_controller.dart';
 import '../view_model/home_view_model.dart';
 import 'home_charts.dart';
 
@@ -37,6 +39,11 @@ class HomeView extends ConsumerWidget {
           ),
         ],
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => showLogSpendSheet(context, ref),
+        icon: const Icon(Icons.receipt_long_outlined),
+        label: Text(l10n.logSpend),
+      ),
       body: RefreshIndicator(
         onRefresh: vm.refresh,
         child: ui.summary.when(
@@ -53,7 +60,7 @@ class HomeView extends ConsumerWidget {
 
             return ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 88),
               children: [
                 Text(
                   l10n.leftToSpend,
@@ -159,7 +166,44 @@ class HomeView extends ConsumerWidget {
                             ? l10n.dueToday
                             : l10n.dueInDays(item.daysUntilDue, dueLabel),
                       ),
-                      trailing: MoneyText(item.expense.amount),
+                      trailing: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          MoneyText(item.expense.amount),
+                          IconButton(
+                            tooltip: l10n.markAsPaid,
+                            icon: const Icon(Icons.check_circle_outline),
+                            onPressed: () async {
+                              await ref
+                                  .read(
+                                    spendTransactionsControllerProvider
+                                        .notifier,
+                                  )
+                                  .markExpensePaid(
+                                    item.expense,
+                                    item.dueDate,
+                                  );
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    l10n.markedAsPaid(item.expense.name),
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                          IconButton(
+                            tooltip: l10n.logSpend,
+                            icon: const Icon(Icons.receipt_long_outlined),
+                            onPressed: () => showLogSpendSheet(
+                              context,
+                              ref,
+                              linkedExpense: item.expense,
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   }),
                 ],
@@ -207,12 +251,15 @@ class _CategoryBudgetRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-    final money = ref.watch(settingsViewModelProvider).money;
+    final settings = ref.watch(settingsViewModelProvider);
+    final money = settings.money;
 
-    final tracked = item.actualAmount > 0 ? item.actualAmount : item.amount;
+    final tracked = settings.budgetRolloverUsesActuals
+        ? item.actualAmount
+        : item.amount;
     final progress = item.hasBudget && item.budget! > 0
         ? (tracked / item.budget!).clamp(0.0, 1.5)
-        : (tracked <= 0 ? 0.0 : null);
+        : (tracked <= 0 && item.amount <= 0 ? 0.0 : null);
 
     final overBudget =
         item.hasBudget && item.remaining != null && item.remaining! < 0;

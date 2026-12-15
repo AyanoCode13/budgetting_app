@@ -10,9 +10,17 @@ import '../data/repositories/category_repository.dart';
 import '../data/repositories/expense_repository.dart';
 import '../data/repositories/income_category_repository.dart';
 import '../data/repositories/income_repository.dart';
+import '../data/repositories/saving_contribution_repository.dart';
 import '../data/repositories/saving_goal_repository.dart';
 import '../data/repositories/spend_transaction_repository.dart';
+import '../data/backup/backup_repository.dart';
+import '../data/backup/backup_service.dart';
+import '../data/cache/entity_list_cache.dart';
+import '../data/lock/app_lock_repository.dart';
 import '../data/settings/settings_repository.dart';
+import '../data/spend/receipt_scanner.dart';
+import '../data/spend/receipt_store.dart';
+import '../data/spend/spend_outbox.dart';
 
 /// Model-layer dependency injection (repositories / clients).
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
@@ -78,7 +86,50 @@ final savingGoalRepositoryProvider = Provider<SavingGoalRepository>((ref) {
   return SavingGoalRepository(ref.watch(dataApiProvider));
 });
 
+final savingContributionRepositoryProvider =
+    Provider<SavingContributionRepository>((ref) {
+  return SavingContributionRepository(ref.watch(dataApiProvider));
+});
+
 final spendTransactionRepositoryProvider =
     Provider<SpendTransactionRepository>((ref) {
   return SpendTransactionRepository(ref.watch(dataApiProvider));
+});
+
+final spendOutboxProvider = Provider<SpendOutbox>((ref) {
+  return SpendOutbox(ref.watch(sharedPreferencesProvider));
+});
+
+final receiptStoreProvider = Provider<ReceiptStore>((ref) {
+  return ReceiptStore();
+});
+
+final receiptScannerProvider = Provider<ReceiptScanner>((ref) {
+  return ReceiptScanner();
+});
+
+final entityListCacheProvider = Provider<EntityListCache>((ref) {
+  return EntityListCache(ref.watch(sharedPreferencesProvider));
+});
+
+final appLockRepositoryProvider = Provider<AppLockRepository>((ref) {
+  return AppLockRepository(prefs: ref.watch(sharedPreferencesProvider));
+});
+
+final backupRepositoryProvider = Provider<BackupRepository>((ref) {
+  return BackupRepository(ref.watch(dataApiProvider));
+});
+
+final backupServiceProvider = Provider<BackupService>((ref) {
+  return BackupService(
+    incomeCategories: ref.watch(incomeCategoryRepositoryProvider),
+    categories: ref.watch(categoryRepositoryProvider),
+    incomes: ref.watch(incomeRepositoryProvider),
+    expenses: ref.watch(expenseRepositoryProvider),
+    spend: ref.watch(spendTransactionRepositoryProvider),
+    savingGoals: ref.watch(savingGoalRepositoryProvider),
+    savingContributions: ref.watch(savingContributionRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    backupRepository: ref.watch(backupRepositoryProvider),
+  );
 });

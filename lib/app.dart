@@ -11,6 +11,7 @@ import 'features/expenses/view/expenses_view.dart';
 import 'features/home/view/home_view.dart';
 import 'features/income/view/income_view.dart';
 import 'features/income_categories/view/income_categories_view.dart';
+import 'features/lock/view/app_lock_gate.dart';
 import 'features/more/view/more_view.dart';
 import 'features/savings/view/savings_view.dart';
 import 'features/settings/view/settings_view.dart';
@@ -127,15 +128,24 @@ class BudgetApp extends ConsumerWidget {
     final router = ref.watch(goRouterProvider);
     final settings = ref.watch(settingsViewModelProvider);
 
+    const seed = Color(0xFF1F6F5F);
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF1F6F5F),
+          seedColor: seed,
           brightness: Brightness.light,
         ),
         useMaterial3: true,
       ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: Brightness.dark,
+        ),
+        useMaterial3: true,
+      ),
+      themeMode: settings.themeMode,
       locale: settings.materialLocale,
       supportedLocales: supportedAppLocales,
       localizationsDelegates: const [
@@ -145,6 +155,9 @@ class BudgetApp extends ConsumerWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
+      builder: (context, child) => AppLockGate(
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../di/providers.dart';
 import '../../../domain/models/category.dart';
 import '../../home/view_model/home_view_model.dart';
+import '../../settings/view_model/settings_view_model.dart';
 
 class CategoryChildUi {
   const CategoryChildUi({
@@ -32,10 +33,24 @@ class CategoryListUiState {
   const CategoryListUiState({
     required this.nodes,
     this.errorMessage,
+    this.undoMessage,
   });
 
   final AsyncValue<List<CategoryNodeUi>> nodes;
   final String? errorMessage;
+  final String? undoMessage;
+}
+
+/// Snapshot used to restore after delete.
+class PendingCategoryDeletion {
+  const PendingCategoryDeletion({
+    required this.rows,
+    required this.label,
+  });
+
+  /// Parents first, then children.
+  final List<BudgetCategory> rows;
+  final String label;
 }
 
 final categoryListViewModelProvider =
@@ -51,6 +66,7 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
   }
 
   final Ref _ref;
+  PendingCategoryDeletion? _pendingDeletion;
 
   Future<void> refresh() async {
     _ref.invalidate(categoriesModelProvider);
@@ -94,19 +110,81 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
     }
   }
 
-  Future<void> delete(String id) async {
+  /// Deletes immediately; call [undoDelete] from the snackbar action.
+  Future<bool> delete(String id) async {
+    final l10n = _ref.read(appLocalizationsProvider);
+    final categories =
+        _ref.read(categoriesModelProvider).valueOrNull ?? const [];
+    BudgetCategory? target;
+    for (final c in categories) {
+      if (c.id == id) {
+        target = c;
+        break;
+      }
+    }
+    if (target == null) return false;
+
+    final children = categories.where((c) => c.parentId == id).toList();
+    final rows = target.isTopLevel
+        ? [target, ...children]
+        : [target];
+
     try {
       await _ref.read(categoryRepositoryProvider).delete(id);
+      _pendingDeletion = PendingCategoryDeletion(
+        rows: rows,
+        label: target.name,
+      );
+      _ref.invalidate(categoriesModelProvider);
+      state = CategoryListUiState(
+        nodes: state.nodes,
+        undoMessage: l10n.categoryDeleted(target.name),
+      );
+      return true;
+    } catch (e) {
+      _pendingDeletion = null;
+      state = CategoryListUiState(
+        nodes: state.nodes,
+        errorMessage: l10n.couldNotDeleteCategory(e.toString()),
+      );
+      return false;
+    }
+  }
+
+  Future<void> undoDelete() async {
+    final pending = _pendingDeletion;
+    if (pending == null) return;
+    _pendingDeletion = null;
+    try {
+      final repo = _ref.read(categoryRepositoryProvider);
+      for (final row in pending.rows) {
+        if (row.parentId == null) {
+          await repo.restore(row);
+        }
+      }
+      for (final row in pending.rows) {
+        if (row.parentId != null) {
+          await repo.restore(row);
+        }
+      }
       _ref.invalidate(categoriesModelProvider);
     } catch (e) {
       state = CategoryListUiState(
         nodes: state.nodes,
-        errorMessage: 'Could not delete (in use?): $e',
+        errorMessage: e.toString(),
       );
     }
   }
 
+  void clearPendingDeletion() {
+    _pendingDeletion = null;
+  }
+
   void clearError() {
+    state = CategoryListUiState(nodes: state.nodes);
+  }
+
+  void clearUndoMessage() {
     state = CategoryListUiState(nodes: state.nodes);
   }
 
@@ -114,6 +192,8 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
     final async = _ref.read(categoriesModelProvider);
     state = CategoryListUiState(
       nodes: async.whenData(_toTree),
+      errorMessage: state.errorMessage,
+      undoMessage: state.undoMessage,
     );
   }
 
