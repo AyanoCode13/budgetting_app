@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/money_text.dart';
 import '../view_model/category_list_view_model.dart';
 
 class CategoriesView extends ConsumerWidget {
@@ -44,9 +45,25 @@ class CategoriesView extends ConsumerWidget {
               return ExpansionTile(
                 initiallyExpanded: true,
                 title: Text(node.name),
+                subtitle: node.monthlyBudget == null
+                    ? Text(l10n.noBudgetSet)
+                    : null,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (node.monthlyBudget != null)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: MoneyText(
+                          node.monthlyBudget!,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                    IconButton(
+                      tooltip: l10n.setBudget,
+                      icon: const Icon(Icons.account_balance_wallet_outlined),
+                      onPressed: () => _promptBudget(context, vm, node),
+                    ),
                     IconButton(
                       tooltip: l10n.newSubcategory,
                       icon: const Icon(Icons.add),
@@ -153,4 +170,86 @@ class CategoriesView extends ConsumerWidget {
     if (name == null || name.isEmpty) return;
     await vm.add(name: name, parentId: parentId);
   }
+
+  Future<void> _promptBudget(
+    BuildContext context,
+    CategoryListViewModel vm,
+    CategoryNodeUi node,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(
+      text: node.monthlyBudget?.toStringAsFixed(
+            node.monthlyBudget! == node.monthlyBudget!.roundToDouble()
+                ? 0
+                : 2,
+          ) ??
+          '',
+    );
+
+    final result = await showDialog<_BudgetDialogResult>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.setBudgetTitle(node.name)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.setBudgetHelp),
+            const SizedBox(height: 16),
+            TextField(
+              controller: controller,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.monthlyBudget,
+                suffixText: l10n.perMonth,
+              ),
+              onSubmitted: (v) {
+                final parsed = double.tryParse(v.trim().replaceAll(',', '.'));
+                if (parsed == null || parsed < 0) return;
+                Navigator.pop(context, _BudgetDialogResult(parsed));
+              },
+            ),
+          ],
+        ),
+        actions: [
+          if (node.monthlyBudget != null)
+            TextButton(
+              onPressed: () =>
+                  Navigator.pop(context, const _BudgetDialogResult.clear()),
+              child: Text(l10n.clearBudget),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              final parsed =
+                  double.tryParse(controller.text.trim().replaceAll(',', '.'));
+              if (parsed == null || parsed < 0) return;
+              Navigator.pop(context, _BudgetDialogResult(parsed));
+            },
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
+    );
+
+    if (result == null) return;
+    await vm.setMonthlyBudget(
+      id: node.id,
+      monthlyBudget: result.clear ? null : result.amount,
+    );
+  }
+}
+
+class _BudgetDialogResult {
+  const _BudgetDialogResult(this.amount) : clear = false;
+  const _BudgetDialogResult.clear()
+      : amount = null,
+        clear = true;
+
+  final double? amount;
+  final bool clear;
 }

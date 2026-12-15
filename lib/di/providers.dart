@@ -8,7 +8,10 @@ import '../data/auth/token_storage.dart';
 import '../data/neon/data_api_client.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/expense_repository.dart';
+import '../data/repositories/income_category_repository.dart';
 import '../data/repositories/income_repository.dart';
+import '../data/repositories/saving_goal_repository.dart';
+import '../data/repositories/spend_transaction_repository.dart';
 import '../data/settings/settings_repository.dart';
 
 /// Model-layer dependency injection (repositories / clients).
@@ -22,40 +25,60 @@ final settingsRepositoryProvider = Provider<SettingsRepository>((ref) {
   return SettingsRepository(ref.watch(sharedPreferencesProvider));
 });
 
-final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
+final tokenStorageProvider = Provider<TokenStorage>((ref) {
+  return TokenStorage();
+});
+
+final authClientProvider = Provider<AuthClient>((ref) {
+  if (Env.neonAuthUrl.isEmpty) {
+    throw StateError('Missing NEON_AUTH_URL dart-define.');
+  }
+  return AuthClient(baseUrl: Env.neonAuthUrl);
+});
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
-  if (!Env.isConfigured) {
-    throw StateError(
-      'Missing NEON_DATA_API_URL / NEON_AUTH_URL dart-defines.',
-    );
-  }
-
-  final storage = ref.watch(tokenStorageProvider);
-  final authClient = AuthClient(baseUrl: Env.neonAuthUrl);
-
+  final tokenStorage = ref.watch(tokenStorageProvider);
   return AuthRepository(
-    authClient: authClient,
-    tokenStorage: storage,
+    authClient: ref.watch(authClientProvider),
+    tokenStorage: tokenStorage,
     dataApiFactory: (refresh) => DataApiClient(
       baseUrl: Env.neonDataApiUrl,
-      tokenStorage: storage,
+      tokenStorage: tokenStorage,
       refreshJwt: refresh,
     ),
   );
 });
 
+final dataApiProvider = Provider<DataApiClient>((ref) {
+  if (!Env.isConfigured) {
+    throw StateError(
+      'Missing NEON_DATA_API_URL / NEON_AUTH_URL dart-defines.',
+    );
+  }
+  return ref.watch(authRepositoryProvider).dataApi;
+});
+
 final incomeRepositoryProvider = Provider<IncomeRepository>((ref) {
-  final auth = ref.watch(authRepositoryProvider);
-  return IncomeRepository(auth.dataApi);
+  return IncomeRepository(ref.watch(dataApiProvider));
+});
+
+final incomeCategoryRepositoryProvider = Provider<IncomeCategoryRepository>((ref) {
+  return IncomeCategoryRepository(ref.watch(dataApiProvider));
 });
 
 final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
-  final auth = ref.watch(authRepositoryProvider);
-  return CategoryRepository(auth.dataApi);
+  return CategoryRepository(ref.watch(dataApiProvider));
 });
 
 final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
-  final auth = ref.watch(authRepositoryProvider);
-  return ExpenseRepository(auth.dataApi);
+  return ExpenseRepository(ref.watch(dataApiProvider));
+});
+
+final savingGoalRepositoryProvider = Provider<SavingGoalRepository>((ref) {
+  return SavingGoalRepository(ref.watch(dataApiProvider));
+});
+
+final spendTransactionRepositoryProvider =
+    Provider<SpendTransactionRepository>((ref) {
+  return SpendTransactionRepository(ref.watch(dataApiProvider));
 });

@@ -49,6 +49,12 @@ class ExpensesView extends ConsumerWidget {
                 children: group.items
                     .map(
                       (item) => ListTile(
+                        leading: item.expense.timeSensitive
+                            ? Icon(
+                                Icons.notifications_active_outlined,
+                                color: Theme.of(context).colorScheme.primary,
+                              )
+                            : null,
                         title: Text(item.expense.name),
                         subtitle: Text(item.subtitle),
                         trailing: IconButton(

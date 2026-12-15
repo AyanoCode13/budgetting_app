@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/notifications/reminder_scheduler.dart';
 import '../../../di/providers.dart';
 import '../../../domain/models/cadence.dart';
 import '../../../domain/models/category.dart';
@@ -36,6 +37,8 @@ class ExpenseFormArgs {
   int get hashCode => Object.hash(existing?.id, categories.length);
 }
 
+const notifyLeadOptions = [0, 1, 3, 7, 14];
+
 class ExpenseFormUiState {
   const ExpenseFormUiState({
     required this.name,
@@ -46,6 +49,9 @@ class ExpenseFormUiState {
     required this.categoryOptions,
     required this.isEditing,
     this.occursOn,
+    this.timeSensitive = false,
+    this.notifyDaysBefore = 3,
+    this.dueDay = 1,
     this.isSaving = false,
     this.errorMessage,
   });
@@ -57,11 +63,24 @@ class ExpenseFormUiState {
   final String categoryId;
   final List<CategoryOptionUi> categoryOptions;
   final DateTime? occursOn;
+  final bool timeSensitive;
+  final int notifyDaysBefore;
+  final int dueDay;
   final bool isEditing;
   final bool isSaving;
   final String? errorMessage;
 
   bool get showDatePicker => cadence == Cadence.oneTime;
+
+  bool get showDueDay =>
+      timeSensitive &&
+      cadence != Cadence.oneTime &&
+      cadence != Cadence.weekly &&
+      cadence != Cadence.biweekly;
+
+  bool get showWeeklyAnchor =>
+      timeSensitive &&
+      (cadence == Cadence.weekly || cadence == Cadence.biweekly);
 
   ExpenseFormUiState copyWith({
     String? name,
@@ -71,6 +90,9 @@ class ExpenseFormUiState {
     String? categoryId,
     DateTime? occursOn,
     bool clearOccursOn = false,
+    bool? timeSensitive,
+    int? notifyDaysBefore,
+    int? dueDay,
     bool? isSaving,
     String? errorMessage,
     bool clearError = false,
@@ -83,6 +105,9 @@ class ExpenseFormUiState {
       categoryId: categoryId ?? this.categoryId,
       categoryOptions: categoryOptions,
       occursOn: clearOccursOn ? null : (occursOn ?? this.occursOn),
+      timeSensitive: timeSensitive ?? this.timeSensitive,
+      notifyDaysBefore: notifyDaysBefore ?? this.notifyDaysBefore,
+      dueDay: dueDay ?? this.dueDay,
       isEditing: isEditing,
       isSaving: isSaving ?? this.isSaving,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
@@ -115,6 +140,9 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
       categoryId: existing?.categoryId ?? options.first.id,
       categoryOptions: options,
       occursOn: existing?.occursOn,
+      timeSensitive: existing?.timeSensitive ?? false,
+      notifyDaysBefore: existing?.notifyDaysBefore ?? 3,
+      dueDay: existing?.dueDay ?? DateTime.now().day.clamp(1, 28),
       isEditing: existing != null,
     );
   }
@@ -146,6 +174,11 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
         occursOn: value,
         clearOccursOn: value == null,
       );
+  void setTimeSensitive(bool value) =>
+      state = state.copyWith(timeSensitive: value);
+  void setNotifyDaysBefore(int value) =>
+      state = state.copyWith(notifyDaysBefore: value);
+  void setDueDay(int value) => state = state.copyWith(dueDay: value);
 
   String? validateName(String? value) {
     final l10n = _ref.read(appLocalizationsProvider);
@@ -171,10 +204,29 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
       state = state.copyWith(errorMessage: l10n.oneTimeNeedsDate);
       return false;
     }
+    if (state.timeSensitive &&
+        (state.cadence == Cadence.weekly ||
+            state.cadence == Cadence.biweekly) &&
+        state.occursOn == null) {
+      state = state.copyWith(errorMessage: l10n.reminderNeedsAnchorDate);
+      return false;
+    }
 
     state = state.copyWith(isSaving: true, clearError: true);
     try {
+      if (state.timeSensitive) {
+        await _ref.read(reminderSchedulerProvider).requestPermission();
+      }
+
       final repo = _ref.read(expenseRepositoryProvider);
+      final notifyDays = state.timeSensitive ? state.notifyDaysBefore : null;
+      final dueDay = state.timeSensitive &&
+              state.cadence != Cadence.oneTime &&
+              state.cadence != Cadence.weekly &&
+              state.cadence != Cadence.biweekly
+          ? state.dueDay
+          : null;
+
       if (_existing == null) {
         await repo.create(
           categoryId: state.categoryId,
@@ -183,6 +235,9 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
           cadence: state.cadence.apiValue,
           occursOn: state.occursOn,
           notes: state.notes.trim(),
+          timeSensitive: state.timeSensitive,
+          notifyDaysBefore: notifyDays,
+          dueDay: dueDay,
         );
       } else {
         await repo.update(
@@ -194,10 +249,16 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
             occursOn: state.occursOn,
             notes: state.notes.trim(),
             clearOccursOn: state.occursOn == null,
+            timeSensitive: state.timeSensitive,
+            notifyDaysBefore: notifyDays,
+            dueDay: dueDay,
+            clearNotifyDaysBefore: !state.timeSensitive,
+            clearDueDay: dueDay == null,
           ),
         );
       }
       _ref.invalidate(expensesModelProvider);
+      await _ref.read(reminderSchedulerProvider).rescheduleAll();
       state = state.copyWith(isSaving: false);
       return true;
     } catch (e) {

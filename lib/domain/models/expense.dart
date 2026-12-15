@@ -10,6 +10,9 @@ class Expense {
     required this.cadence,
     this.occursOn,
     this.notes,
+    this.timeSensitive = false,
+    this.notifyDaysBefore,
+    this.dueDay,
   });
 
   final String id;
@@ -20,6 +23,9 @@ class Expense {
   final Cadence cadence;
   final DateTime? occursOn;
   final String? notes;
+  final bool timeSensitive;
+  final int? notifyDaysBefore;
+  final int? dueDay;
 
   factory Expense.fromJson(Map<String, dynamic> json) {
     return Expense(
@@ -31,6 +37,9 @@ class Expense {
       cadence: Cadence.fromApi(json['cadence'] as String),
       occursOn: _parseDate(json['occurs_on'] as String?),
       notes: json['notes'] as String?,
+      timeSensitive: json['time_sensitive'] as bool? ?? false,
+      notifyDaysBefore: (json['notify_days_before'] as num?)?.toInt(),
+      dueDay: (json['due_day'] as num?)?.toInt(),
     );
   }
 
@@ -41,6 +50,9 @@ class Expense {
         'cadence': cadence.apiValue,
         if (occursOn != null) 'occurs_on': _formatDate(occursOn!),
         if (notes != null && notes!.isNotEmpty) 'notes': notes,
+        'time_sensitive': timeSensitive,
+        'notify_days_before': ?notifyDaysBefore,
+        'due_day': ?dueDay,
       };
 
   Map<String, dynamic> toUpdateJson() => {
@@ -50,6 +62,9 @@ class Expense {
         'cadence': cadence.apiValue,
         'occurs_on': occursOn == null ? null : _formatDate(occursOn!),
         'notes': notes,
+        'time_sensitive': timeSensitive,
+        'notify_days_before': notifyDaysBefore,
+        'due_day': dueDay,
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
 
@@ -62,7 +77,12 @@ class Expense {
     Cadence? cadence,
     DateTime? occursOn,
     String? notes,
+    bool? timeSensitive,
+    int? notifyDaysBefore,
+    int? dueDay,
     bool clearOccursOn = false,
+    bool clearNotifyDaysBefore = false,
+    bool clearDueDay = false,
   }) {
     return Expense(
       id: id ?? this.id,
@@ -73,6 +93,11 @@ class Expense {
       cadence: cadence ?? this.cadence,
       occursOn: clearOccursOn ? null : (occursOn ?? this.occursOn),
       notes: notes ?? this.notes,
+      timeSensitive: timeSensitive ?? this.timeSensitive,
+      notifyDaysBefore: clearNotifyDaysBefore
+          ? null
+          : (notifyDaysBefore ?? this.notifyDaysBefore),
+      dueDay: clearDueDay ? null : (dueDay ?? this.dueDay),
     );
   }
 }

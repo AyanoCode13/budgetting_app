@@ -3,6 +3,8 @@ import 'package:budgeting_app/domain/models/cadence.dart';
 import 'package:budgeting_app/domain/models/category.dart';
 import 'package:budgeting_app/domain/models/expense.dart';
 import 'package:budgeting_app/domain/models/income_source.dart';
+import 'package:budgeting_app/domain/models/saving_goal.dart';
+import 'package:budgeting_app/domain/models/spend_transaction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -53,6 +55,7 @@ void main() {
         userId: 'u1',
         name: 'Groceries',
         sortOrder: 1,
+        monthlyBudget: 500,
       ),
     ];
 
@@ -87,16 +90,21 @@ void main() {
         ],
         categories: categories,
         month: month,
+        budgetLookbackStart: month,
       );
 
       expect(summary.totalIncome, 5000);
       expect(summary.totalExpenses, closeTo(500, 0.001));
+      expect(summary.totalSavings, 0);
       expect(summary.remaining, closeTo(4500, 0.001));
       expect(summary.categoryBreakdown.length, 2);
       expect(summary.categoryBreakdown.first.name, 'Groceries');
       expect(summary.categoryBreakdown.first.amount, 400);
+      expect(summary.categoryBreakdown.first.budget, 500);
+      expect(summary.categoryBreakdown.first.remaining, 100);
       expect(summary.categoryBreakdown.last.name, 'Utilities');
       expect(summary.categoryBreakdown.last.amount, closeTo(100, 0.001));
+      expect(summary.categoryBreakdown.last.hasBudget, isFalse);
     });
 
     test('one-time expense only counts in its month', () {
@@ -115,6 +123,7 @@ void main() {
         ],
         categories: categories,
         month: month,
+        budgetLookbackStart: month,
       );
       final otherMonth = buildBudgetSummary(
         incomes: const [],
@@ -131,10 +140,224 @@ void main() {
         ],
         categories: categories,
         month: DateTime(2026, 4),
+        budgetLookbackStart: month,
       );
 
       expect(inMonth.totalExpenses, 1000);
       expect(otherMonth.totalExpenses, 0);
+    });
+
+    test('unspent budget rolls into the next month', () {
+      final april = DateTime(2026, 4, 1);
+      final summary = buildBudgetSummary(
+        incomes: const [],
+        expenses: [
+          const Expense(
+            id: 'e2',
+            userId: 'u1',
+            categoryId: 'groc',
+            name: 'Food',
+            amount: 400,
+            cadence: Cadence.monthly,
+          ),
+        ],
+        categories: categories,
+        month: april,
+        budgetLookbackStart: month,
+      );
+
+      final groceries = summary.categoryBreakdown
+          .firstWhere((c) => c.categoryId == 'groc');
+
+      // March: 500 - 400 = 100 unspent → April effective = 500 + 100 = 600
+      expect(groceries.baseBudget, 500);
+      expect(groceries.budget, 600);
+      expect(groceries.rollover, 100);
+      expect(groceries.amount, 400);
+      expect(groceries.remaining, 200);
+    });
+
+    test('overspend does not create negative rollover', () {
+      final cats = [
+        const BudgetCategory(
+          id: 'groc',
+          userId: 'u1',
+          name: 'Groceries',
+          sortOrder: 0,
+          monthlyBudget: 300,
+        ),
+      ];
+      final april = DateTime(2026, 4, 1);
+      final summary = buildBudgetSummary(
+        incomes: const [],
+        expenses: [
+          const Expense(
+            id: 'e2',
+            userId: 'u1',
+            categoryId: 'groc',
+            name: 'Food',
+            amount: 400,
+            cadence: Cadence.monthly,
+          ),
+        ],
+        categories: cats,
+        month: april,
+        budgetLookbackStart: month,
+      );
+
+      final groceries = summary.categoryBreakdown.first;
+      // March overspent → April starts fresh at base 300
+      expect(groceries.budget, 300);
+      expect(groceries.rollover, 0);
+    });
+
+    test('savings reduce left to spend via monthly equivalent', () {
+      final summary = buildBudgetSummary(
+        incomes: [
+          const IncomeSource(
+            id: 'i1',
+            userId: 'u1',
+            name: 'Salary',
+            amount: 5000,
+            cadence: Cadence.monthly,
+          ),
+        ],
+        expenses: const [],
+        categories: const [],
+        savingGoals: [
+          const SavingGoal(
+            id: 's1',
+            userId: 'u1',
+            name: 'Emergency',
+            periodicAmount: 100,
+            cadence: Cadence.weekly,
+          ),
+        ],
+        month: month,
+        budgetLookbackStart: month,
+      );
+
+      expect(summary.totalIncome, 5000);
+      expect(summary.totalSavings, closeTo(100 * 52 / 12, 0.001));
+      expect(
+        summary.remaining,
+        closeTo(5000 - summary.totalSavings, 0.001),
+      );
+    });
+
+    test('savings stop after target date month', () {
+      const goal = SavingGoal(
+        id: 's1',
+        userId: 'u1',
+        name: 'Vacation',
+        periodicAmount: 200,
+        cadence: Cadence.monthly,
+        targetDate: null,
+      );
+      final withDate = goal.copyWith(targetDate: DateTime(2026, 3, 15));
+
+      final march = buildBudgetSummary(
+        incomes: const [],
+        expenses: const [],
+        categories: const [],
+        savingGoals: [withDate],
+        month: DateTime(2026, 3),
+      );
+      final april = buildBudgetSummary(
+        incomes: const [],
+        expenses: const [],
+        categories: const [],
+        savingGoals: [withDate],
+        month: DateTime(2026, 4),
+      );
+
+      expect(march.totalSavings, 200);
+      expect(april.totalSavings, 0);
+    });
+  });
+
+  group('savingForMonth', () {
+    test('weekly contribution normalizes', () {
+      const goal = SavingGoal(
+        id: 's1',
+        userId: 'u1',
+        name: 'Fund',
+        periodicAmount: 50,
+        cadence: Cadence.weekly,
+      );
+      expect(
+        savingForMonth(goal, DateTime(2026, 1)),
+        closeTo(50 * 52 / 12, 0.001),
+      );
+    });
+  });
+
+  group('actual vs planned', () {
+    test('sums logged spend and variance against the plan', () {
+      final summary = buildBudgetSummary(
+        incomes: [
+          const IncomeSource(
+            id: 'i1',
+            userId: 'u1',
+            name: 'Salary',
+            amount: 3000,
+            cadence: Cadence.monthly,
+          ),
+        ],
+        expenses: [
+          const Expense(
+            id: 'e1',
+            userId: 'u1',
+            categoryId: 'groc',
+            name: 'Food plan',
+            amount: 400,
+            cadence: Cadence.monthly,
+          ),
+        ],
+        categories: [
+          const BudgetCategory(
+            id: 'groc',
+            userId: 'u1',
+            name: 'Groceries',
+            sortOrder: 0,
+            monthlyBudget: 500,
+          ),
+        ],
+        transactions: [
+          SpendTransaction(
+            id: 't1',
+            userId: 'u1',
+            categoryId: 'groc',
+            amount: 120,
+            spentOn: DateTime(2026, 3, 5),
+            expenseId: 'e1',
+          ),
+          SpendTransaction(
+            id: 't2',
+            userId: 'u1',
+            categoryId: 'groc',
+            amount: 80,
+            spentOn: DateTime(2026, 3, 12),
+          ),
+          SpendTransaction(
+            id: 't3',
+            userId: 'u1',
+            categoryId: 'groc',
+            amount: 50,
+            spentOn: DateTime(2026, 2, 28),
+          ),
+        ],
+        month: DateTime(2026, 3),
+      );
+
+      expect(summary.totalExpenses, 400);
+      expect(summary.totalActualExpenses, 200);
+      expect(summary.spendVariance, -200);
+      expect(summary.remaining, 2600);
+      expect(summary.actualRemaining, 2800);
+      expect(summary.categoryBreakdown.single.amount, 400);
+      expect(summary.categoryBreakdown.single.actualAmount, 200);
+      expect(summary.categoryBreakdown.single.variance, -200);
     });
   });
 }

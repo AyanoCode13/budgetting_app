@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/notifications/reminder_scheduler.dart';
 import '../../../di/providers.dart';
 import '../../../domain/budget_math.dart';
 import '../../../domain/models/cadence.dart';
@@ -75,6 +76,7 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
     try {
       await _ref.read(expenseRepositoryProvider).delete(id);
       _ref.invalidate(expensesModelProvider);
+      await _ref.read(reminderSchedulerProvider).rescheduleAll();
     } catch (e) {
       state = ExpenseListUiState(
         groups: state.groups,

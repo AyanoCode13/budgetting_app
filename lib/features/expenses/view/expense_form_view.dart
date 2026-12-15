@@ -141,6 +141,81 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
                   },
                 ),
               ],
+              const SizedBox(height: 8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.timeSensitive),
+                subtitle: Text(l10n.timeSensitiveHelp),
+                value: ui.timeSensitive,
+                onChanged: vm.setTimeSensitive,
+              ),
+              if (ui.timeSensitive) ...[
+                DropdownButtonFormField<int>(
+                  key: ValueKey('notify-${ui.notifyDaysBefore}'),
+                  initialValue: ui.notifyDaysBefore,
+                  decoration: InputDecoration(
+                    labelText: l10n.notifyDaysBefore,
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: notifyLeadOptions
+                      .map(
+                        (d) => DropdownMenuItem(
+                          value: d,
+                          child: Text(l10n.notifyDaysOption(d)),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) vm.setNotifyDaysBefore(v);
+                  },
+                ),
+                if (ui.showDueDay) ...[
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<int>(
+                    key: ValueKey('due-${ui.dueDay}'),
+                    initialValue: ui.dueDay,
+                    decoration: InputDecoration(
+                      labelText: l10n.dueDayOfMonth,
+                      border: const OutlineInputBorder(),
+                    ),
+                    items: [
+                      for (var d = 1; d <= 28; d++)
+                        DropdownMenuItem(
+                          value: d,
+                          child: Text(l10n.dueDayOption(d)),
+                        ),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) vm.setDueDay(v);
+                    },
+                  ),
+                ],
+                if (ui.showWeeklyAnchor) ...[
+                  const SizedBox(height: 12),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(
+                      ui.occursOn == null
+                          ? l10n.pickReminderAnchor
+                          : l10n.reminderAnchorDate(
+                              '${ui.occursOn!.year}-'
+                              '${ui.occursOn!.month.toString().padLeft(2, '0')}-'
+                              '${ui.occursOn!.day.toString().padLeft(2, '0')}',
+                            ),
+                    ),
+                    trailing: const Icon(Icons.event_repeat),
+                    onTap: () async {
+                      final picked = await showDatePicker(
+                        context: context,
+                        initialDate: ui.occursOn ?? DateTime.now(),
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+                      if (picked != null) vm.setOccursOn(picked);
+                    },
+                  ),
+                ],
+              ],
               const SizedBox(height: 12),
               TextFormField(
                 controller: _notes,

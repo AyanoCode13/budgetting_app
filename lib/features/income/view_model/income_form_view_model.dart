@@ -2,21 +2,28 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../di/providers.dart';
 import '../../../domain/models/cadence.dart';
+import '../../../domain/models/income_category.dart';
 import '../../../domain/models/income_source.dart';
 import '../../home/view_model/home_view_model.dart';
 import '../../settings/view_model/settings_view_model.dart';
 
 class IncomeFormArgs {
-  const IncomeFormArgs({this.existing});
+  const IncomeFormArgs({
+    required this.categories,
+    this.existing,
+  });
 
+  final List<IncomeCategory> categories;
   final IncomeSource? existing;
 
   @override
   bool operator ==(Object other) =>
-      other is IncomeFormArgs && other.existing?.id == existing?.id;
+      other is IncomeFormArgs &&
+      other.existing?.id == existing?.id &&
+      other.categories.length == categories.length;
 
   @override
-  int get hashCode => existing?.id.hashCode ?? 0;
+  int get hashCode => Object.hash(existing?.id, categories.length);
 }
 
 class IncomeFormUiState {
@@ -24,6 +31,8 @@ class IncomeFormUiState {
     required this.name,
     required this.amountText,
     required this.cadence,
+    required this.categoryId,
+    required this.categories,
     required this.isEditing,
     this.startsOn,
     this.isSaving = false,
@@ -33,6 +42,8 @@ class IncomeFormUiState {
   final String name;
   final String amountText;
   final Cadence cadence;
+  final String categoryId;
+  final List<IncomeCategory> categories;
   final DateTime? startsOn;
   final bool isEditing;
   final bool isSaving;
@@ -44,6 +55,7 @@ class IncomeFormUiState {
     String? name,
     String? amountText,
     Cadence? cadence,
+    String? categoryId,
     DateTime? startsOn,
     bool clearStartsOn = false,
     bool? isSaving,
@@ -54,6 +66,8 @@ class IncomeFormUiState {
       name: name ?? this.name,
       amountText: amountText ?? this.amountText,
       cadence: cadence ?? this.cadence,
+      categoryId: categoryId ?? this.categoryId,
+      categories: categories,
       startsOn: clearStartsOn ? null : (startsOn ?? this.startsOn),
       isEditing: isEditing,
       isSaving: isSaving ?? this.isSaving,
@@ -64,28 +78,38 @@ class IncomeFormUiState {
 
 final incomeFormViewModelProvider = StateNotifierProvider.autoDispose
     .family<IncomeFormViewModel, IncomeFormUiState, IncomeFormArgs>(
-  (ref, args) => IncomeFormViewModel(ref, args.existing),
+  (ref, args) => IncomeFormViewModel(ref, args),
 );
 
 class IncomeFormViewModel extends StateNotifier<IncomeFormUiState> {
-  IncomeFormViewModel(this._ref, this._existing)
-      : super(
-          IncomeFormUiState(
-            name: _existing?.name ?? '',
-            amountText:
-                _existing == null ? '' : _existing.amount.toStringAsFixed(2),
-            cadence: _existing?.cadence ?? Cadence.monthly,
-            startsOn: _existing?.startsOn,
-            isEditing: _existing != null,
-          ),
-        );
+  IncomeFormViewModel(this._ref, IncomeFormArgs args)
+      : _existing = args.existing,
+        super(_initial(args));
 
   final Ref _ref;
   final IncomeSource? _existing;
 
+  static IncomeFormUiState _initial(IncomeFormArgs args) {
+    final existing = args.existing;
+    final categories = args.categories;
+    final fallbackId = categories.isNotEmpty ? categories.first.id : '';
+    return IncomeFormUiState(
+      name: existing?.name ?? '',
+      amountText:
+          existing == null ? '' : existing.amount.toStringAsFixed(2),
+      cadence: existing?.cadence ?? Cadence.monthly,
+      categoryId: existing?.categoryId ?? fallbackId,
+      categories: categories,
+      startsOn: existing?.startsOn,
+      isEditing: existing != null,
+    );
+  }
+
   void setName(String value) => state = state.copyWith(name: value);
   void setAmountText(String value) => state = state.copyWith(amountText: value);
   void setCadence(Cadence value) => state = state.copyWith(cadence: value);
+  void setCategoryId(String value) =>
+      state = state.copyWith(categoryId: value);
   void setStartsOn(DateTime? value) => state = state.copyWith(
         startsOn: value,
         clearStartsOn: value == null,
@@ -111,6 +135,10 @@ class IncomeFormViewModel extends StateNotifier<IncomeFormUiState> {
       state = state.copyWith(errorMessage: l10n.amountInvalid);
       return false;
     }
+    if (state.categoryId.isEmpty) {
+      state = state.copyWith(errorMessage: l10n.createIncomeCategoriesFirst);
+      return false;
+    }
 
     state = state.copyWith(isSaving: true, clearError: true);
     try {
@@ -120,6 +148,7 @@ class IncomeFormViewModel extends StateNotifier<IncomeFormUiState> {
           name: state.name.trim(),
           amount: amount,
           cadence: state.cadence.apiValue,
+          categoryId: state.categoryId,
           startsOn: state.startsOn,
         );
       } else {
@@ -128,6 +157,7 @@ class IncomeFormViewModel extends StateNotifier<IncomeFormUiState> {
             name: state.name.trim(),
             amount: amount,
             cadence: state.cadence,
+            categoryId: state.categoryId,
             startsOn: state.startsOn,
             clearStartsOn: state.startsOn == null,
           ),

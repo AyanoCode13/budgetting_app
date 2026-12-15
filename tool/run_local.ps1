@@ -13,12 +13,20 @@ Get-Content $envFile | ForEach-Object {
   Set-Item -Path "Env:$($parts[0])" -Value $parts[1].Trim("'").Trim('"')
 }
 
-if (-not $env:NEON_AUTH_URL -or -not $env:NEON_DATA_API_URL) {
-  Write-Error 'NEON_AUTH_URL and NEON_DATA_API_URL must be set in tool/local.env'
+if (-not $env:NEON_DATA_API_URL) {
+  Write-Error 'NEON_DATA_API_URL must be set in tool/local.env'
+}
+if (-not $env:NEON_AUTH_URL) {
+  Write-Error 'NEON_AUTH_URL must be set in tool/local.env'
+}
+
+$defines = @(
+  "--dart-define=NEON_DATA_API_URL=$env:NEON_DATA_API_URL",
+  "--dart-define=NEON_AUTH_URL=$env:NEON_AUTH_URL"
+)
+if ($env:GOOGLE_CLIENT_ID) {
+  $defines += "--dart-define=GOOGLE_CLIENT_ID=$env:GOOGLE_CLIENT_ID"
 }
 
 Set-Location (Join-Path $PSScriptRoot '..')
-flutter run `
-  --dart-define=NEON_AUTH_URL=$env:NEON_AUTH_URL `
-  --dart-define=NEON_DATA_API_URL=$env:NEON_DATA_API_URL `
-  @args
+flutter run @defines @args

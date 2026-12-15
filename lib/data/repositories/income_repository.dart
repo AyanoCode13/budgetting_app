@@ -9,7 +9,9 @@ class IncomeRepository {
   Future<List<IncomeSource>> list() async {
     final rows = await _api.get(
       'income_sources',
-      query: {'order': 'created_at.asc'},
+      query: {
+        'order': 'created_at.asc',
+      },
     );
     return rows.map(IncomeSource.fromJson).toList();
   }
@@ -18,12 +20,14 @@ class IncomeRepository {
     required String name,
     required double amount,
     required String cadence,
+    required String categoryId,
     DateTime? startsOn,
   }) async {
     final body = {
       'name': name,
       'amount': amount,
       'cadence': cadence,
+      'category_id': categoryId,
       if (startsOn != null)
         'starts_on':
             '${startsOn.year.toString().padLeft(4, '0')}-'
@@ -37,7 +41,9 @@ class IncomeRepository {
   Future<IncomeSource> update(IncomeSource source) async {
     final rows = await _api.update(
       'income_sources',
-      query: {'id': 'eq.${source.id}'},
+      query: {
+        'id': 'eq.${source.id}',
+      },
       body: source.toUpdateJson(),
     );
     return IncomeSource.fromJson(rows.first);
@@ -46,7 +52,9 @@ class IncomeRepository {
   Future<void> delete(String id) async {
     await _api.delete(
       'income_sources',
-      query: {'id': 'eq.$id'},
+      query: {
+        'id': 'eq.$id',
+      },
     );
   }
 }

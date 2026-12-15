@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
+import '../../../config/env.dart';
 import '../../../l10n/app_localizations.dart';
-import '../view_model/login_view_model.dart';
+import '../view_model/auth_view_model.dart';
 
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
@@ -14,100 +14,187 @@ class LoginView extends ConsumerStatefulWidget {
 
 class _LoginViewState extends ConsumerState<LoginView> {
   final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  final _name = TextEditingController();
+  var _isSignUp = false;
+  var _submitting = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submitEmail() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() => _submitting = true);
+    final vm = ref.read(authViewModelProvider.notifier);
+    if (_isSignUp) {
+      await vm.signUp(
+        email: _email.text.trim(),
+        password: _password.text,
+        name: _name.text.trim(),
+      );
+    } else {
+      await vm.signIn(
+        email: _email.text.trim(),
+        password: _password.text,
+      );
+    }
+    if (mounted) setState(() => _submitting = false);
+  }
+
+  Future<void> _submitGoogle() async {
+    setState(() => _submitting = true);
+    await ref.read(authViewModelProvider.notifier).signInWithGoogle();
+    if (mounted) setState(() => _submitting = false);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final vm = ref.watch(loginViewModelProvider);
-    final notifier = ref.read(loginViewModelProvider.notifier);
-    final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
-
-    ref.listen(loginViewModelProvider, (previous, next) {
-      final message = next.errorMessage;
-      if (message != null && message != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
-      }
-    });
+    final auth = ref.watch(authViewModelProvider);
+    final error = auth.hasError ? auth.error : null;
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
-            child: SingleChildScrollView(
+            child: ListView(
               padding: const EdgeInsets.all(24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      l10n.appTitle,
-                      style: theme.textTheme.displaySmall?.copyWith(
+              children: [
+                const SizedBox(height: 32),
+                Text(
+                  l10n.appTitle,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      l10n.loginSubtitle,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.loginSubtitle,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                    ),
-                    const SizedBox(height: 32),
-                    TextFormField(
-                      initialValue: vm.email,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      decoration: InputDecoration(
-                        labelText: l10n.email,
-                        border: const OutlineInputBorder(),
+                ),
+                if (!Env.isConfigured) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    l10n.neonNotConfigured,
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                ],
+                const SizedBox(height: 28),
+                Form(
+                  key: _formKey,
+                  child: Column(
+                    children: [
+                      if (_isSignUp) ...[
+                        TextFormField(
+                          controller: _name,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: l10n.name,
+                            border: const OutlineInputBorder(),
+                          ),
+                          validator: (v) =>
+                              (v == null || v.trim().isEmpty)
+                                  ? l10n.nameRequired
+                                  : null,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      TextFormField(
+                        controller: _email,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.email],
+                        decoration: InputDecoration(
+                          labelText: l10n.email,
+                          border: const OutlineInputBorder(),
+                        ),
+                        validator: (v) {
+                          final value = v?.trim() ?? '';
+                          if (!value.contains('@') || !value.contains('.')) {
+                            return l10n.emailInvalid;
+                          }
+                          return null;
+                        },
                       ),
-                      onChanged: notifier.setEmail,
-                      validator: notifier.validateEmail,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      initialValue: vm.password,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(
-                        labelText: l10n.password,
-                        border: const OutlineInputBorder(),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _password,
+                        obscureText: true,
+                        textInputAction: TextInputAction.done,
+                        autofillHints: [
+                          _isSignUp
+                              ? AutofillHints.newPassword
+                              : AutofillHints.password,
+                        ],
+                        decoration: InputDecoration(
+                          labelText: l10n.password,
+                          border: const OutlineInputBorder(),
+                        ),
+                        onFieldSubmitted: (_) => _submitEmail(),
+                        validator: (v) =>
+                            (v == null || v.length < 8)
+                                ? l10n.passwordTooShort
+                                : null,
                       ),
-                      onChanged: notifier.setPassword,
-                      validator: notifier.validatePassword,
-                    ),
-                    const SizedBox(height: 24),
-                    FilledButton(
-                      onPressed: vm.isSubmitting
-                          ? null
-                          : () async {
-                              if (!_formKey.currentState!.validate()) return;
-                              await notifier.submit();
-                            },
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: vm.isSubmitting
-                            ? const SizedBox(
-                                height: 20,
-                                width: 20,
-                                child:
-                                    CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(l10n.signIn),
+                      const SizedBox(height: 20),
+                      FilledButton(
+                        onPressed: _submitting || !Env.isConfigured
+                            ? null
+                            : _submitEmail,
+                        child: Text(
+                          _isSignUp ? l10n.createAccount : l10n.signIn,
+                        ),
                       ),
+                      TextButton(
+                        onPressed: _submitting
+                            ? null
+                            : () => setState(() => _isSignUp = !_isSignUp),
+                        child: Text(
+                          _isSignUp ? l10n.signIn : l10n.signUp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text(l10n.orContinueWith),
                     ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => context.go('/register'),
-                      child: Text(l10n.createAccount),
-                    ),
+                    const Expanded(child: Divider()),
                   ],
                 ),
-              ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed:
+                      _submitting || !Env.isConfigured ? null : _submitGoogle,
+                  icon: const Icon(Icons.g_mobiledata, size: 28),
+                  label: Text(l10n.continueWithGoogle),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    error.toString(),
+                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                ],
+                if (_submitting || auth.isLoading) ...[
+                  const SizedBox(height: 24),
+                  const Center(child: CircularProgressIndicator()),
+                ],
+              ],
             ),
           ),
         ),

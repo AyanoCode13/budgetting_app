@@ -13,6 +13,8 @@
   "passwordTooShort": "Password must be at least 8 characters",
   "nameRequired": "Enter your name",
   "neonNotConfigured": "Configure NEON_DATA_API_URL and NEON_AUTH_URL via --dart-define.",
+  "continueWithGoogle": "Continue with Google",
+  "orContinueWith": "or",
   "home": "Home",
   "expenses": "Expenses",
   "income": "Income",
@@ -20,6 +22,12 @@
   "thisMonth": "This month",
   "leftToSpend": "Left to spend",
   "byCategory": "By category",
+  "spendTrend": "Spend trend",
+  "spendTrendSubtitle": "Income vs expenses over the last 6 months",
+  "categoryChart": "Category mix",
+  "chartPie": "Pie",
+  "chartBar": "Bar",
+  "noChartData": "Not enough data for charts yet.",
   "noExpensesThisMonth": "No expenses for this month yet.",
   "couldNotLoadBudget": "Could not load budget: {error}",
   "@couldNotLoadBudget": {
@@ -45,12 +53,63 @@
   "pickDate": "Pick date",
   "oneTimeNeedsDate": "Pick a date for one-time expenses.",
   "createCategoriesFirst": "Create categories first under More.",
-  "categories": "Categories",
-  "categoriesSubtitle": "Manage categories and subcategories",
+  "categories": "Expense categories",
+  "categoriesSubtitle": "Expense categories, subcategories, and monthly budgets",
+  "incomeCategories": "Income categories",
+  "incomeCategoriesSubtitle": "Salary, dividends, freelance, and more",
+  "incomeCategory": "Income category",
+  "noIncomeCategoriesYet": "No income categories yet.",
+  "newIncomeCategory": "New income category",
+  "incomeCategoryHint": "e.g. Salary",
+  "createIncomeCategoriesFirst": "Create income categories first under More.",
+  "deleteIncomeCategoryTitle": "Delete income category?",
+  "deleteIncomeCategoryBody": "Delete \"{name}\"? Income sources using it must be removed first.",
+  "@deleteIncomeCategoryBody": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "uncategorized": "Uncategorized",
   "noCategoriesYet": "No categories yet.",
   "noSubcategories": "No subcategories",
   "newCategory": "New category",
   "newSubcategory": "New subcategory",
+  "setBudget": "Set budget",
+  "setBudgetTitle": "Budget for {name}",
+  "@setBudgetTitle": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "setBudgetHelp": "Monthly cap for this category. Unspent amount rolls into the next month.",
+  "monthlyBudget": "Monthly budget",
+  "noBudgetSet": "No monthly budget",
+  "clearBudget": "Clear budget",
+  "budgetCap": "Budget {amount}",
+  "@budgetCap": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "budgetWithRollover": "Budget {amount} (incl. {rollover} rolled over)",
+  "@budgetWithRollover": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "rollover": { "type": "String" }
+    }
+  },
+  "budgetRemaining": "{amount} left",
+  "@budgetRemaining": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "overBudget": "{amount} over",
+  "@overBudget": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
   "add": "Add",
   "cancel": "Cancel",
   "delete": "Delete",
@@ -83,5 +142,80 @@
   "categoryHintTop": "e.g. Utilities",
   "categoryHintChild": "e.g. Electricity",
   "previousMonth": "Previous month",
-  "nextMonth": "Next month"
+  "nextMonth": "Next month",
+  "timeSensitive": "Time sensitive",
+  "timeSensitiveHelp": "Remind me before this payment is due",
+  "notifyDaysBefore": "Remind me",
+  "notifyDaysOption": "{days, plural, =0{On the due day} =1{1 day before} other{{days} days before}}",
+  "@notifyDaysOption": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "dueDayOfMonth": "Due day of month",
+  "dueDayOption": "Day {day}",
+  "@dueDayOption": {
+    "placeholders": {
+      "day": { "type": "int" }
+    }
+  },
+  "pickReminderAnchor": "Pick first due date (series start)",
+  "reminderAnchorDate": "Series starts {date}",
+  "@reminderAnchorDate": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "reminderNeedsAnchorDate": "Pick a start date for weekly/biweekly reminders.",
+  "dueSoon": "Due soon",
+  "dueToday": "Due today",
+  "dueInDays": "Due in {days} days · {date}",
+  "@dueInDays": {
+    "placeholders": {
+      "days": { "type": "int" },
+      "date": { "type": "String" }
+    }
+  },
+  "allowNotifications": "Allow notifications",
+  "allowNotificationsHelp": "Needed for payment reminders on this device",
+  "notificationsUnsupported": "Local reminders are not available on this platform.",
+  "notificationsEnabled": "Notifications enabled. Reminders will be scheduled.",
+  "notificationsDenied": "Notification permission was denied.",
+  "savings": "Savings",
+  "savingsSubtitle": "Goals and periodic contributions",
+  "savingsPlanned": "Savings (planned)",
+  "addSavingGoal": "Add saving goal",
+  "editSavingGoal": "Edit saving goal",
+  "addSavingGoalHint": "Set aside money regularly toward a goal.",
+  "savingPeriodicAmount": "Amount per period",
+  "savingTargetAmountOptional": "Target amount (optional)",
+  "savingTargetDateOptional": "Target date (optional)",
+  "savingTargetDateHelp": "Planned contributions stop after this month.",
+  "savingGoalTarget": "Target {amount}",
+  "@savingGoalTarget": {
+    "placeholders": {
+      "amount": { "type": "String" }
+    }
+  },
+  "actualSpend": "Actual spend",
+  "actualSpendSubtitle": "Log real spending against your plan",
+  "actualVsPlanned": "Actual vs planned",
+  "actualVsPlannedSubtitle": "Compare logged spend to this month’s plan",
+  "plannedExpenses": "Planned expenses",
+  "spendVariance": "Vs plan",
+  "actualRemaining": "Left after actual spend",
+  "logSpend": "Log spend",
+  "editSpend": "Edit spend",
+  "logSpendHint": "Log what you actually spent this month.",
+  "spendEntry": "Spend",
+  "spentOn": "Date spent",
+  "linkPlannedExpenseOptional": "Link planned expense (optional)",
+  "noLinkedExpense": "None (ad hoc)",
+  "plannedVsActual": "Planned {planned} · Actual {actual}",
+  "@plannedVsActual": {
+    "placeholders": {
+      "planned": { "type": "String" },
+      "actual": { "type": "String" }
+    }
+  }
 }

@@ -7,6 +7,7 @@ class IncomeSource {
     required this.name,
     required this.amount,
     required this.cadence,
+    this.categoryId,
     this.startsOn,
   });
 
@@ -15,6 +16,7 @@ class IncomeSource {
   final String name;
   final double amount;
   final Cadence cadence;
+  final String? categoryId;
   final DateTime? startsOn;
 
   factory IncomeSource.fromJson(Map<String, dynamic> json) {
@@ -24,6 +26,7 @@ class IncomeSource {
       name: json['name'] as String,
       amount: _toDouble(json['amount']),
       cadence: Cadence.fromApi(json['cadence'] as String),
+      categoryId: json['category_id'] as String?,
       startsOn: _parseDate(json['starts_on'] as String?),
     );
   }
@@ -32,6 +35,7 @@ class IncomeSource {
         'name': name,
         'amount': amount,
         'cadence': cadence.apiValue,
+        'category_id': ?categoryId,
         if (startsOn != null) 'starts_on': _formatDate(startsOn!),
       };
 
@@ -39,6 +43,7 @@ class IncomeSource {
         'name': name,
         'amount': amount,
         'cadence': cadence.apiValue,
+        'category_id': categoryId,
         'starts_on': startsOn == null ? null : _formatDate(startsOn!),
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       };
@@ -49,8 +54,10 @@ class IncomeSource {
     String? name,
     double? amount,
     Cadence? cadence,
+    String? categoryId,
     DateTime? startsOn,
     bool clearStartsOn = false,
+    bool clearCategoryId = false,
   }) {
     return IncomeSource(
       id: id ?? this.id,
@@ -58,6 +65,7 @@ class IncomeSource {
       name: name ?? this.name,
       amount: amount ?? this.amount,
       cadence: cadence ?? this.cadence,
+      categoryId: clearCategoryId ? null : (categoryId ?? this.categoryId),
       startsOn: clearStartsOn ? null : (startsOn ?? this.startsOn),
     );
   }

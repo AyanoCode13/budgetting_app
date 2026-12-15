@@ -5,6 +5,7 @@ class BudgetCategory {
     required this.name,
     required this.sortOrder,
     this.parentId,
+    this.monthlyBudget,
   });
 
   final String id;
@@ -13,7 +14,12 @@ class BudgetCategory {
   final int sortOrder;
   final String? parentId;
 
+  /// Recurring monthly cap. Null means no budget for this category.
+  final double? monthlyBudget;
+
   bool get isTopLevel => parentId == null;
+
+  bool get hasBudget => monthlyBudget != null;
 
   factory BudgetCategory.fromJson(Map<String, dynamic> json) {
     return BudgetCategory(
@@ -22,13 +28,15 @@ class BudgetCategory {
       name: json['name'] as String,
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       parentId: json['parent_id'] as String?,
+      monthlyBudget: (json['monthly_budget'] as num?)?.toDouble(),
     );
   }
 
   Map<String, dynamic> toInsertJson() => {
         'name': name,
         'sort_order': sortOrder,
-        if (parentId != null) 'parent_id': parentId,
+        'parent_id': ?parentId,
+        'monthly_budget': ?monthlyBudget,
       };
 }
 

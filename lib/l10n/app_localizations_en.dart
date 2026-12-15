@@ -49,6 +49,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Configure NEON_DATA_API_URL and NEON_AUTH_URL via --dart-define.';
 
   @override
+  String get continueWithGoogle => 'Continue with Google';
+
+  @override
+  String get orContinueWith => 'or';
+
+  @override
   String get home => 'Home';
 
   @override
@@ -68,6 +74,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get byCategory => 'By category';
+
+  @override
+  String get spendTrend => 'Spend trend';
+
+  @override
+  String get spendTrendSubtitle => 'Income vs expenses over the last 6 months';
+
+  @override
+  String get categoryChart => 'Category mix';
+
+  @override
+  String get chartPie => 'Pie';
+
+  @override
+  String get chartBar => 'Bar';
+
+  @override
+  String get noChartData => 'Not enough data for charts yet.';
 
   @override
   String get noExpensesThisMonth => 'No expenses for this month yet.';
@@ -132,10 +156,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get createCategoriesFirst => 'Create categories first under More.';
 
   @override
-  String get categories => 'Categories';
+  String get categories => 'Expense categories';
 
   @override
-  String get categoriesSubtitle => 'Manage categories and subcategories';
+  String get categoriesSubtitle =>
+      'Expense categories, subcategories, and monthly budgets';
+
+  @override
+  String get incomeCategories => 'Income categories';
+
+  @override
+  String get incomeCategoriesSubtitle =>
+      'Salary, dividends, freelance, and more';
+
+  @override
+  String get incomeCategory => 'Income category';
+
+  @override
+  String get noIncomeCategoriesYet => 'No income categories yet.';
+
+  @override
+  String get newIncomeCategory => 'New income category';
+
+  @override
+  String get incomeCategoryHint => 'e.g. Salary';
+
+  @override
+  String get createIncomeCategoriesFirst =>
+      'Create income categories first under More.';
+
+  @override
+  String get deleteIncomeCategoryTitle => 'Delete income category?';
+
+  @override
+  String deleteIncomeCategoryBody(String name) {
+    return 'Delete \"$name\"? Income sources using it must be removed first.';
+  }
+
+  @override
+  String get uncategorized => 'Uncategorized';
 
   @override
   String get noCategoriesYet => 'No categories yet.';
@@ -148,6 +207,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newSubcategory => 'New subcategory';
+
+  @override
+  String get setBudget => 'Set budget';
+
+  @override
+  String setBudgetTitle(String name) {
+    return 'Budget for $name';
+  }
+
+  @override
+  String get setBudgetHelp =>
+      'Monthly cap for this category. Unspent amount rolls into the next month.';
+
+  @override
+  String get monthlyBudget => 'Monthly budget';
+
+  @override
+  String get noBudgetSet => 'No monthly budget';
+
+  @override
+  String get clearBudget => 'Clear budget';
+
+  @override
+  String budgetCap(String amount) {
+    return 'Budget $amount';
+  }
+
+  @override
+  String budgetWithRollover(String amount, String rollover) {
+    return 'Budget $amount (incl. $rollover rolled over)';
+  }
+
+  @override
+  String budgetRemaining(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String overBudget(String amount) {
+    return '$amount over';
+  }
 
   @override
   String get add => 'Add';
@@ -221,4 +321,158 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextMonth => 'Next month';
+
+  @override
+  String get timeSensitive => 'Time sensitive';
+
+  @override
+  String get timeSensitiveHelp => 'Remind me before this payment is due';
+
+  @override
+  String get notifyDaysBefore => 'Remind me';
+
+  @override
+  String notifyDaysOption(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days before',
+      one: '1 day before',
+      zero: 'On the due day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueDayOfMonth => 'Due day of month';
+
+  @override
+  String dueDayOption(int day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get pickReminderAnchor => 'Pick first due date (series start)';
+
+  @override
+  String reminderAnchorDate(String date) {
+    return 'Series starts $date';
+  }
+
+  @override
+  String get reminderNeedsAnchorDate =>
+      'Pick a start date for weekly/biweekly reminders.';
+
+  @override
+  String get dueSoon => 'Due soon';
+
+  @override
+  String get dueToday => 'Due today';
+
+  @override
+  String dueInDays(int days, String date) {
+    return 'Due in $days days · $date';
+  }
+
+  @override
+  String get allowNotifications => 'Allow notifications';
+
+  @override
+  String get allowNotificationsHelp =>
+      'Needed for payment reminders on this device';
+
+  @override
+  String get notificationsUnsupported =>
+      'Local reminders are not available on this platform.';
+
+  @override
+  String get notificationsEnabled =>
+      'Notifications enabled. Reminders will be scheduled.';
+
+  @override
+  String get notificationsDenied => 'Notification permission was denied.';
+
+  @override
+  String get savings => 'Savings';
+
+  @override
+  String get savingsSubtitle => 'Goals and periodic contributions';
+
+  @override
+  String get savingsPlanned => 'Savings (planned)';
+
+  @override
+  String get addSavingGoal => 'Add saving goal';
+
+  @override
+  String get editSavingGoal => 'Edit saving goal';
+
+  @override
+  String get addSavingGoalHint => 'Set aside money regularly toward a goal.';
+
+  @override
+  String get savingPeriodicAmount => 'Amount per period';
+
+  @override
+  String get savingTargetAmountOptional => 'Target amount (optional)';
+
+  @override
+  String get savingTargetDateOptional => 'Target date (optional)';
+
+  @override
+  String get savingTargetDateHelp =>
+      'Planned contributions stop after this month.';
+
+  @override
+  String savingGoalTarget(String amount) {
+    return 'Target $amount';
+  }
+
+  @override
+  String get actualSpend => 'Actual spend';
+
+  @override
+  String get actualSpendSubtitle => 'Log real spending against your plan';
+
+  @override
+  String get actualVsPlanned => 'Actual vs planned';
+
+  @override
+  String get actualVsPlannedSubtitle =>
+      'Compare logged spend to this month’s plan';
+
+  @override
+  String get plannedExpenses => 'Planned expenses';
+
+  @override
+  String get spendVariance => 'Vs plan';
+
+  @override
+  String get actualRemaining => 'Left after actual spend';
+
+  @override
+  String get logSpend => 'Log spend';
+
+  @override
+  String get editSpend => 'Edit spend';
+
+  @override
+  String get logSpendHint => 'Log what you actually spent this month.';
+
+  @override
+  String get spendEntry => 'Spend';
+
+  @override
+  String get spentOn => 'Date spent';
+
+  @override
+  String get linkPlannedExpenseOptional => 'Link planned expense (optional)';
+
+  @override
+  String get noLinkedExpense => 'None (ad hoc)';
+
+  @override
+  String plannedVsActual(String planned, String actual) {
+    return 'Planned $planned · Actual $actual';
+  }
 }

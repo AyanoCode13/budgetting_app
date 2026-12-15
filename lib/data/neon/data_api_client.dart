@@ -34,23 +34,19 @@ class DataApiClient {
         },
         onError: (error, handler) async {
           if (error.response?.statusCode != 401) {
-            handler.next(error);
-            return;
+            return handler.next(error);
           }
-
           final refreshed = await _refreshJwt();
           if (refreshed == null || refreshed.isEmpty) {
-            handler.next(error);
-            return;
+            return handler.next(error);
           }
-
-          final request = error.requestOptions;
-          request.headers['Authorization'] = 'Bearer $refreshed';
+          final opts = error.requestOptions;
+          opts.headers['Authorization'] = 'Bearer $refreshed';
           try {
-            final response = await _dio.fetch(request);
-            handler.resolve(response);
+            final response = await _dio.fetch(opts);
+            return handler.resolve(response);
           } catch (e) {
-            handler.next(error);
+            return handler.next(error);
           }
         },
       ),

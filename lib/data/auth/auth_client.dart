@@ -65,6 +65,49 @@ class AuthClient {
     return _parseAuthResponse(response);
   }
 
+  /// Completes Google sign-in with a Google ID token (no browser redirect).
+  Future<AuthSession> signInWithGoogleIdToken({
+    required String idToken,
+    String? accessToken,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/sign-in/social',
+      data: {
+        'provider': 'google',
+        'idToken': {
+          'token': idToken,
+          'accessToken': ?accessToken,
+        },
+      },
+    );
+    return _parseAuthResponse(response);
+  }
+
+  /// Starts OAuth redirect flow. Returns the provider URL to open.
+  Future<String> startGoogleOAuthRedirect({
+    required String callbackURL,
+  }) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/sign-in/social',
+      data: {
+        'provider': 'google',
+        'callbackURL': callbackURL,
+        'disableRedirect': false,
+      },
+    );
+    if (response.statusCode != null && response.statusCode! >= 400) {
+      throw AuthException(_errorMessage(response));
+    }
+    final data = response.data ?? const {};
+    final url = data['url'] as String? ??
+        data['data']?['url'] as String? ??
+        data['redirect'] as String?;
+    if (url == null || url.isEmpty) {
+      throw AuthException('Google OAuth did not return a redirect URL.');
+    }
+    return url;
+  }
+
   Future<AuthSession?> getSession(String sessionToken) async {
     final response = await _dio.get<Map<String, dynamic>>(
       '/get-session',
@@ -121,7 +164,8 @@ class AuthClient {
       throw AuthException('Empty auth response.');
     }
 
-    final userJson = (data['user'] ?? data['data']?['user']) as Map<String, dynamic>?;
+    final userJson =
+        (data['user'] ?? data['data']?['user']) as Map<String, dynamic>?;
     final sessionJson =
         (data['session'] ?? data['data']?['session']) as Map<String, dynamic>?;
 

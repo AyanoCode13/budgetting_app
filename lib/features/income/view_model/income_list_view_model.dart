@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../di/providers.dart';
 import '../../../domain/budget_math.dart';
 import '../../../domain/models/cadence.dart';
+import '../../../domain/models/income_category.dart';
 import '../../../domain/models/income_source.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../l10n/cadence_l10n.dart';
 import '../../home/view_model/home_view_model.dart';
 import '../../settings/view_model/settings_view_model.dart';
@@ -18,14 +20,28 @@ class IncomeListItemUi {
   final String subtitle;
 }
 
+class IncomeGroupUi {
+  const IncomeGroupUi({
+    required this.title,
+    required this.items,
+  });
+
+  final String title;
+  final List<IncomeListItemUi> items;
+}
+
 class IncomeListUiState {
   const IncomeListUiState({
-    required this.items,
+    required this.groups,
+    required this.categories,
     this.errorMessage,
   });
 
-  final AsyncValue<List<IncomeListItemUi>> items;
+  final AsyncValue<List<IncomeGroupUi>> groups;
+  final List<IncomeCategory> categories;
   final String? errorMessage;
+
+  bool get hasCategories => categories.isNotEmpty;
 }
 
 final incomeListViewModelProvider =
@@ -35,8 +51,14 @@ final incomeListViewModelProvider =
 
 class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
   IncomeListViewModel(this._ref)
-      : super(const IncomeListUiState(items: AsyncValue.loading())) {
+      : super(
+          const IncomeListUiState(
+            groups: AsyncValue.loading(),
+            categories: [],
+          ),
+        ) {
     _ref.listen(incomesModelProvider, (previous, next) => _rebuild());
+    _ref.listen(incomeCategoriesModelProvider, (previous, next) => _rebuild());
     _ref.listen(settingsViewModelProvider, (previous, next) => _rebuild());
     _ref.listen(appLocalizationsProvider, (previous, next) => _rebuild());
     _rebuild();
@@ -46,6 +68,7 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
 
   Future<void> refresh() async {
     _ref.invalidate(incomesModelProvider);
+    _ref.invalidate(incomeCategoriesModelProvider);
   }
 
   Future<void> delete(String id) async {
@@ -54,30 +77,95 @@ class IncomeListViewModel extends StateNotifier<IncomeListUiState> {
       _ref.invalidate(incomesModelProvider);
     } catch (e) {
       state = IncomeListUiState(
-        items: state.items,
+        groups: state.groups,
+        categories: state.categories,
         errorMessage: e.toString(),
       );
     }
   }
 
   void clearError() {
-    state = IncomeListUiState(items: state.items);
+    state = IncomeListUiState(
+      groups: state.groups,
+      categories: state.categories,
+    );
   }
 
   void _rebuild() {
-    final async = _ref.read(incomesModelProvider);
+    final incomesAsync = _ref.read(incomesModelProvider);
+    final categoriesAsync = _ref.read(incomeCategoriesModelProvider);
+    final categories = categoriesAsync.valueOrNull ?? const <IncomeCategory>[];
     final settings = _ref.read(settingsViewModelProvider);
     final l10n = _ref.read(appLocalizationsProvider);
+
+    if (incomesAsync.isLoading || categoriesAsync.isLoading) {
+      state = IncomeListUiState(
+        groups: const AsyncValue.loading(),
+        categories: categories,
+      );
+      return;
+    }
+    if (incomesAsync.hasError) {
+      state = IncomeListUiState(
+        groups: AsyncValue.error(incomesAsync.error!, StackTrace.current),
+        categories: categories,
+      );
+      return;
+    }
+    if (categoriesAsync.hasError) {
+      state = IncomeListUiState(
+        groups: AsyncValue.error(categoriesAsync.error!, StackTrace.current),
+        categories: categories,
+      );
+      return;
+    }
+
     state = IncomeListUiState(
-      items: async.whenData(
-        (incomes) => incomes.map((item) {
-          final monthly = monthlyEquivalent(item.amount, item.cadence);
-          final subtitle =
-              '${item.cadence.localize(l10n)} · ${settings.money(item.amount)}'
-              '${item.cadence == Cadence.monthly ? '' : ' → ${settings.money(monthly)}${l10n.perMonth}'}';
-          return IncomeListItemUi(source: item, subtitle: subtitle);
-        }).toList(),
+      groups: AsyncValue.data(
+        _group(
+          incomesAsync.requireValue,
+          categories,
+          settings: settings,
+          l10n: l10n,
+        ),
       ),
+      categories: categories,
     );
+  }
+
+  static List<IncomeGroupUi> _group(
+    List<IncomeSource> incomes,
+    List<IncomeCategory> categories, {
+    required SettingsUiState settings,
+    required AppLocalizations l10n,
+  }) {
+    final byId = {for (final c in categories) c.id: c};
+    final grouped = <String, List<IncomeSource>>{};
+    for (final income in incomes) {
+      final key = income.categoryId ?? 'uncategorized';
+      grouped.putIfAbsent(key, () => []).add(income);
+    }
+
+    final keys = grouped.keys.toList()
+      ..sort((a, b) {
+        final an = byId[a]?.name ?? l10n.uncategorized;
+        final bn = byId[b]?.name ?? l10n.uncategorized;
+        return an.compareTo(bn);
+      });
+
+    return keys.map((key) {
+      final items = grouped[key]!.map((item) {
+        final monthly = monthlyEquivalent(item.amount, item.cadence);
+        final subtitle =
+            '${item.cadence.localize(l10n)} · ${settings.money(item.amount)}'
+            '${item.cadence == Cadence.monthly ? '' : ' → ${settings.money(monthly)}${l10n.perMonth}'}';
+        return IncomeListItemUi(source: item, subtitle: subtitle);
+      }).toList();
+
+      return IncomeGroupUi(
+        title: byId[key]?.name ?? l10n.uncategorized,
+        items: items,
+      );
+    }).toList();
   }
 }

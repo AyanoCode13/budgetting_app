@@ -11,8 +11,7 @@ class MoreView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final auth = ref.watch(authViewModelProvider);
-    final user = auth.valueOrNull;
+    final user = ref.watch(authViewModelProvider).asData?.value;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.more)),
@@ -20,18 +19,33 @@ class MoreView extends ConsumerWidget {
         children: [
           if (user != null)
             ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(
-                user.name?.isNotEmpty == true ? user.name! : l10n.account,
-              ),
+              leading: const Icon(Icons.person_outline),
+              title: Text(user.name?.isNotEmpty == true ? user.name! : user.email),
               subtitle: Text(user.email),
             ),
-          const Divider(),
           ListTile(
             leading: const Icon(Icons.category_outlined),
             title: Text(l10n.categories),
             subtitle: Text(l10n.categoriesSubtitle),
             onTap: () => context.push('/categories'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: Text(l10n.incomeCategories),
+            subtitle: Text(l10n.incomeCategoriesSubtitle),
+            onTap: () => context.push('/income-categories'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(l10n.actualSpend),
+            subtitle: Text(l10n.actualSpendSubtitle),
+            onTap: () => context.push('/spend'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.savings_outlined),
+            title: Text(l10n.savings),
+            subtitle: Text(l10n.savingsSubtitle),
+            onTap: () => context.push('/savings'),
           ),
           ListTile(
             leading: const Icon(Icons.settings_outlined),

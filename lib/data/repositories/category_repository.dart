@@ -10,7 +10,9 @@ class CategoryRepository {
   Future<List<BudgetCategory>> list() async {
     final rows = await _api.get(
       'categories',
-      query: {'order': 'sort_order.asc,name.asc'},
+      query: {
+        'order': 'sort_order.asc,name.asc',
+      },
     );
     return rows.map(BudgetCategory.fromJson).toList();
   }
@@ -29,10 +31,24 @@ class CategoryRepository {
     return BudgetCategory.fromJson(rows.first);
   }
 
+  Future<BudgetCategory> setMonthlyBudget({
+    required String id,
+    required double? monthlyBudget,
+  }) async {
+    final rows = await _api.update(
+      'categories',
+      query: {'id': 'eq.$id'},
+      body: {'monthly_budget': monthlyBudget},
+    );
+    return BudgetCategory.fromJson(rows.first);
+  }
+
   Future<void> delete(String id) async {
     await _api.delete(
       'categories',
-      query: {'id': 'eq.$id'},
+      query: {
+        'id': 'eq.$id',
+      },
     );
   }
 

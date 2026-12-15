@@ -28,30 +28,41 @@ class IncomeView extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.income)),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => _openForm(context),
+        onPressed: () => _openForm(context, ref),
         child: const Icon(Icons.add),
       ),
-      body: ui.items.when(
+      body: ui.groups.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(l10n.errorGeneric(e.toString()))),
-        data: (items) {
-          if (items.isEmpty) {
+        data: (groups) {
+          if (groups.isEmpty) {
             return Center(child: Text(l10n.addIncomeHint));
           }
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
-            itemCount: items.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
+            itemCount: groups.length,
             itemBuilder: (context, index) {
-              final item = items[index];
-              return ListTile(
-                title: Text(item.source.name),
-                subtitle: Text(item.subtitle),
-                trailing: IconButton(
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => vm.delete(item.source.id),
-                ),
-                onTap: () => _openForm(context, existing: item.source),
+              final group = groups[index];
+              return ExpansionTile(
+                initiallyExpanded: true,
+                title: Text(group.title),
+                children: group.items
+                    .map(
+                      (item) => ListTile(
+                        title: Text(item.source.name),
+                        subtitle: Text(item.subtitle),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => vm.delete(item.source.id),
+                        ),
+                        onTap: () => _openForm(
+                          context,
+                          ref,
+                          existing: item.source,
+                        ),
+                      ),
+                    )
+                    .toList(),
               );
             },
           );
@@ -61,14 +72,27 @@ class IncomeView extends ConsumerWidget {
   }
 
   Future<void> _openForm(
-    BuildContext context, {
+    BuildContext context,
+    WidgetRef ref, {
     IncomeSource? existing,
-  }) {
-    return showModalBottomSheet<void>(
+  }) async {
+    final l10n = AppLocalizations.of(context);
+    final ui = ref.read(incomeListViewModelProvider);
+    if (!ui.hasCategories) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.createIncomeCategoriesFirst)),
+      );
+      return;
+    }
+
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => IncomeFormView(existing: existing),
+      builder: (context) => IncomeFormView(
+        categories: ui.categories,
+        existing: existing,
+      ),
     );
   }
 }

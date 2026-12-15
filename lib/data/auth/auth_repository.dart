@@ -2,6 +2,7 @@ import '../../config/env.dart';
 import '../../domain/models/user.dart';
 import '../neon/data_api_client.dart';
 import '../repositories/category_repository.dart';
+import '../repositories/income_category_repository.dart';
 import 'auth_client.dart';
 import 'token_storage.dart';
 
@@ -29,7 +30,6 @@ class AuthRepository {
     if (!Env.isConfigured) return null;
 
     final sessionToken = await _tokenStorage.readSessionToken();
-    final jwt = await _tokenStorage.readJwt();
     final userId = await _tokenStorage.readUserId();
     final email = await _tokenStorage.readUserEmail();
 
@@ -37,16 +37,16 @@ class AuthRepository {
       return null;
     }
 
-    if (jwt != null && jwt.isNotEmpty) {
-      final refreshed = await refreshJwt();
-      if (refreshed == null) {
-        await _tokenStorage.clear();
-        return null;
-      }
+    final refreshed = await refreshJwt();
+    if (refreshed == null) {
+      await _tokenStorage.clear();
+      return null;
     }
 
     final name = await _tokenStorage.readUserName();
-    return AppUser(id: userId, email: email, name: name);
+    final user = AppUser(id: userId, email: email, name: name);
+    await _ensureProfileAndSeed(user);
+    return user;
   }
 
   Future<AppUser> signUp({
@@ -75,6 +75,25 @@ class AuthRepository {
     await _persist(session);
     await _ensureProfileAndSeed(session.user);
     return session.user;
+  }
+
+  Future<AppUser> signInWithGoogleIdToken({
+    required String idToken,
+    String? accessToken,
+  }) async {
+    final session = await _authClient.signInWithGoogleIdToken(
+      idToken: idToken,
+      accessToken: accessToken,
+    );
+    await _persist(session);
+    await _ensureProfileAndSeed(session.user);
+    return session.user;
+  }
+
+  Future<String> startGoogleOAuthRedirect({
+    required String callbackURL,
+  }) {
+    return _authClient.startGoogleOAuthRedirect(callbackURL: callbackURL);
   }
 
   Future<void> signOut() async {
@@ -125,10 +144,12 @@ class AuthRepository {
         'categories_seeded': false,
       });
     } catch (_) {
-      // Profile may already exist (unique violation / conflict).
+      // Profile may already exist.
     }
 
     final categories = CategoryRepository(dataApi);
     await categories.seedDefaultsIfNeeded();
+    final incomeCategories = IncomeCategoryRepository(dataApi);
+    await incomeCategories.seedDefaultsIfNeeded();
   }
 }

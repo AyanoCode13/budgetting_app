@@ -9,7 +9,9 @@ class ExpenseRepository {
   Future<List<Expense>> list() async {
     final rows = await _api.get(
       'expenses',
-      query: {'order': 'created_at.asc'},
+      query: {
+        'order': 'created_at.asc',
+      },
     );
     return rows.map(Expense.fromJson).toList();
   }
@@ -21,6 +23,9 @@ class ExpenseRepository {
     required String cadence,
     DateTime? occursOn,
     String? notes,
+    bool timeSensitive = false,
+    int? notifyDaysBefore,
+    int? dueDay,
   }) async {
     final body = {
       'category_id': categoryId,
@@ -33,6 +38,9 @@ class ExpenseRepository {
             '${occursOn.month.toString().padLeft(2, '0')}-'
             '${occursOn.day.toString().padLeft(2, '0')}',
       if (notes != null && notes.isNotEmpty) 'notes': notes,
+      'time_sensitive': timeSensitive,
+      'notify_days_before': ?notifyDaysBefore,
+      'due_day': ?dueDay,
     };
     final rows = await _api.insert('expenses', body);
     return Expense.fromJson(rows.first);
@@ -41,7 +49,9 @@ class ExpenseRepository {
   Future<Expense> update(Expense expense) async {
     final rows = await _api.update(
       'expenses',
-      query: {'id': 'eq.${expense.id}'},
+      query: {
+        'id': 'eq.${expense.id}',
+      },
       body: expense.toUpdateJson(),
     );
     return Expense.fromJson(rows.first);
@@ -50,7 +60,9 @@ class ExpenseRepository {
   Future<void> delete(String id) async {
     await _api.delete(
       'expenses',
-      query: {'id': 'eq.$id'},
+      query: {
+        'id': 'eq.$id',
+      },
     );
   }
 }

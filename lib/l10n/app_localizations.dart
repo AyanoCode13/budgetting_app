@@ -180,6 +180,18 @@ abstract class AppLocalizations {
   /// **'Configure NEON_DATA_API_URL and NEON_AUTH_URL via --dart-define.'**
   String get neonNotConfigured;
 
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @orContinueWith.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orContinueWith;
+
   /// No description provided for @home.
   ///
   /// In en, this message translates to:
@@ -221,6 +233,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'By category'**
   String get byCategory;
+
+  /// No description provided for @spendTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend trend'**
+  String get spendTrend;
+
+  /// No description provided for @spendTrendSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income vs expenses over the last 6 months'**
+  String get spendTrendSubtitle;
+
+  /// No description provided for @categoryChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Category mix'**
+  String get categoryChart;
+
+  /// No description provided for @chartPie.
+  ///
+  /// In en, this message translates to:
+  /// **'Pie'**
+  String get chartPie;
+
+  /// No description provided for @chartBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Bar'**
+  String get chartBar;
+
+  /// No description provided for @noChartData.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough data for charts yet.'**
+  String get noChartData;
 
   /// No description provided for @noExpensesThisMonth.
   ///
@@ -345,14 +393,74 @@ abstract class AppLocalizations {
   /// No description provided for @categories.
   ///
   /// In en, this message translates to:
-  /// **'Categories'**
+  /// **'Expense categories'**
   String get categories;
 
   /// No description provided for @categoriesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Manage categories and subcategories'**
+  /// **'Expense categories, subcategories, and monthly budgets'**
   String get categoriesSubtitle;
+
+  /// No description provided for @incomeCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Income categories'**
+  String get incomeCategories;
+
+  /// No description provided for @incomeCategoriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary, dividends, freelance, and more'**
+  String get incomeCategoriesSubtitle;
+
+  /// No description provided for @incomeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Income category'**
+  String get incomeCategory;
+
+  /// No description provided for @noIncomeCategoriesYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No income categories yet.'**
+  String get noIncomeCategoriesYet;
+
+  /// No description provided for @newIncomeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New income category'**
+  String get newIncomeCategory;
+
+  /// No description provided for @incomeCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Salary'**
+  String get incomeCategoryHint;
+
+  /// No description provided for @createIncomeCategoriesFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Create income categories first under More.'**
+  String get createIncomeCategoriesFirst;
+
+  /// No description provided for @deleteIncomeCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete income category?'**
+  String get deleteIncomeCategoryTitle;
+
+  /// No description provided for @deleteIncomeCategoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete \"{name}\"? Income sources using it must be removed first.'**
+  String deleteIncomeCategoryBody(String name);
+
+  /// No description provided for @uncategorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get uncategorized;
 
   /// No description provided for @noCategoriesYet.
   ///
@@ -377,6 +485,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New subcategory'**
   String get newSubcategory;
+
+  /// No description provided for @setBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Set budget'**
+  String get setBudget;
+
+  /// No description provided for @setBudgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget for {name}'**
+  String setBudgetTitle(String name);
+
+  /// No description provided for @setBudgetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly cap for this category. Unspent amount rolls into the next month.'**
+  String get setBudgetHelp;
+
+  /// No description provided for @monthlyBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly budget'**
+  String get monthlyBudget;
+
+  /// No description provided for @noBudgetSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly budget'**
+  String get noBudgetSet;
+
+  /// No description provided for @clearBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear budget'**
+  String get clearBudget;
+
+  /// No description provided for @budgetCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {amount}'**
+  String budgetCap(String amount);
+
+  /// No description provided for @budgetWithRollover.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {amount} (incl. {rollover} rolled over)'**
+  String budgetWithRollover(String amount, String rollover);
+
+  /// No description provided for @budgetRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left'**
+  String budgetRemaining(String amount);
+
+  /// No description provided for @overBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String overBudget(String amount);
 
   /// No description provided for @add.
   ///
@@ -515,6 +683,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next month'**
   String get nextMonth;
+
+  /// No description provided for @timeSensitive.
+  ///
+  /// In en, this message translates to:
+  /// **'Time sensitive'**
+  String get timeSensitive;
+
+  /// No description provided for @timeSensitiveHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before this payment is due'**
+  String get timeSensitiveHelp;
+
+  /// No description provided for @notifyDaysBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me'**
+  String get notifyDaysBefore;
+
+  /// No description provided for @notifyDaysOption.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =0{On the due day} =1{1 day before} other{{days} days before}}'**
+  String notifyDaysOption(int days);
+
+  /// No description provided for @dueDayOfMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Due day of month'**
+  String get dueDayOfMonth;
+
+  /// No description provided for @dueDayOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day}'**
+  String dueDayOption(int day);
+
+  /// No description provided for @pickReminderAnchor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick first due date (series start)'**
+  String get pickReminderAnchor;
+
+  /// No description provided for @reminderAnchorDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Series starts {date}'**
+  String reminderAnchorDate(String date);
+
+  /// No description provided for @reminderNeedsAnchorDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a start date for weekly/biweekly reminders.'**
+  String get reminderNeedsAnchorDate;
+
+  /// No description provided for @dueSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Due soon'**
+  String get dueSoon;
+
+  /// No description provided for @dueToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get dueToday;
+
+  /// No description provided for @dueInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Due in {days} days · {date}'**
+  String dueInDays(int days, String date);
+
+  /// No description provided for @allowNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow notifications'**
+  String get allowNotifications;
+
+  /// No description provided for @allowNotificationsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed for payment reminders on this device'**
+  String get allowNotificationsHelp;
+
+  /// No description provided for @notificationsUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Local reminders are not available on this platform.'**
+  String get notificationsUnsupported;
+
+  /// No description provided for @notificationsEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications enabled. Reminders will be scheduled.'**
+  String get notificationsEnabled;
+
+  /// No description provided for @notificationsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification permission was denied.'**
+  String get notificationsDenied;
+
+  /// No description provided for @savings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get savings;
+
+  /// No description provided for @savingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals and periodic contributions'**
+  String get savingsSubtitle;
+
+  /// No description provided for @savingsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings (planned)'**
+  String get savingsPlanned;
+
+  /// No description provided for @addSavingGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Add saving goal'**
+  String get addSavingGoal;
+
+  /// No description provided for @editSavingGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit saving goal'**
+  String get editSavingGoal;
+
+  /// No description provided for @addSavingGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set aside money regularly toward a goal.'**
+  String get addSavingGoalHint;
+
+  /// No description provided for @savingPeriodicAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount per period'**
+  String get savingPeriodicAmount;
+
+  /// No description provided for @savingTargetAmountOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Target amount (optional)'**
+  String get savingTargetAmountOptional;
+
+  /// No description provided for @savingTargetDateOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Target date (optional)'**
+  String get savingTargetDateOptional;
+
+  /// No description provided for @savingTargetDateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned contributions stop after this month.'**
+  String get savingTargetDateHelp;
+
+  /// No description provided for @savingGoalTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'Target {amount}'**
+  String savingGoalTarget(String amount);
+
+  /// No description provided for @actualSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual spend'**
+  String get actualSpend;
+
+  /// No description provided for @actualSpendSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log real spending against your plan'**
+  String get actualSpendSubtitle;
+
+  /// No description provided for @actualVsPlanned.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual vs planned'**
+  String get actualVsPlanned;
+
+  /// No description provided for @actualVsPlannedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare logged spend to this month’s plan'**
+  String get actualVsPlannedSubtitle;
+
+  /// No description provided for @plannedExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned expenses'**
+  String get plannedExpenses;
+
+  /// No description provided for @spendVariance.
+  ///
+  /// In en, this message translates to:
+  /// **'Vs plan'**
+  String get spendVariance;
+
+  /// No description provided for @actualRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Left after actual spend'**
+  String get actualRemaining;
+
+  /// No description provided for @logSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Log spend'**
+  String get logSpend;
+
+  /// No description provided for @editSpend.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit spend'**
+  String get editSpend;
+
+  /// No description provided for @logSpendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Log what you actually spent this month.'**
+  String get logSpendHint;
+
+  /// No description provided for @spendEntry.
+  ///
+  /// In en, this message translates to:
+  /// **'Spend'**
+  String get spendEntry;
+
+  /// No description provided for @spentOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Date spent'**
+  String get spentOn;
+
+  /// No description provided for @linkPlannedExpenseOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Link planned expense (optional)'**
+  String get linkPlannedExpenseOptional;
+
+  /// No description provided for @noLinkedExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'None (ad hoc)'**
+  String get noLinkedExpense;
+
+  /// No description provided for @plannedVsActual.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {planned} · Actual {actual}'**
+  String plannedVsActual(String planned, String actual);
 }
 
 class _AppLocalizationsDelegate

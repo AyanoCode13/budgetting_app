@@ -19,11 +19,13 @@ class CategoryNodeUi {
     required this.id,
     required this.name,
     required this.children,
+    this.monthlyBudget,
   });
 
   final String id;
   final String name;
   final List<CategoryChildUi> children;
+  final double? monthlyBudget;
 }
 
 class CategoryListUiState {
@@ -74,6 +76,24 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
     }
   }
 
+  Future<void> setMonthlyBudget({
+    required String id,
+    required double? monthlyBudget,
+  }) async {
+    try {
+      await _ref.read(categoryRepositoryProvider).setMonthlyBudget(
+            id: id,
+            monthlyBudget: monthlyBudget,
+          );
+      _ref.invalidate(categoriesModelProvider);
+    } catch (e) {
+      state = CategoryListUiState(
+        nodes: state.nodes,
+        errorMessage: e.toString(),
+      );
+    }
+  }
+
   Future<void> delete(String id) async {
     try {
       await _ref.read(categoryRepositoryProvider).delete(id);
@@ -109,6 +129,7 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
       return CategoryNodeUi(
         id: top.id,
         name: top.name,
+        monthlyBudget: top.monthlyBudget,
         children: children
             .map((c) => CategoryChildUi(id: c.id, name: c.name))
             .toList(),

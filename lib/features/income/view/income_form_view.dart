@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../domain/models/income_category.dart';
 import '../../../domain/models/income_source.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/amount_field.dart';
@@ -8,8 +9,13 @@ import '../../../widgets/cadence_picker.dart';
 import '../view_model/income_form_view_model.dart';
 
 class IncomeFormView extends ConsumerStatefulWidget {
-  const IncomeFormView({super.key, this.existing});
+  const IncomeFormView({
+    super.key,
+    required this.categories,
+    this.existing,
+  });
 
+  final List<IncomeCategory> categories;
   final IncomeSource? existing;
 
   @override
@@ -25,7 +31,10 @@ class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
   @override
   void initState() {
     super.initState();
-    _args = IncomeFormArgs(existing: widget.existing);
+    _args = IncomeFormArgs(
+      categories: widget.categories,
+      existing: widget.existing,
+    );
     final existing = widget.existing;
     _name = TextEditingController(text: existing?.name ?? '');
     _amount = TextEditingController(
@@ -60,67 +69,93 @@ class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
       padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + bottom),
       child: Form(
         key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              ui.isEditing ? l10n.editIncome : l10n.addIncome,
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _name,
-              decoration: InputDecoration(
-                labelText: l10n.name,
-                border: const OutlineInputBorder(),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ui.isEditing ? l10n.editIncome : l10n.addIncome,
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              onChanged: vm.setName,
-              validator: vm.validateName,
-            ),
-            const SizedBox(height: 12),
-            AmountField(controller: _amount),
-            const SizedBox(height: 12),
-            CadencePicker(
-              value: ui.cadence,
-              onChanged: vm.setCadence,
-            ),
-            if (ui.showDatePicker) ...[
-              const SizedBox(height: 12),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  ui.startsOn == null
-                      ? l10n.pickDate
-                      : '${ui.startsOn!.year}-'
-                          '${ui.startsOn!.month.toString().padLeft(2, '0')}-'
-                          '${ui.startsOn!.day.toString().padLeft(2, '0')}',
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _name,
+                decoration: InputDecoration(
+                  labelText: l10n.name,
+                  border: const OutlineInputBorder(),
                 ),
-                trailing: const Icon(Icons.calendar_today),
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: ui.startsOn ?? DateTime.now(),
-                    firstDate: DateTime(2000),
-                    lastDate: DateTime(2100),
-                  );
-                  if (picked != null) vm.setStartsOn(picked);
+                onChanged: vm.setName,
+                validator: vm.validateName,
+              ),
+              const SizedBox(height: 12),
+              AmountField(controller: _amount),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                key: ValueKey(ui.categoryId),
+                initialValue: ui.categoryId.isEmpty ? null : ui.categoryId,
+                decoration: InputDecoration(
+                  labelText: l10n.incomeCategory,
+                  border: const OutlineInputBorder(),
+                ),
+                items: ui.categories
+                    .map(
+                      (c) => DropdownMenuItem(
+                        value: c.id,
+                        child: Text(c.name),
+                      ),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) vm.setCategoryId(v);
                 },
+                validator: (v) =>
+                    (v == null || v.isEmpty) ? l10n.required : null,
+              ),
+              const SizedBox(height: 12),
+              CadencePicker(
+                value: ui.cadence,
+                onChanged: vm.setCadence,
+              ),
+              if (ui.showDatePicker) ...[
+                const SizedBox(height: 12),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    ui.startsOn == null
+                        ? l10n.pickDate
+                        : '${ui.startsOn!.year}-'
+                            '${ui.startsOn!.month.toString().padLeft(2, '0')}-'
+                            '${ui.startsOn!.day.toString().padLeft(2, '0')}',
+                  ),
+                  trailing: const Icon(Icons.calendar_today),
+                  onTap: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: ui.startsOn ?? DateTime.now(),
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(2100),
+                    );
+                    if (picked != null) vm.setStartsOn(picked);
+                  },
+                ),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: ui.isSaving
+                    ? null
+                    : () async {
+                        if (!_formKey.currentState!.validate()) return;
+                        vm.setAmountText(_amount.text);
+                        final ok = await vm.save();
+                        if (ok && context.mounted) {
+                          Navigator.of(context).pop();
+                        }
+                      },
+                child: Text(ui.isSaving ? l10n.saving : l10n.save),
               ),
             ],
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: ui.isSaving
-                  ? null
-                  : () async {
-                      if (!_formKey.currentState!.validate()) return;
-                      vm.setAmountText(_amount.text);
-                      final ok = await vm.save();
-                      if (ok && context.mounted) Navigator.of(context).pop();
-                    },
-              child: Text(ui.isSaving ? l10n.saving : l10n.save),
-            ),
-          ],
+          ),
         ),
       ),
     );

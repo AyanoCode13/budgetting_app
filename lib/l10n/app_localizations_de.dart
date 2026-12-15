@@ -50,6 +50,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Konfiguriere NEON_DATA_API_URL und NEON_AUTH_URL über --dart-define.';
 
   @override
+  String get continueWithGoogle => 'Mit Google fortfahren';
+
+  @override
+  String get orContinueWith => 'oder';
+
+  @override
   String get home => 'Start';
 
   @override
@@ -69,6 +75,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get byCategory => 'Nach Kategorie';
+
+  @override
+  String get spendTrend => 'Ausgabentrend';
+
+  @override
+  String get spendTrendSubtitle =>
+      'Einnahmen vs. Ausgaben der letzten 6 Monate';
+
+  @override
+  String get categoryChart => 'Kategorie-Mix';
+
+  @override
+  String get chartPie => 'Kreis';
+
+  @override
+  String get chartBar => 'Balken';
+
+  @override
+  String get noChartData => 'Noch nicht genug Daten für Diagramme.';
 
   @override
   String get noExpensesThisMonth => 'Noch keine Ausgaben in diesem Monat.';
@@ -133,10 +158,45 @@ class AppLocalizationsDe extends AppLocalizations {
   String get createCategoriesFirst => 'Erstelle zuerst Kategorien unter Mehr.';
 
   @override
-  String get categories => 'Kategorien';
+  String get categories => 'Ausgabenkategorien';
 
   @override
-  String get categoriesSubtitle => 'Kategorien und Unterkategorien verwalten';
+  String get categoriesSubtitle =>
+      'Ausgabenkategorien, Unterkategorien und Monatsbudgets';
+
+  @override
+  String get incomeCategories => 'Einkommens­kategorien';
+
+  @override
+  String get incomeCategoriesSubtitle =>
+      'Gehalt, Dividenden, Freelance und mehr';
+
+  @override
+  String get incomeCategory => 'Einkommens­kategorie';
+
+  @override
+  String get noIncomeCategoriesYet => 'Noch keine Einkommens­kategorien.';
+
+  @override
+  String get newIncomeCategory => 'Neue Einkommens­kategorie';
+
+  @override
+  String get incomeCategoryHint => 'z. B. Gehalt';
+
+  @override
+  String get createIncomeCategoriesFirst =>
+      'Erstelle zuerst Einkommens­kategorien unter Mehr.';
+
+  @override
+  String get deleteIncomeCategoryTitle => 'Einkommens­kategorie löschen?';
+
+  @override
+  String deleteIncomeCategoryBody(String name) {
+    return '\"$name\" löschen? Einkommensquellen, die sie nutzen, müssen zuerst entfernt werden.';
+  }
+
+  @override
+  String get uncategorized => 'Ohne Kategorie';
 
   @override
   String get noCategoriesYet => 'Noch keine Kategorien.';
@@ -149,6 +209,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get newSubcategory => 'Neue Unterkategorie';
+
+  @override
+  String get setBudget => 'Budget festlegen';
+
+  @override
+  String setBudgetTitle(String name) {
+    return 'Budget für $name';
+  }
+
+  @override
+  String get setBudgetHelp =>
+      'Monatliches Limit für diese Kategorie. Nicht ausgegebenes Budget wird in den nächsten Monat übertragen.';
+
+  @override
+  String get monthlyBudget => 'Monatsbudget';
+
+  @override
+  String get noBudgetSet => 'Kein Monatsbudget';
+
+  @override
+  String get clearBudget => 'Budget entfernen';
+
+  @override
+  String budgetCap(String amount) {
+    return 'Budget $amount';
+  }
+
+  @override
+  String budgetWithRollover(String amount, String rollover) {
+    return 'Budget $amount (inkl. $rollover Übertragung)';
+  }
+
+  @override
+  String budgetRemaining(String amount) {
+    return '$amount übrig';
+  }
+
+  @override
+  String overBudget(String amount) {
+    return '$amount überzogen';
+  }
 
   @override
   String get add => 'Hinzufügen';
@@ -222,4 +323,161 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nextMonth => 'Nächster Monat';
+
+  @override
+  String get timeSensitive => 'Zeitkritisch';
+
+  @override
+  String get timeSensitiveHelp => 'Erinnere mich vor dem Fälligkeitsdatum';
+
+  @override
+  String get notifyDaysBefore => 'Erinnere mich';
+
+  @override
+  String notifyDaysOption(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days Tage vorher',
+      one: '1 Tag vorher',
+      zero: 'Am Fälligkeitstag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueDayOfMonth => 'Fälligkeitstag im Monat';
+
+  @override
+  String dueDayOption(int day) {
+    return 'Tag $day';
+  }
+
+  @override
+  String get pickReminderAnchor => 'Erstes Fälligkeitsdatum wählen';
+
+  @override
+  String reminderAnchorDate(String date) {
+    return 'Serie beginnt am $date';
+  }
+
+  @override
+  String get reminderNeedsAnchorDate =>
+      'Wähle ein Startdatum für wöchentliche/zweiwöchentliche Erinnerungen.';
+
+  @override
+  String get dueSoon => 'Demnächst fällig';
+
+  @override
+  String get dueToday => 'Heute fällig';
+
+  @override
+  String dueInDays(int days, String date) {
+    return 'Fällig in $days Tagen · $date';
+  }
+
+  @override
+  String get allowNotifications => 'Benachrichtigungen erlauben';
+
+  @override
+  String get allowNotificationsHelp =>
+      'Erforderlich für Zahlungserinnerungen auf diesem Gerät';
+
+  @override
+  String get notificationsUnsupported =>
+      'Lokale Erinnerungen sind auf dieser Plattform nicht verfügbar.';
+
+  @override
+  String get notificationsEnabled =>
+      'Benachrichtigungen aktiviert. Erinnerungen werden geplant.';
+
+  @override
+  String get notificationsDenied =>
+      'Benachrichtigungsberechtigung wurde verweigert.';
+
+  @override
+  String get savings => 'Sparen';
+
+  @override
+  String get savingsSubtitle => 'Ziele und regelmäßige Beiträge';
+
+  @override
+  String get savingsPlanned => 'Sparen (geplant)';
+
+  @override
+  String get addSavingGoal => 'Sparziel hinzufügen';
+
+  @override
+  String get editSavingGoal => 'Sparziel bearbeiten';
+
+  @override
+  String get addSavingGoalHint => 'Lege regelmäßig Geld für ein Ziel zurück.';
+
+  @override
+  String get savingPeriodicAmount => 'Betrag pro Periode';
+
+  @override
+  String get savingTargetAmountOptional => 'Zielbetrag (optional)';
+
+  @override
+  String get savingTargetDateOptional => 'Zieldatum (optional)';
+
+  @override
+  String get savingTargetDateHelp =>
+      'Geplante Beiträge enden nach diesem Monat.';
+
+  @override
+  String savingGoalTarget(String amount) {
+    return 'Ziel $amount';
+  }
+
+  @override
+  String get actualSpend => 'Tatsächliche Ausgaben';
+
+  @override
+  String get actualSpendSubtitle => 'Reale Ausgaben gegen den Plan erfassen';
+
+  @override
+  String get actualVsPlanned => 'Ist vs. Plan';
+
+  @override
+  String get actualVsPlannedSubtitle =>
+      'Erfasste Ausgaben mit dem Monatsplan vergleichen';
+
+  @override
+  String get plannedExpenses => 'Geplante Ausgaben';
+
+  @override
+  String get spendVariance => 'Vs. Plan';
+
+  @override
+  String get actualRemaining => 'Rest nach Ist-Ausgaben';
+
+  @override
+  String get logSpend => 'Ausgabe erfassen';
+
+  @override
+  String get editSpend => 'Ausgabe bearbeiten';
+
+  @override
+  String get logSpendHint =>
+      'Erfasse, was du diesen Monat wirklich ausgegeben hast.';
+
+  @override
+  String get spendEntry => 'Ausgabe';
+
+  @override
+  String get spentOn => 'Ausgabedatum';
+
+  @override
+  String get linkPlannedExpenseOptional =>
+      'Geplante Ausgabe verknüpfen (optional)';
+
+  @override
+  String get noLinkedExpense => 'Keine (ad hoc)';
+
+  @override
+  String plannedVsActual(String planned, String actual) {
+    return 'Plan $planned · Ist $actual';
+  }
 }

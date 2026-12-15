@@ -3,44 +3,39 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'config/env.dart';
 import 'domain/supported_locales.dart';
 import 'features/auth/view/login_view.dart';
-import 'features/auth/view/register_view.dart';
 import 'features/auth/view_model/auth_view_model.dart';
 import 'features/categories/view/categories_view.dart';
 import 'features/expenses/view/expenses_view.dart';
 import 'features/home/view/home_view.dart';
 import 'features/income/view/income_view.dart';
+import 'features/income_categories/view/income_categories_view.dart';
 import 'features/more/view/more_view.dart';
+import 'features/savings/view/savings_view.dart';
 import 'features/settings/view/settings_view.dart';
 import 'features/settings/view_model/settings_view_model.dart';
 import 'features/shell/app_shell.dart';
+import 'features/spend/view/spend_view.dart';
 import 'l10n/app_localizations.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final goRouterProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authViewModelProvider);
-
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/home',
-    refreshListenable: _AuthRefresh(ref),
+    refreshListenable: _AuthRouterListenable(ref),
     redirect: (context, state) {
-      final loggingIn = state.matchedLocation == '/login' ||
-          state.matchedLocation == '/register';
+      final auth = ref.read(authViewModelProvider);
+      final loggingIn = state.matchedLocation == '/login';
+      final user = auth.valueOrNull;
 
-      if (!Env.isConfigured) {
-        if (!loggingIn) return '/login';
-        return null;
+      // Keep signed-out / restoring users on login (avoids hitting Data API early).
+      if (auth.isLoading || user == null) {
+        return loggingIn ? null : '/login';
       }
-
-      if (auth.isLoading) return null;
-
-      final signedIn = auth.valueOrNull != null;
-      if (!signedIn && !loggingIn) return '/login';
-      if (signedIn && loggingIn) return '/home';
+      if (loggingIn) return '/home';
       return null;
     },
     routes: [
@@ -49,18 +44,29 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const LoginView(),
       ),
       GoRoute(
-        path: '/register',
-        builder: (context, state) => const RegisterView(),
-      ),
-      GoRoute(
         path: '/categories',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const CategoriesView(),
       ),
       GoRoute(
+        path: '/income-categories',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const IncomeCategoriesView(),
+      ),
+      GoRoute(
         path: '/settings',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SettingsView(),
+      ),
+      GoRoute(
+        path: '/savings',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SavingsView(),
+      ),
+      GoRoute(
+        path: '/spend',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SpendView(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -105,6 +111,14 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   );
 });
 
+class _AuthRouterListenable extends ChangeNotifier {
+  _AuthRouterListenable(this._ref) {
+    _ref.listen(authViewModelProvider, (_, _) => notifyListeners());
+  }
+
+  final Ref _ref;
+}
+
 class BudgetApp extends ConsumerWidget {
   const BudgetApp({super.key});
 
@@ -133,12 +147,4 @@ class BudgetApp extends ConsumerWidget {
       routerConfig: router,
     );
   }
-}
-
-class _AuthRefresh extends ChangeNotifier {
-  _AuthRefresh(this._ref) {
-    _ref.listen(authViewModelProvider, (previous, next) => notifyListeners());
-  }
-
-  final Ref _ref;
 }

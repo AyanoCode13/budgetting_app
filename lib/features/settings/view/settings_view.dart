@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../data/notifications/reminder_scheduler.dart';
 import '../../../domain/supported_currencies.dart';
 import '../../../domain/supported_locales.dart';
 import '../../../l10n/app_localizations.dart';
@@ -47,6 +48,34 @@ class SettingsView extends ConsumerWidget {
               );
               if (selected != null) {
                 await vm.setCurrencyCode(selected);
+              }
+            },
+          ),
+          const Divider(),
+          ListTile(
+            title: Text(l10n.allowNotifications),
+            subtitle: Text(l10n.allowNotificationsHelp),
+            trailing: const Icon(Icons.notifications_outlined),
+            onTap: () async {
+              final scheduler = ref.read(reminderSchedulerProvider);
+              if (!scheduler.supportsScheduling) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.notificationsUnsupported)),
+                );
+                return;
+              }
+              final granted = await scheduler.requestPermission();
+              if (!context.mounted) return;
+              if (granted) {
+                await scheduler.rescheduleAll();
+                if (!context.mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.notificationsEnabled)),
+                );
+              } else {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(l10n.notificationsDenied)),
+                );
               }
             },
           ),
