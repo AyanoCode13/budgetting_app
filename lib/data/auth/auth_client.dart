@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/models/user.dart';
+import 'auth_dio_adapter.dart';
 
 class AuthSession {
   const AuthSession({
@@ -24,14 +26,21 @@ class AuthClient {
                 baseUrl: baseUrl.endsWith('/')
                     ? baseUrl.substring(0, baseUrl.length - 1)
                     : baseUrl,
-                headers: const {
+                headers: {
                   'Content-Type': 'application/json',
                   'Accept': 'application/json',
+                  // Neon Managed Auth / Better Auth require Origin on POSTs from
+                  // non-browser clients (Flutter). Browsers set Origin themselves.
+                  if (!kIsWeb) 'Origin': 'http://localhost',
                 },
                 validateStatus: (status) =>
                     status != null && status >= 200 && status < 500,
               ),
-            );
+            ) {
+    if (dio == null) {
+      configureAuthDio(_dio);
+    }
+  }
 
   final Dio _dio;
 
@@ -40,7 +49,7 @@ class AuthClient {
     required String password,
     required String name,
   }) async {
-    final response = await _dio.post<Map<String, dynamic>>(
+    final response = await _dio.post<dynamic>(
       '/sign-up/email',
       data: {
         'email': email,
@@ -48,21 +57,21 @@ class AuthClient {
         'name': name,
       },
     );
-    return _parseAuthResponse(response);
+    return _completeAuth(response);
   }
 
   Future<AuthSession> signIn({
     required String email,
     required String password,
   }) async {
-    final response = await _dio.post<Map<String, dynamic>>(
+    final response = await _dio.post<dynamic>(
       '/sign-in/email',
       data: {
         'email': email,
         'password': password,
       },
     );
-    return _parseAuthResponse(response);
+    return _completeAuth(response);
   }
 
   /// Completes Google sign-in with a Google ID token (no browser redirect).
@@ -70,17 +79,52 @@ class AuthClient {
     required String idToken,
     String? accessToken,
   }) async {
-    final response = await _dio.post<Map<String, dynamic>>(
+    final response = await _dio.post<dynamic>(
       '/sign-in/social',
       data: {
         'provider': 'google',
+        'disableRedirect': true,
+        'requestSignUp': true,
         'idToken': {
           'token': idToken,
-          'accessToken': ?accessToken,
+          if (accessToken != null && accessToken.isNotEmpty)
+            'accessToken': accessToken,
         },
       },
     );
-    return _parseAuthResponse(response);
+
+    if (response.statusCode != null && response.statusCode! >= 400) {
+      throw AuthException(_errorMessage(response));
+    }
+
+    final data = _asStringKeyedMap(response.data);
+    if (data == null) {
+      throw AuthException(
+        'Unexpected Google auth response (${response.statusCode}).',
+      );
+    }
+
+    try {
+      return await _completeAuth(response);
+    } on AuthException catch (first) {
+      final nested = _asStringKeyedMap(data['data']);
+      // With disableRedirect:true, the authorize-URL branch still sets
+      // redirect:false and only returns `url` — meaning idToken was ignored.
+      final url = _asString(data['url']) ?? _asString(nested?['url']);
+      if (url != null || data.containsKey('redirect')) {
+        throw AuthException(
+          'Neon Auth did not accept the Google ID token '
+          '(got authorize/redirect payload instead of a session). '
+          'In Neon Console → Auth → Google, use the Web OAuth client ID + '
+          'secret that match GOOGLE_CLIENT_ID (token audience). '
+          'Body keys: ${data.keys.join(', ')}.',
+        );
+      }
+      throw AuthException(
+        '${first.message} Body keys: ${data.keys.join(', ')}. '
+        '${_errorMessage(response)}',
+      );
+    }
   }
 
   /// Starts OAuth redirect flow. Returns the provider URL to open.
@@ -108,14 +152,19 @@ class AuthClient {
     return url;
   }
 
-  Future<AuthSession?> getSession(String sessionToken) async {
-    final response = await _dio.get<Map<String, dynamic>>(
+  Future<AuthSession?> getSession([String? sessionToken]) async {
+    final headers = <String, dynamic>{};
+    // Web: never set Cookie (forbidden request header → OperationError). Rely on
+    // withCredentials so the browser sends the HttpOnly session cookie.
+    // Mobile: Set-Cookie is readable, so we attach Cookie ourselves.
+    if (!kIsWeb && sessionToken != null && sessionToken.isNotEmpty) {
+      headers['Cookie'] = _sessionCookie(sessionToken);
+      headers['Authorization'] = 'Bearer $sessionToken';
+    }
+
+    final response = await _dio.get<dynamic>(
       '/get-session',
-      options: Options(
-        headers: {
-          'Cookie': _sessionCookie(sessionToken),
-        },
-      ),
+      options: Options(headers: headers),
     );
 
     if (response.statusCode == 401 || response.data == null) {
@@ -125,15 +174,31 @@ class AuthClient {
       throw AuthException(_errorMessage(response));
     }
 
-    final data = response.data!;
-    if (data.isEmpty || data['user'] == null) return null;
+    final data = _asStringKeyedMap(response.data);
+    if (data == null || data.isEmpty) return null;
+
+    final nested = _asStringKeyedMap(data['data']);
+    final sessionJson = _asStringKeyedMap(data['session']) ??
+        _asStringKeyedMap(nested?['session']);
+    final userJson = _asStringKeyedMap(data['user']) ??
+        _asStringKeyedMap(nested?['user']) ??
+        _asStringKeyedMap(sessionJson?['user']);
+    if (userJson == null) return null;
 
     final jwt = _extractJwt(response, data);
-    final userJson = data['user'] as Map<String, dynamic>;
-    final refreshedSession = _extractSessionToken(response) ?? sessionToken;
+    // Keep the signed cookie value when possible; body `token` is often
+    // the bare id without the signature segment required by /get-session.
+    final incoming = sessionToken ?? '';
+    final refreshedSession = _extractSessionToken(response) ??
+        (incoming.contains('.')
+            ? incoming
+            : (_asString(sessionJson?['token']) ?? incoming));
 
     if (jwt == null || jwt.isEmpty) {
       throw AuthException('Session refresh did not return a JWT.');
+    }
+    if (refreshedSession.isEmpty) {
+      throw AuthException('Session refresh did not return a session token.');
     }
 
     return AuthSession(
@@ -144,70 +209,117 @@ class AuthClient {
   }
 
   Future<void> signOut(String sessionToken) async {
+    final headers = <String, dynamic>{};
+    if (!kIsWeb) {
+      headers['Cookie'] = _sessionCookie(sessionToken);
+    }
     await _dio.post<void>(
       '/sign-out',
-      options: Options(
-        headers: {
-          'Cookie': _sessionCookie(sessionToken),
-        },
-      ),
+      options: Options(headers: headers),
     );
   }
 
-  AuthSession _parseAuthResponse(Response<Map<String, dynamic>> response) {
+  /// Neon returns the session cookie on sign-in/up, but the Data API JWT is
+  /// usually only on a follow-up `/get-session` (`set-auth-jwt` header).
+  Future<AuthSession> _completeAuth(Response<dynamic> response) async {
     if (response.statusCode != null && response.statusCode! >= 400) {
       throw AuthException(_errorMessage(response));
     }
 
-    final data = response.data;
+    final data = _asStringKeyedMap(response.data);
     if (data == null) {
       throw AuthException('Empty auth response.');
     }
 
-    final userJson =
-        (data['user'] ?? data['data']?['user']) as Map<String, dynamic>?;
-    final sessionJson =
-        (data['session'] ?? data['data']?['session']) as Map<String, dynamic>?;
+    final nested = _asStringKeyedMap(data['data']);
+    final sessionJson = _asStringKeyedMap(data['session']) ??
+        _asStringKeyedMap(nested?['session']);
+    final userJson = _asStringKeyedMap(data['user']) ??
+        _asStringKeyedMap(nested?['user']) ??
+        _asStringKeyedMap(sessionJson?['user']);
+
+    // Prefer the full Set-Cookie value (token.signature). Body `token` alone
+    // is not enough for `/get-session` on Managed Better Auth.
+    final sessionToken = _extractSessionToken(response) ??
+        _asString(sessionJson?['token']) ??
+        _asString(sessionJson?['session_token']) ??
+        _asString(data['token']) ??
+        _asString(nested?['token']);
+
+    final jwt = _extractJwt(response, data);
+    if (userJson != null &&
+        jwt != null &&
+        sessionToken != null &&
+        sessionToken.isNotEmpty) {
+      return AuthSession(
+        user: AppUser.fromJson(userJson),
+        jwt: jwt,
+        sessionToken: sessionToken,
+      );
+    }
+
+    // Web: browser cookie jar only. Mobile: explicit Cookie header.
+    final session = await getSession(kIsWeb ? null : sessionToken);
+    if (session != null) {
+      if (kIsWeb &&
+          sessionToken != null &&
+          sessionToken.isNotEmpty &&
+          !session.sessionToken.contains('.')) {
+        return AuthSession(
+          user: session.user,
+          jwt: session.jwt,
+          sessionToken: sessionToken,
+        );
+      }
+      return session;
+    }
 
     if (userJson == null) {
       throw AuthException('Auth response missing user.');
     }
-
-    final jwt = _extractJwt(response, data) ??
-        sessionJson?['access_token'] as String? ??
-        sessionJson?['token'] as String?;
-    final sessionToken = _extractSessionToken(response) ??
-        sessionJson?['token'] as String? ??
-        sessionJson?['session_token'] as String?;
-
-    if (jwt == null || jwt.isEmpty) {
-      throw AuthException(
-        'Auth succeeded but no JWT was returned. '
-        'Ensure Neon Auth JWT plugin is enabled.',
-      );
-    }
-    if (sessionToken == null || sessionToken.isEmpty) {
-      throw AuthException('Auth succeeded but no session token was returned.');
-    }
-
-    return AuthSession(
-      user: AppUser.fromJson(userJson),
-      jwt: jwt,
-      sessionToken: sessionToken,
+    throw AuthException(
+      'Auth succeeded but no JWT was returned from /get-session. '
+      'Confirm Managed Better Auth is enabled for this branch.',
     );
+  }
+
+  String? _asString(Object? value) {
+    if (value is String && value.isNotEmpty) return value;
+    return null;
+  }
+
+  Map<String, dynamic>? _asStringKeyedMap(Object? value) {
+    if (value is Map<String, dynamic>) return value;
+    if (value is Map) {
+      return value.map((key, val) => MapEntry(key.toString(), val));
+    }
+    return null;
   }
 
   String? _extractJwt(Response response, Map<String, dynamic> data) {
     final headerJwt = response.headers.value('set-auth-jwt') ??
-        response.headers.value('Set-Auth-Jwt');
-    if (headerJwt != null && headerJwt.isNotEmpty) return headerJwt;
+        response.headers.value('Set-Auth-Jwt') ??
+        response.headers.value('set-auth-token') ??
+        response.headers.value('Set-Auth-Token');
+    if (_isJwt(headerJwt)) return headerJwt;
 
-    final session = data['session'] ?? data['data']?['session'];
-    if (session is Map<String, dynamic>) {
-      final token = session['access_token'] ?? session['token'];
-      if (token is String && token.isNotEmpty) return token;
+    // Never treat the Better Auth session id as a JWT (Data API rejects it).
+    final candidates = <Object?>[
+      data['access_token'],
+      _asStringKeyedMap(data['session'])?['access_token'],
+      _asStringKeyedMap(_asStringKeyedMap(data['data'])?['session'])?['access_token'],
+    ];
+    for (final candidate in candidates) {
+      if (_isJwt(candidate)) return candidate as String;
     }
     return null;
+  }
+
+  bool _isJwt(Object? value) {
+    if (value is! String || value.isEmpty) return false;
+    // Compact JWS: header.payload.signature
+    final parts = value.split('.');
+    return parts.length == 3 && value.startsWith('eyJ');
   }
 
   String? _extractSessionToken(Response response) {

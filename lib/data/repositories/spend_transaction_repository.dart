@@ -26,7 +26,7 @@ class SpendTransactionRepository {
     String? receiptPath,
   }) async {
     final body = {
-      if (id != null) 'id': id,
+      'id': ?id,
       'category_id': categoryId,
       'amount': amount,
       'spent_on':

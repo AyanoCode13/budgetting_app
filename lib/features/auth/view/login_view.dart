@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../config/env.dart';
 import '../../../l10n/app_localizations.dart';
 import '../view_model/auth_view_model.dart';
+import 'google_web_button.dart';
 
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
@@ -19,6 +22,18 @@ class _LoginViewState extends ConsumerState<LoginView> {
   final _name = TextEditingController();
   var _isSignUp = false;
   var _submitting = false;
+  var _googleReady = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb && Env.isGoogleConfigured) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await ref.read(authViewModelProvider.notifier).ensureGoogleInitialized();
+        if (mounted) setState(() => _googleReady = true);
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -177,12 +192,17 @@ class _LoginViewState extends ConsumerState<LoginView> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed:
-                      _submitting || !Env.isConfigured ? null : _submitGoogle,
-                  icon: const Icon(Icons.g_mobiledata, size: 28),
-                  label: Text(l10n.continueWithGoogle),
-                ),
+                if (kIsWeb &&
+                    _googleReady &&
+                    !GoogleSignIn.instance.supportsAuthenticate())
+                  Center(child: googleWebSignInButton())
+                else
+                  OutlinedButton.icon(
+                    onPressed:
+                        _submitting || !Env.isConfigured ? null : _submitGoogle,
+                    icon: const Icon(Icons.g_mobiledata, size: 28),
+                    label: Text(l10n.continueWithGoogle),
+                  ),
                 if (error != null) ...[
                   const SizedBox(height: 16),
                   Text(

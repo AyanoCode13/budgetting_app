@@ -48,7 +48,9 @@ app.*.map.json
 .env
 .env.local
 tool/local.env
-.vscode/launch.json
+tool/dart_defines.json
+tool/_migrate_statements.json
+tool/_migrate_batches/
 
 # Leftover nested scaffold (not part of the app)
 /app/

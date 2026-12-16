@@ -44,9 +44,15 @@ The mobile app never opens a Postgres connection.
    `{NEON_AUTH_URL}/callback/google`
 3. Under **Authorized JavaScript origins**, add your app origins (e.g. `http://localhost:xxxx` for Flutter web).
 4. In Neon Console → **Auth → OAuth providers**, add/configure **Google** with that Client ID and Client Secret (replace shared keys for production).
-5. Put the same Web Client ID in `tool/local.env` as `GOOGLE_CLIENT_ID`.
+5. Put the same Web Client ID in `tool/local.env` as `GOOGLE_CLIENT_ID` (secret stays in Neon only).
+6. **Also create an OAuth Android client** (required for `google_sign_in` on device; missing SHA-1 shows as `[16] Account reauth failed`):
+   - Application type: **Android**
+   - Package name: `com.budgeting.budgeting_app`
+   - SHA-1 (debug keystore): run  
+     `keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android`  
+     and paste the **SHA1** value (colons included is fine).
 
-Email/password works without Google setup. Google requires `GOOGLE_CLIENT_ID` matching Neon’s configured client.
+Email/password works without Google setup. Google requires the Web `GOOGLE_CLIENT_ID` matching Neon’s configured client, plus the Android client for native sign-in.
 
 ## Run the app
 
