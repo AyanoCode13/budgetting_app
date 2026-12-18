@@ -10,6 +10,7 @@ import '../../../domain/models/expense.dart';
 import '../../../domain/models/spend_transaction.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/amount_field.dart';
+import '../../../widgets/category_dropdown_field.dart';
 import '../view_model/spend_form_view_model.dart';
 
 class SpendFormView extends ConsumerStatefulWidget {
@@ -113,24 +114,14 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
               const SizedBox(height: 16),
               AmountField(controller: _amount),
               const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                key: ValueKey(ui.categoryId),
-                initialValue: ui.categoryId,
-                decoration: InputDecoration(
-                  labelText: l10n.category,
-                  border: const OutlineInputBorder(),
-                ),
-                items: ui.categoryOptions
-                    .map(
-                      (o) => DropdownMenuItem(
-                        value: o.id,
-                        child: Text(o.label),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) vm.setCategoryId(v);
-                },
+              CategoryDropdownField(
+                labelText: l10n.category,
+                value: ui.categoryId,
+                options: [
+                  for (final o in ui.categoryOptions)
+                    CategoryDropdownOption(id: o.id, label: o.label),
+                ],
+                onChanged: vm.setCategoryId,
               ),
               const SizedBox(height: 12),
               ListTile(
@@ -153,35 +144,75 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
                 },
               ),
               const SizedBox(height: 8),
-              DropdownButtonFormField<String?>(
-                key: ValueKey(ui.expenseId),
-                initialValue: ui.expenseId,
-                decoration: InputDecoration(
-                  labelText: l10n.linkPlannedExpenseOptional,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text(l10n.noLinkedExpense),
-                  ),
-                  ...ui.expenseOptions.map(
-                    (o) => DropdownMenuItem<String?>(
-                      value: o.id,
-                      child: Text(o.label),
-                    ),
-                  ),
-                ],
-                onChanged: (value) {
-                  vm.setExpenseId(value);
-                  if (value != null && _amount.text.trim().isEmpty) {
-                    for (final expense in widget.expenses) {
-                      if (expense.id == value) {
-                        _amount.text = expense.amount.toStringAsFixed(2);
-                        break;
+              Builder(
+                builder: (context) {
+                  String linkedLabel = l10n.noLinkedExpense;
+                  for (final o in ui.expenseOptions) {
+                    if (o.id == ui.expenseId) {
+                      linkedLabel = o.label;
+                      break;
+                    }
+                  }
+                  Future<void> openLinkedPicker() async {
+                    final picked = await showModalBottomSheet<Object>(
+                      context: context,
+                      showDragHandle: true,
+                      builder: (context) {
+                        return SafeArea(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              ListTile(
+                                title: Text(l10n.noLinkedExpense),
+                                selected: ui.expenseId == null,
+                                onTap: () => Navigator.of(context)
+                                    .pop(const _ClearLinkedExpense()),
+                              ),
+                              for (final o in ui.expenseOptions)
+                                ListTile(
+                                  title: Text(o.label),
+                                  selected: o.id == ui.expenseId,
+                                  onTap: () =>
+                                      Navigator.of(context).pop(o.id),
+                                ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                    if (!context.mounted || picked == null) return;
+                    if (picked is _ClearLinkedExpense) {
+                      vm.setExpenseId(null);
+                      return;
+                    }
+                    final id = picked as String;
+                    vm.setExpenseId(id);
+                    if (_amount.text.trim().isEmpty) {
+                      for (final expense in widget.expenses) {
+                        if (expense.id == id) {
+                          _amount.text = expense.amount.toStringAsFixed(2);
+                          break;
+                        }
                       }
                     }
                   }
+
+                  return InkWell(
+                    onTap: openLinkedPicker,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l10n.linkPlannedExpenseOptional,
+                        border: const OutlineInputBorder(),
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.arrow_drop_down),
+                          tooltip: l10n.linkPlannedExpenseOptional,
+                          onPressed: openLinkedPicker,
+                        ),
+                      ),
+                      child: Text(linkedLabel),
+                    ),
+                  );
                 },
               ),
               const SizedBox(height: 12),
@@ -271,4 +302,8 @@ class _SpendFormViewState extends ConsumerState<SpendFormView> {
       ),
     );
   }
+}
+
+class _ClearLinkedExpense {
+  const _ClearLinkedExpense();
 }

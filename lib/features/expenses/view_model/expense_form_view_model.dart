@@ -123,21 +123,26 @@ final expenseFormViewModelProvider = StateNotifierProvider.autoDispose
 class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
   ExpenseFormViewModel(this._ref, ExpenseFormArgs args)
       : _existing = args.existing,
+        _categories = args.categories,
         super(_initial(args));
 
   final Ref _ref;
   final Expense? _existing;
+  final List<BudgetCategory> _categories;
 
   static ExpenseFormUiState _initial(ExpenseFormArgs args) {
     final options = _options(args.categories);
     final existing = args.existing;
+    final categoryId = existing?.categoryId ??
+        (options.isNotEmpty ? options.first.id : '');
+    final categoryName = _categoryName(args.categories, categoryId);
     return ExpenseFormUiState(
-      name: existing?.name ?? '',
+      name: existing?.name ?? categoryName,
       amountText:
           existing == null ? '' : existing.amount.toStringAsFixed(2),
       notes: existing?.notes ?? '',
       cadence: existing?.cadence ?? Cadence.monthly,
-      categoryId: existing?.categoryId ?? options.first.id,
+      categoryId: categoryId,
       categoryOptions: options,
       occursOn: existing?.occursOn,
       timeSensitive: existing?.timeSensitive ?? false,
@@ -145,6 +150,13 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
       dueDay: existing?.dueDay ?? DateTime.now().day.clamp(1, 28),
       isEditing: existing != null,
     );
+  }
+
+  static String _categoryName(List<BudgetCategory> categories, String id) {
+    for (final c in categories) {
+      if (c.id == id) return c.name;
+    }
+    return categories.isNotEmpty ? categories.first.name : '';
   }
 
   static List<CategoryOptionUi> _options(List<BudgetCategory> categories) {
@@ -168,8 +180,12 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
   void setAmountText(String value) => state = state.copyWith(amountText: value);
   void setNotes(String value) => state = state.copyWith(notes: value);
   void setCadence(Cadence value) => state = state.copyWith(cadence: value);
-  void setCategoryId(String value) =>
-      state = state.copyWith(categoryId: value);
+  void setCategoryId(String value) {
+    state = state.copyWith(
+      categoryId: value,
+      name: _categoryName(_categories, value),
+    );
+  }
   void setOccursOn(DateTime? value) => state = state.copyWith(
         occursOn: value,
         clearOccursOn: value == null,
@@ -227,10 +243,14 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
           ? state.dueDay
           : null;
 
+      final name = state.name.trim().isEmpty
+          ? _categoryName(_categories, state.categoryId)
+          : state.name.trim();
+
       if (_existing == null) {
         await repo.create(
           categoryId: state.categoryId,
-          name: state.name.trim(),
+          name: name,
           amount: amount,
           cadence: state.cadence.apiValue,
           occursOn: state.occursOn,
@@ -243,7 +263,7 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
         await repo.update(
           _existing.copyWith(
             categoryId: state.categoryId,
-            name: state.name.trim(),
+            name: name,
             amount: amount,
             cadence: state.cadence,
             occursOn: state.occursOn,

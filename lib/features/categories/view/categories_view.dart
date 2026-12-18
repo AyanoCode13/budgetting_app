@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/category_visual.dart';
 import '../../../widgets/money_text.dart';
 import '../view_model/category_list_view_model.dart';
 
@@ -66,58 +67,74 @@ class CategoriesView extends ConsumerWidget {
             itemCount: nodes.length,
             itemBuilder: (context, index) {
               final node = nodes[index];
-              return ExpansionTile(
-                initiallyExpanded: true,
-                title: Text(node.name),
-                subtitle: node.monthlyBudget == null
-                    ? Text(l10n.noBudgetSet)
-                    : null,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+              final visual = categoryVisualFor(node.name);
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                clipBehavior: Clip.antiAlias,
+                child: ExpansionTile(
+                  initiallyExpanded: true,
+                  leading: CategoryIconBadge(name: node.name),
+                  title: Text(
+                    node.name,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: visual.color,
+                        ),
+                  ),
+                  subtitle: node.monthlyBudget == null
+                      ? Text(l10n.noBudgetSet)
+                      : null,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (node.monthlyBudget != null)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: MoneyText(
+                            node.monthlyBudget!,
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                        ),
+                      IconButton(
+                        tooltip: l10n.setBudget,
+                        icon: const Icon(Icons.account_balance_wallet_outlined),
+                        onPressed: () => _promptBudget(context, vm, node),
+                      ),
+                      IconButton(
+                        tooltip: l10n.newSubcategory,
+                        icon: const Icon(Icons.add),
+                        onPressed: () =>
+                            _promptAdd(context, vm, parentId: node.id),
+                      ),
+                      IconButton(
+                        tooltip: l10n.delete,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () => vm.delete(node.id),
+                      ),
+                    ],
+                  ),
                   children: [
-                    if (node.monthlyBudget != null)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: MoneyText(
-                          node.monthlyBudget!,
-                          style: Theme.of(context).textTheme.bodyMedium,
+                    if (node.children.isEmpty)
+                      ListTile(
+                        dense: true,
+                        title: Text(l10n.noSubcategories),
+                      )
+                    else
+                      ...node.children.map(
+                        (child) => ListTile(
+                          leading: CategoryIconBadge(
+                            name: child.name,
+                            size: 32,
+                          ),
+                          title: Text(child.name),
+                          trailing: IconButton(
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => vm.delete(child.id),
+                          ),
                         ),
                       ),
-                    IconButton(
-                      tooltip: l10n.setBudget,
-                      icon: const Icon(Icons.account_balance_wallet_outlined),
-                      onPressed: () => _promptBudget(context, vm, node),
-                    ),
-                    IconButton(
-                      tooltip: l10n.newSubcategory,
-                      icon: const Icon(Icons.add),
-                      onPressed: () =>
-                          _promptAdd(context, vm, parentId: node.id),
-                    ),
-                    IconButton(
-                      tooltip: l10n.delete,
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => vm.delete(node.id),
-                    ),
                   ],
                 ),
-                children: [
-                  if (node.children.isEmpty)
-                    ListTile(
-                      dense: true,
-                      title: Text(l10n.noSubcategories),
-                    )
-                  else
-                    ...node.children.map(
-                      (child) => ListTile(
-                        title: Text(child.name),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => vm.delete(child.id),
-                        ),
-                      ),
-                    ),
-                ],
               );
             },
           );

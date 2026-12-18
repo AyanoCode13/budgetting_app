@@ -12,7 +12,7 @@ import 'features/home/view/home_view.dart';
 import 'features/income/view/income_view.dart';
 import 'features/income_categories/view/income_categories_view.dart';
 import 'features/lock/view/app_lock_gate.dart';
-import 'features/more/view/more_view.dart';
+import 'features/profile/view/profile_view.dart';
 import 'features/savings/view/savings_view.dart';
 import 'features/settings/view/settings_view.dart';
 import 'features/settings/view_model/settings_view_model.dart';
@@ -37,6 +37,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         return loggingIn ? null : '/login';
       }
       if (loggingIn) return '/home';
+      if (state.matchedLocation == '/more') return '/profile';
       return null;
     },
     routes: [
@@ -101,8 +102,8 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/more',
-                builder: (context, state) => const MoreView(),
+                path: '/profile',
+                builder: (context, state) => const ProfileView(),
               ),
             ],
           ),
@@ -129,21 +130,53 @@ class BudgetApp extends ConsumerWidget {
     final settings = ref.watch(settingsViewModelProvider);
 
     const seed = Color(0xFF1F6F5F);
+    const inputRadius = 14.0;
+    InputDecorationTheme inputTheme(ColorScheme scheme) {
+      final border = OutlineInputBorder(
+        borderRadius: BorderRadius.circular(inputRadius),
+        borderSide: BorderSide(color: scheme.outlineVariant),
+      );
+      return InputDecorationTheme(
+        isDense: true,
+        filled: true,
+        fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        border: border,
+        enabledBorder: border,
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(inputRadius),
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(inputRadius),
+          borderSide: BorderSide(color: scheme.error),
+        ),
+      );
+    }
+
+    final lightScheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: Brightness.light,
+    );
+    final darkScheme = ColorScheme.fromSeed(
+      seedColor: seed,
+      brightness: Brightness.dark,
+    );
+
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.light,
-        ),
+        colorScheme: lightScheme,
         useMaterial3: true,
+        inputDecorationTheme: inputTheme(lightScheme),
       ),
       darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: seed,
-          brightness: Brightness.dark,
-        ),
+        colorScheme: darkScheme,
         useMaterial3: true,
+        inputDecorationTheme: inputTheme(darkScheme),
       ),
       themeMode: settings.themeMode,
       locale: settings.materialLocale,

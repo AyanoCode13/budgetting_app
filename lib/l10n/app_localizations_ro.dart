@@ -68,6 +68,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get more => 'Mai mult';
 
   @override
+  String get profile => 'Profil';
+
+  @override
+  String get changePhoto => 'Schimbă poza';
+
+  @override
+  String get chooseFromGallery => 'Alege din galerie';
+
+  @override
+  String get takePhoto => 'Fă o poză';
+
+  @override
+  String get removePhoto => 'Șterge poza';
+
+  @override
+  String get darkMode => 'Mod întunecat';
+
+  @override
   String get thisMonth => 'Luna aceasta';
 
   @override

@@ -6,7 +6,22 @@ import '../../../domain/models/income_source.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/amount_field.dart';
 import '../../../widgets/cadence_picker.dart';
+import '../../../widgets/category_dropdown_field.dart';
 import '../view_model/income_form_view_model.dart';
+
+Future<void> showIncomeFormDialog(
+  BuildContext context, {
+  required List<IncomeCategory> categories,
+  IncomeSource? existing,
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (context) => IncomeFormView(
+      categories: categories,
+      existing: existing,
+    ),
+  );
+}
 
 class IncomeFormView extends ConsumerStatefulWidget {
   const IncomeFormView({
@@ -24,7 +39,6 @@ class IncomeFormView extends ConsumerStatefulWidget {
 
 class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name;
   late final TextEditingController _amount;
   late final IncomeFormArgs _args;
 
@@ -36,7 +50,6 @@ class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
       existing: widget.existing,
     );
     final existing = widget.existing;
-    _name = TextEditingController(text: existing?.name ?? '');
     _amount = TextEditingController(
       text: existing == null ? '' : existing.amount.toStringAsFixed(2),
     );
@@ -44,7 +57,6 @@ class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
 
   @override
   void dispose() {
-    _name.dispose();
     _amount.dispose();
     super.dispose();
   }
@@ -53,7 +65,6 @@ class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
   Widget build(BuildContext context) {
     final ui = ref.watch(incomeFormViewModelProvider(_args));
     final vm = ref.read(incomeFormViewModelProvider(_args).notifier);
-    final bottom = MediaQuery.viewInsetsOf(context).bottom;
     final l10n = AppLocalizations.of(context);
 
     ref.listen(incomeFormViewModelProvider(_args), (previous, next) {
@@ -65,60 +76,35 @@ class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
       }
     });
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + bottom),
-      child: Form(
+    return AlertDialog(
+      title: Text(ui.isEditing ? l10n.editIncome : l10n.addIncome),
+      content: Form(
         key: _formKey,
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                ui.isEditing ? l10n.editIncome : l10n.addIncome,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _name,
-                decoration: InputDecoration(
-                  labelText: l10n.name,
-                  border: const OutlineInputBorder(),
-                ),
-                onChanged: vm.setName,
-                validator: vm.validateName,
-              ),
-              const SizedBox(height: 12),
-              AmountField(controller: _amount),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                key: ValueKey(ui.categoryId),
-                initialValue: ui.categoryId.isEmpty ? null : ui.categoryId,
-                decoration: InputDecoration(
-                  labelText: l10n.incomeCategory,
-                  border: const OutlineInputBorder(),
-                ),
-                items: ui.categories
-                    .map(
-                      (c) => DropdownMenuItem(
-                        value: c.id,
-                        child: Text(c.name),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) {
-                  if (v != null) vm.setCategoryId(v);
-                },
+              CategoryDropdownField(
+                labelText: l10n.incomeCategory,
+                value: ui.categoryId.isEmpty ? null : ui.categoryId,
+                options: [
+                  for (final c in ui.categories)
+                    CategoryDropdownOption(id: c.id, label: c.name),
+                ],
+                onChanged: vm.setCategoryId,
                 validator: (v) =>
                     (v == null || v.isEmpty) ? l10n.required : null,
               ),
+              const SizedBox(height: 12),
+              AmountField(controller: _amount),
               const SizedBox(height: 12),
               CadencePicker(
                 value: ui.cadence,
                 onChanged: vm.setCadence,
               ),
               if (ui.showDatePicker) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 8),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
@@ -140,24 +126,29 @@ class _IncomeFormViewState extends ConsumerState<IncomeFormView> {
                   },
                 ),
               ],
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: ui.isSaving
-                    ? null
-                    : () async {
-                        if (!_formKey.currentState!.validate()) return;
-                        vm.setAmountText(_amount.text);
-                        final ok = await vm.save();
-                        if (ok && context.mounted) {
-                          Navigator.of(context).pop();
-                        }
-                      },
-                child: Text(ui.isSaving ? l10n.saving : l10n.save),
-              ),
             ],
           ),
         ),
       ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: ui.isSaving
+              ? null
+              : () async {
+                  if (!_formKey.currentState!.validate()) return;
+                  vm.setAmountText(_amount.text);
+                  final ok = await vm.save();
+                  if (ok && context.mounted) {
+                    Navigator.of(context).pop();
+                  }
+                },
+          child: Text(ui.isSaving ? l10n.saving : l10n.save),
+        ),
+      ],
     );
   }
 }

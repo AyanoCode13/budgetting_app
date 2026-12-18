@@ -4,19 +4,46 @@
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
--- Data API installs auth helpers when enabled. Provide a compatible stub so
--- migrations/RLS can be applied before or after enabling the Data API.
-CREATE SCHEMA IF NOT EXISTS auth;
+-- Data API owns the auth schema when enabled. Only install stubs when we can;
+-- otherwise require the existing auth.user_id() from Data API / Managed Auth.
+DO $$
+BEGIN
+  CREATE SCHEMA IF NOT EXISTS auth;
+EXCEPTION
+  WHEN insufficient_privilege THEN
+    RAISE NOTICE 'auth schema not creatable (Data API owns it); continuing';
+  WHEN OTHERS THEN
+    RAISE NOTICE 'auth schema setup skipped: %', SQLERRM;
+END
+$$;
 
-CREATE OR REPLACE FUNCTION auth.user_id()
-RETURNS text
-LANGUAGE sql
-STABLE
-AS $$
-  SELECT COALESCE(
-    NULLIF(current_setting('request.jwt.claim.sub', true), ''),
-    NULLIF(current_setting('request.jwt.claims', true), '')::json ->> 'sub'
-  );
+DO $$
+BEGIN
+  CREATE OR REPLACE FUNCTION auth.user_id()
+  RETURNS text
+  LANGUAGE sql
+  STABLE
+  AS $fn$
+    SELECT COALESCE(
+      NULLIF(current_setting('request.jwt.claim.sub', true), ''),
+      NULLIF(current_setting('request.jwt.claims', true), '')::json ->> 'sub'
+    );
+  $fn$;
+EXCEPTION
+  WHEN insufficient_privilege THEN
+    RAISE NOTICE 'auth.user_id() not replaceable; using Data API version';
+  WHEN OTHERS THEN
+    RAISE NOTICE 'auth.user_id() setup skipped: %', SQLERRM;
+END
+$$;
+
+DO $$
+BEGIN
+  IF to_regprocedure('auth.user_id()') IS NULL THEN
+    RAISE EXCEPTION
+      'auth.user_id() is missing. Enable Neon Data API (or create auth.user_id) before migrating.';
+  END IF;
+END
 $$;
 
 -- Data API creates these roles when enabled; create stubs if missing.
@@ -28,6 +55,9 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anonymous') THEN
     CREATE ROLE anonymous NOLOGIN;
   END IF;
+EXCEPTION
+  WHEN insufficient_privilege THEN
+    RAISE NOTICE 'authenticated/anonymous roles not creatable; continuing';
 END
 $$;
 

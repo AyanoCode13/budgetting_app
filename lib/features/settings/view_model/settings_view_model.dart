@@ -13,7 +13,7 @@ class SettingsUiState {
   const SettingsUiState({
     required this.languageCode,
     required this.currencyCode,
-    this.themeMode = ThemeMode.system,
+    this.themeMode = ThemeMode.light,
     this.budgetRolloverUsesActuals = true,
   });
 
@@ -91,9 +91,9 @@ class SettingsViewModel extends StateNotifier<SettingsUiState> {
 
   static ThemeMode themeModeFromStorage(String value) {
     return switch (value) {
-      'light' => ThemeMode.light,
       'dark' => ThemeMode.dark,
-      _ => ThemeMode.system,
+      'system' => ThemeMode.system,
+      _ => ThemeMode.light,
     };
   }
 

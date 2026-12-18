@@ -95,6 +95,7 @@ class SpendTransactionsController
   Future<void> refresh() => _load();
 
   Future<void> _load() async {
+    if (!mounted) return;
     state = state.copyWith(isLoading: true, clearError: true);
     final outbox = _ref.read(spendOutboxProvider);
     final pending = await outbox.listPending();
@@ -102,7 +103,9 @@ class SpendTransactionsController
 
     try {
       final remote = await _ref.read(spendTransactionRepositoryProvider).list();
+      if (!mounted) return;
       await outbox.saveSnapshot(remote);
+      if (!mounted) return;
       state = state.copyWith(
         transactions: _merge(remote, pending),
         pendingIds: pendingIds,
@@ -111,7 +114,9 @@ class SpendTransactionsController
       );
       unawaited(syncOutbox());
     } catch (e) {
+      if (!mounted) return;
       final snapshot = await outbox.loadSnapshot();
+      if (!mounted) return;
       if (snapshot.isEmpty && pending.isEmpty) {
         state = state.copyWith(
           isLoading: false,
@@ -275,21 +280,22 @@ class SpendTransactionsController
   }
 
   Future<void> syncOutbox() async {
-    if (_syncing) return;
+    if (_syncing || !mounted) return;
     _syncing = true;
     try {
       final results = await Connectivity().checkConnectivity();
-      if (!_hasNetwork(results)) return;
+      if (!_hasNetwork(results) || !mounted) return;
 
       final outbox = _ref.read(spendOutboxProvider);
       final pending = await outbox.listPending();
-      if (pending.isEmpty) return;
+      if (pending.isEmpty || !mounted) return;
 
       final repo = _ref.read(spendTransactionRepositoryProvider);
       var failed = false;
       String? lastError;
 
       for (final tx in pending) {
+        if (!mounted) return;
         try {
           await repo.create(
             id: tx.id,
@@ -309,12 +315,15 @@ class SpendTransactionsController
         }
       }
 
+      if (!mounted) return;
       final stillPending = await outbox.listPending();
       final pendingIds = stillPending.map((t) => t.id).toSet();
 
       try {
         final remote = await repo.list();
+        if (!mounted) return;
         await outbox.saveSnapshot(remote);
+        if (!mounted) return;
         state = state.copyWith(
           transactions: _merge(remote, stillPending),
           pendingIds: pendingIds,
@@ -324,6 +333,7 @@ class SpendTransactionsController
           clearSyncError: !failed,
         );
       } catch (_) {
+        if (!mounted) return;
         state = state.copyWith(
           transactions: _merge(state.transactions, stillPending),
           pendingIds: pendingIds,

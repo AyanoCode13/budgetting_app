@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/category_visual.dart';
 import '../view_model/income_category_list_view_model.dart';
 
 class IncomeCategoriesView extends ConsumerWidget {
@@ -60,18 +61,28 @@ class IncomeCategoriesView extends ConsumerWidget {
           if (items.isEmpty) {
             return Center(child: Text(l10n.noIncomeCategoriesYet));
           }
-          return ListView.separated(
+          return ListView.builder(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             itemCount: items.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final item = items[index];
-              return ListTile(
-                title: Text(item.name),
-                trailing: IconButton(
-                  tooltip: l10n.delete,
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => vm.delete(item.id),
+              final visual = categoryVisualFor(item.name);
+              return Card(
+                margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: ListTile(
+                  leading: CategoryIconBadge(name: item.name),
+                  title: Text(
+                    item.name,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: visual.color,
+                        ),
+                  ),
+                  trailing: IconButton(
+                    tooltip: l10n.delete,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => vm.delete(item.id),
+                  ),
                 ),
               );
             },

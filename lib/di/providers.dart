@@ -18,6 +18,7 @@ import '../data/backup/backup_service.dart';
 import '../data/cache/entity_list_cache.dart';
 import '../data/lock/app_lock_repository.dart';
 import '../data/settings/settings_repository.dart';
+import '../data/profile/avatar_store.dart';
 import '../data/spend/receipt_scanner.dart';
 import '../data/spend/receipt_store.dart';
 import '../data/spend/spend_outbox.dart';
@@ -102,6 +103,10 @@ final spendOutboxProvider = Provider<SpendOutbox>((ref) {
 
 final receiptStoreProvider = Provider<ReceiptStore>((ref) {
   return ReceiptStore();
+});
+
+final avatarStoreProvider = Provider<AvatarStore>((ref) {
+  return AvatarStore(prefs: ref.watch(sharedPreferencesProvider));
 });
 
 final receiptScannerProvider = Provider<ReceiptScanner>((ref) {

@@ -93,23 +93,36 @@ class IncomeFormViewModel extends StateNotifier<IncomeFormUiState> {
     final existing = args.existing;
     final categories = args.categories;
     final fallbackId = categories.isNotEmpty ? categories.first.id : '';
+    final categoryId = existing?.categoryId ?? fallbackId;
+    final categoryName = _categoryName(categories, categoryId);
     return IncomeFormUiState(
-      name: existing?.name ?? '',
+      name: existing?.name ?? categoryName,
       amountText:
           existing == null ? '' : existing.amount.toStringAsFixed(2),
       cadence: existing?.cadence ?? Cadence.monthly,
-      categoryId: existing?.categoryId ?? fallbackId,
+      categoryId: categoryId,
       categories: categories,
       startsOn: existing?.startsOn,
       isEditing: existing != null,
     );
   }
 
+  static String _categoryName(List<IncomeCategory> categories, String id) {
+    for (final c in categories) {
+      if (c.id == id) return c.name;
+    }
+    return categories.isNotEmpty ? categories.first.name : '';
+  }
+
   void setName(String value) => state = state.copyWith(name: value);
   void setAmountText(String value) => state = state.copyWith(amountText: value);
   void setCadence(Cadence value) => state = state.copyWith(cadence: value);
-  void setCategoryId(String value) =>
-      state = state.copyWith(categoryId: value);
+  void setCategoryId(String value) {
+    state = state.copyWith(
+      categoryId: value,
+      name: _categoryName(state.categories, value),
+    );
+  }
   void setStartsOn(DateTime? value) => state = state.copyWith(
         startsOn: value,
         clearStartsOn: value == null,
@@ -140,12 +153,16 @@ class IncomeFormViewModel extends StateNotifier<IncomeFormUiState> {
       return false;
     }
 
+    final name = state.name.trim().isEmpty
+        ? _categoryName(state.categories, state.categoryId)
+        : state.name.trim();
+
     state = state.copyWith(isSaving: true, clearError: true);
     try {
       final repo = _ref.read(incomeRepositoryProvider);
       if (_existing == null) {
         await repo.create(
-          name: state.name.trim(),
+          name: name,
           amount: amount,
           cadence: state.cadence.apiValue,
           categoryId: state.categoryId,
@@ -154,7 +171,7 @@ class IncomeFormViewModel extends StateNotifier<IncomeFormUiState> {
       } else {
         await repo.update(
           _existing.copyWith(
-            name: state.name.trim(),
+            name: name,
             amount: amount,
             cadence: state.cadence,
             categoryId: state.categoryId,

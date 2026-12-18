@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../config/env.dart';
 import '../../domain/models/user.dart';
 import '../neon/data_api_client.dart';
@@ -28,6 +30,23 @@ class AuthRepository {
 
   Future<AppUser?> restoreSession() async {
     if (!Env.isConfigured) return null;
+
+    // Web OAuth redirect (and email) leave an HttpOnly cookie on the Neon Auth
+    // host. Prefer that over local storage so returning from Google works.
+    if (kIsWeb) {
+      try {
+        final session = await _authClient.getSession();
+        if (session == null) {
+          await _tokenStorage.clear();
+          return null;
+        }
+        await _persist(session);
+        await _ensureProfileAndSeed(session.user);
+        return session.user;
+      } catch (_) {
+        return null;
+      }
+    }
 
     final sessionToken = await _tokenStorage.readSessionToken();
     final userId = await _tokenStorage.readUserId();
@@ -90,10 +109,23 @@ class AuthRepository {
     return session.user;
   }
 
-  Future<String> startGoogleOAuthRedirect({
+  Future<GoogleOAuthStart> startGoogleOAuthRedirect({
     required String callbackURL,
   }) {
     return _authClient.startGoogleOAuthRedirect(callbackURL: callbackURL);
+  }
+
+  Future<AppUser> completeGoogleOAuthVerifier({
+    required String verifier,
+    String? challengeCookie,
+  }) async {
+    final session = await _authClient.completeGoogleOAuthVerifier(
+      verifier: verifier,
+      challengeCookie: challengeCookie,
+    );
+    await _persist(session);
+    await _ensureProfileAndSeed(session.user);
+    return session.user;
   }
 
   Future<void> signOut() async {
@@ -109,19 +141,33 @@ class AuthRepository {
   }
 
   Future<String?> refreshJwt() async {
-    final sessionToken = await _tokenStorage.readSessionToken();
-    if (sessionToken == null) return null;
-
     try {
+      if (kIsWeb) {
+        final session = await _authClient.getSession();
+        if (session == null) {
+          await _tokenStorage.clear();
+          return null;
+        }
+        await _persist(session);
+        return session.jwt;
+      }
+
+      final sessionToken = await _tokenStorage.readSessionToken();
+      if (sessionToken == null || !sessionToken.contains('.')) {
+        return null;
+      }
+
       final session = await _authClient.getSession(sessionToken);
       if (session == null) {
+        // Session cookie rejected — drop local credentials.
         await _tokenStorage.clear();
         return null;
       }
       await _persist(session);
       return session.jwt;
     } catch (_) {
-      await _tokenStorage.clear();
+      // Transient / header parse issues must not wipe a still-valid JWT;
+      // that left the UI "logged in" while Data API calls returned 401.
       return null;
     }
   }
@@ -137,19 +183,30 @@ class AuthRepository {
   }
 
   Future<void> _ensureProfileAndSeed(AppUser user) async {
+    // Never fail sign-in because the Data API schema is missing/unmigrated
+    // (common on a fresh Neon DB) — surface that later on Home, not as a
+    // Google Auth DioException on the login screen.
     try {
-      await dataApi.insert('profiles', {
-        'id': user.id,
-        'display_name': user.name,
-        'categories_seeded': false,
-      });
-    } catch (_) {
-      // Profile may already exist.
-    }
+      try {
+        await dataApi.upsert(
+          'profiles',
+          {
+            'id': user.id,
+            'display_name': user.name,
+            'categories_seeded': false,
+          },
+        );
+      } catch (_) {
+        // Profile seed is best-effort (schema/RLS may still be settling).
+      }
 
-    final categories = CategoryRepository(dataApi);
-    await categories.seedDefaultsIfNeeded();
-    final incomeCategories = IncomeCategoryRepository(dataApi);
-    await incomeCategories.seedDefaultsIfNeeded();
+      final categories = CategoryRepository(dataApi);
+      await categories.seedDefaultsIfNeeded();
+      final incomeCategories = IncomeCategoryRepository(dataApi);
+      await incomeCategories.seedDefaultsIfNeeded();
+    } catch (_) {
+      // e.g. 404 when tables were never migrated on this branch.
+    }
   }
 }
+

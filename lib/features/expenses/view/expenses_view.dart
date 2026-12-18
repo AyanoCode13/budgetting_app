@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../domain/models/expense.dart';
 import '../../../domain/reminder_math.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../widgets/category_visual.dart';
 import '../../../widgets/list_search_field.dart';
+import '../../../widgets/money_text.dart';
 import '../../spend/view/show_log_spend_sheet.dart';
 import '../../spend/view_model/spend_transactions_controller.dart';
 import '../view_model/expense_list_view_model.dart';
@@ -18,6 +20,8 @@ class ExpensesView extends ConsumerWidget {
     final ui = ref.watch(expenseListViewModelProvider);
     final vm = ref.read(expenseListViewModelProvider.notifier);
     final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final expenseColor = theme.colorScheme.error;
 
     ref.listen(expenseListViewModelProvider, (previous, next) {
       final message = next.errorMessage;
@@ -53,6 +57,8 @@ class ExpensesView extends ConsumerWidget {
       }
     });
 
+    final byId = {for (final c in ui.categories) c.id: c};
+
     return Scaffold(
       appBar: AppBar(title: Text(l10n.expenses)),
       floatingActionButton: FloatingActionButton(
@@ -80,92 +86,135 @@ class ExpensesView extends ConsumerWidget {
                   final emptyMessage = ui.query.trim().isEmpty
                       ? l10n.addExpenseHint
                       : l10n.noSearchResults;
-                  return Center(child: Text(emptyMessage));
+                  return Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.receipt_long_outlined,
+                            size: 48,
+                            color: theme.colorScheme.outline,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            emptyMessage,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
                 }
                 return ListView.builder(
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 88),
                   itemCount: groups.length,
                   itemBuilder: (context, index) {
                     final group = groups[index];
-                    return ExpansionTile(
-                      initiallyExpanded: true,
-                      title: Text(group.title),
-                      children: group.items
-                          .map(
-                            (item) => ListTile(
-                              leading: item.expense.timeSensitive
-                                  ? Icon(
-                                      Icons.notifications_active_outlined,
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .primary,
-                                    )
-                                  : null,
-                              title: Text(item.expense.name),
-                              subtitle: Text(item.subtitle),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (item.expense.timeSensitive)
-                                    IconButton(
-                                      tooltip: l10n.markAsPaid,
-                                      icon: const Icon(
-                                        Icons.check_circle_outline,
-                                      ),
-                                      onPressed: () async {
-                                        final due = nextDueDate(
-                                          item.expense,
-                                          DateTime.now(),
-                                        );
-                                        if (due == null) return;
-                                        await ref
-                                            .read(
-                                              spendTransactionsControllerProvider
-                                                  .notifier,
-                                            )
-                                            .markExpensePaid(
-                                              item.expense,
-                                              due,
-                                            );
-                                        if (!context.mounted) return;
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              l10n.markedAsPaid(
-                                                item.expense.name,
-                                              ),
+                    final groupVisual = categoryVisualFor(group.title);
+                    return Card(
+                      margin: const EdgeInsets.symmetric(
+                        horizontal: 4,
+                        vertical: 6,
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: ExpansionTile(
+                        initiallyExpanded: true,
+                        leading: CategoryIconBadge(name: group.title),
+                        title: Text(
+                          group.title,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: groupVisual.color,
+                          ),
+                        ),
+                        children: group.items.map((item) {
+                          final cat = byId[item.expense.categoryId];
+                          final leafName = cat?.name ?? group.title;
+                          return ListTile(
+                            leading: CategoryIconBadge(
+                              name: leafName,
+                              size: 36,
+                            ),
+                            title: Row(
+                              children: [
+                                Expanded(child: Text(item.expense.name)),
+                                MoneyText(
+                                  item.expense.amount,
+                                  style: theme.textTheme.titleSmall,
+                                  color: expenseColor,
+                                ),
+                              ],
+                            ),
+                            subtitle: Text(item.subtitle),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (item.expense.timeSensitive)
+                                  IconButton(
+                                    tooltip: l10n.markAsPaid,
+                                    icon: Icon(
+                                      Icons.check_circle_outline,
+                                      color: theme.colorScheme.primary,
+                                    ),
+                                    onPressed: () async {
+                                      final due = nextDueDate(
+                                        item.expense,
+                                        DateTime.now(),
+                                      );
+                                      if (due == null) return;
+                                      await ref
+                                          .read(
+                                            spendTransactionsControllerProvider
+                                                .notifier,
+                                          )
+                                          .markExpensePaid(
+                                            item.expense,
+                                            due,
+                                          );
+                                      if (!context.mounted) return;
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            l10n.markedAsPaid(
+                                              item.expense.name,
                                             ),
                                           ),
-                                        );
-                                      },
-                                    ),
-                                  IconButton(
-                                    tooltip: l10n.logSpend,
-                                    icon: const Icon(
-                                      Icons.receipt_long_outlined,
-                                    ),
-                                    onPressed: () => showLogSpendSheet(
-                                      context,
-                                      ref,
-                                      linkedExpense: item.expense,
-                                    ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                  IconButton(
-                                    icon: const Icon(Icons.delete_outline),
-                                    onPressed: () =>
-                                        vm.delete(item.expense.id),
+                                IconButton(
+                                  tooltip: l10n.logSpend,
+                                  icon: const Icon(
+                                    Icons.receipt_long_outlined,
                                   ),
-                                ],
-                              ),
-                              onTap: () => _openForm(
-                                context,
-                                ref,
-                                existing: item.expense,
-                              ),
+                                  onPressed: () => showLogSpendSheet(
+                                    context,
+                                    ref,
+                                    linkedExpense: item.expense,
+                                  ),
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  onPressed: () =>
+                                      vm.delete(item.expense.id),
+                                ),
+                              ],
                             ),
-                          )
-                          .toList(),
+                            onTap: () => _openForm(
+                              context,
+                              ref,
+                              existing: item.expense,
+                            ),
+                          );
+                        }).toList(),
+                      ),
                     );
                   },
                 );
@@ -191,14 +240,10 @@ class ExpensesView extends ConsumerWidget {
       return;
     }
 
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) => ExpenseFormView(
-        categories: ui.categories,
-        existing: existing,
-      ),
+    await showExpenseFormDialog(
+      context,
+      categories: ui.categories,
+      existing: existing,
     );
   }
 }

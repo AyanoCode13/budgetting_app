@@ -34,9 +34,9 @@ class SettingsRepository {
     return _prefs.setString(_currencyKey, currencyCode);
   }
 
-  /// `system` | `light` | `dark`. Defaults to system.
+  /// `system` | `light` | `dark`. Defaults to light.
   String readThemeMode() {
-    return _prefs.getString(_themeModeKey) ?? 'system';
+    return _prefs.getString(_themeModeKey) ?? 'light';
   }
 
   Future<void> saveThemeMode(String themeMode) {

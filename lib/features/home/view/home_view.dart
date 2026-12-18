@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../domain/models/budget_summary.dart';
 import '../../../l10n/app_localizations.dart';
@@ -83,6 +84,7 @@ class HomeView extends ConsumerWidget {
                       child: _StatTile(
                         label: l10n.income,
                         amount: summary.totalIncome,
+                        onTap: () => context.go('/income'),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -90,6 +92,7 @@ class HomeView extends ConsumerWidget {
                       child: _StatTile(
                         label: l10n.plannedExpenses,
                         amount: summary.totalExpenses,
+                        onTap: () => context.go('/expenses'),
                       ),
                     ),
                   ],
@@ -358,11 +361,13 @@ class _StatTile extends StatelessWidget {
     required this.label,
     required this.amount,
     this.emphasizeNegative = false,
+    this.onTap,
   });
 
   final String label;
   final double amount;
   final bool emphasizeNegative;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -370,12 +375,8 @@ class _StatTile extends StatelessWidget {
     final color = emphasizeNegative && amount < 0
         ? theme.colorScheme.error
         : null;
-    return Container(
+    final content = Padding(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -393,6 +394,17 @@ class _StatTile extends StatelessWidget {
           ),
         ],
       ),
+    );
+    return Material(
+      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(12),
+      child: onTap == null
+          ? content
+          : InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(12),
+              child: content,
+            ),
     );
   }
 }

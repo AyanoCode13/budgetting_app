@@ -34,7 +34,6 @@ class AmountField extends ConsumerWidget {
       decoration: InputDecoration(
         labelText: label ?? l10n.amount,
         prefixText: '$symbol ',
-        border: const OutlineInputBorder(),
       ),
       validator: (value) {
         final parsed = double.tryParse(value ?? '');

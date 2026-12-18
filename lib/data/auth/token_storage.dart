@@ -12,6 +12,11 @@ class TokenStorage {
 
   final FlutterSecureStorage _storage;
 
+  /// Process-lifetime mirrors so Data API requests right after login do not
+  /// race encrypted-storage reads on Android.
+  String? _jwtMemory;
+  String? _sessionMemory;
+
   Future<void> saveSession({
     required String jwt,
     required String sessionToken,
@@ -19,6 +24,8 @@ class TokenStorage {
     required String email,
     String? name,
   }) async {
+    _jwtMemory = jwt;
+    _sessionMemory = sessionToken;
     await Future.wait([
       _storage.write(key: _jwtKey, value: jwt),
       _storage.write(key: _sessionKey, value: sessionToken),
@@ -28,11 +35,26 @@ class TokenStorage {
     ]);
   }
 
-  Future<void> saveJwt(String jwt) => _storage.write(key: _jwtKey, value: jwt);
+  Future<void> saveJwt(String jwt) async {
+    _jwtMemory = jwt;
+    await _storage.write(key: _jwtKey, value: jwt);
+  }
 
-  Future<String?> readJwt() => _storage.read(key: _jwtKey);
+  Future<String?> readJwt() async {
+    if (_jwtMemory != null && _jwtMemory!.isNotEmpty) return _jwtMemory;
+    final stored = await _storage.read(key: _jwtKey);
+    _jwtMemory = stored;
+    return stored;
+  }
 
-  Future<String?> readSessionToken() => _storage.read(key: _sessionKey);
+  Future<String?> readSessionToken() async {
+    if (_sessionMemory != null && _sessionMemory!.isNotEmpty) {
+      return _sessionMemory;
+    }
+    final stored = await _storage.read(key: _sessionKey);
+    _sessionMemory = stored;
+    return stored;
+  }
 
   Future<String?> readUserId() => _storage.read(key: _userIdKey);
 
@@ -41,6 +63,8 @@ class TokenStorage {
   Future<String?> readUserName() => _storage.read(key: _userNameKey);
 
   Future<void> clear() async {
+    _jwtMemory = null;
+    _sessionMemory = null;
     await Future.wait([
       _storage.delete(key: _jwtKey),
       _storage.delete(key: _sessionKey),

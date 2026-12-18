@@ -1,12 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../../config/env.dart';
 import '../../../l10n/app_localizations.dart';
 import '../view_model/auth_view_model.dart';
-import 'google_web_button.dart';
+import 'oauth_browser.dart';
 
 class LoginView extends ConsumerStatefulWidget {
   const LoginView({super.key});
@@ -22,18 +20,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
   final _name = TextEditingController();
   var _isSignUp = false;
   var _submitting = false;
-  var _googleReady = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (kIsWeb && Env.isGoogleConfigured) {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        await ref.read(authViewModelProvider.notifier).ensureGoogleInitialized();
-        if (mounted) setState(() => _googleReady = true);
-      });
-    }
-  }
 
   @override
   void dispose() {
@@ -64,7 +50,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
 
   Future<void> _submitGoogle() async {
     setState(() => _submitting = true);
-    await ref.read(authViewModelProvider.notifier).signInWithGoogle();
+    await ref.read(authViewModelProvider.notifier).signInWithGoogle(
+          openOAuth: openOAuthBrowser,
+        );
     if (mounted) setState(() => _submitting = false);
   }
 
@@ -114,7 +102,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
                           textInputAction: TextInputAction.next,
                           decoration: InputDecoration(
                             labelText: l10n.name,
-                            border: const OutlineInputBorder(),
                           ),
                           validator: (v) =>
                               (v == null || v.trim().isEmpty)
@@ -130,7 +117,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         autofillHints: const [AutofillHints.email],
                         decoration: InputDecoration(
                           labelText: l10n.email,
-                          border: const OutlineInputBorder(),
                         ),
                         validator: (v) {
                           final value = v?.trim() ?? '';
@@ -152,7 +138,6 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         ],
                         decoration: InputDecoration(
                           labelText: l10n.password,
-                          border: const OutlineInputBorder(),
                         ),
                         onFieldSubmitted: (_) => _submitEmail(),
                         validator: (v) =>
@@ -192,17 +177,12 @@ class _LoginViewState extends ConsumerState<LoginView> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (kIsWeb &&
-                    _googleReady &&
-                    !GoogleSignIn.instance.supportsAuthenticate())
-                  Center(child: googleWebSignInButton())
-                else
-                  OutlinedButton.icon(
-                    onPressed:
-                        _submitting || !Env.isConfigured ? null : _submitGoogle,
-                    icon: const Icon(Icons.g_mobiledata, size: 28),
-                    label: Text(l10n.continueWithGoogle),
-                  ),
+                OutlinedButton.icon(
+                  onPressed:
+                      _submitting || !Env.isConfigured ? null : _submitGoogle,
+                  icon: const Icon(Icons.g_mobiledata, size: 28),
+                  label: Text(l10n.continueWithGoogle),
+                ),
                 if (error != null) ...[
                   const SizedBox(height: 16),
                   Text(

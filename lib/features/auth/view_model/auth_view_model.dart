@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -9,6 +10,11 @@ import '../../../data/auth/auth_client.dart';
 import '../../../data/notifications/reminder_scheduler.dart';
 import '../../../di/providers.dart';
 import '../../../domain/models/user.dart';
+import '../../home/view_model/home_view_model.dart';
+import '../../savings/view_model/saving_goal_list_view_model.dart';
+import '../../spend/view_model/spend_transactions_controller.dart';
+import '../view/oauth_browser.dart' show oauthCallbackURL;
+import '../view/oauth_redirect.dart';
 
 const _restoreTimeout = Duration(seconds: 20);
 
@@ -46,6 +52,7 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
           .timeout(_restoreTimeout),
     );
     if (state.asData?.value != null) {
+      _invalidateSessionData();
       await _ref.read(reminderSchedulerProvider).rescheduleAll();
     }
   }
@@ -62,6 +69,7 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
           ),
     );
     if (state.asData?.value != null) {
+      _invalidateSessionData();
       await _ref.read(reminderSchedulerProvider).rescheduleAll();
     }
   }
@@ -80,42 +88,67 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
           ),
     );
     if (state.asData?.value != null) {
+      _invalidateSessionData();
       await _ref.read(reminderSchedulerProvider).rescheduleAll();
     }
   }
 
-  Future<void> signInWithGoogle() async {
-    if (!Env.isGoogleConfigured) {
-      state = AsyncValue.error(
-        AuthException(
-          'Set GOOGLE_CLIENT_ID (Web client ID) via --dart-define, '
-          'and configure the same Client ID in Neon Auth → OAuth → Google.',
-        ),
-        StackTrace.current,
-      );
-      return;
-    }
-
-    await ensureGoogleInitialized();
-    if (!GoogleSignIn.instance.supportsAuthenticate()) {
-      // Web uses the GIS renderButton + authenticationEvents instead.
+  /// Google sign-in via Neon Managed Auth browser OAuth.
+  ///
+  /// Neon Managed Auth ignores Google ID tokens on `/sign-in/social` (always
+  /// returns an authorize URL), so mobile goes straight to browser OAuth +
+  /// [openOAuth] loopback callback with `requestSignUp: true`.
+  ///
+  /// Web: full-page redirect OAuth.
+  Future<void> signInWithGoogle({
+    Future<String?> Function(String url)? openOAuth,
+  }) async {
+    if (kIsWeb) {
+      state = const AsyncValue.loading();
+      state = await AsyncValue.guard(() async {
+        final callbackURL =
+            Uri.base.replace(fragment: '', query: '').toString();
+        final start = await _ref
+            .read(authRepositoryProvider)
+            .startGoogleOAuthRedirect(callbackURL: callbackURL);
+        navigateToOAuthUrl(start.url);
+        return null;
+      });
       return;
     }
 
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() async {
       try {
-        final account = await GoogleSignIn.instance.authenticate(
-          scopeHint: const ['email', 'profile'],
-        );
-        return _signInWithGoogleAccount(account);
-      } on GoogleSignInException catch (e) {
-        throw _mapGoogleException(e);
+        return await _signInWithGoogleBrowser(openOAuth: openOAuth);
+      } on DioException catch (e) {
+        throw _mapDioException(e);
       }
     });
     if (state.asData?.value != null) {
+      _invalidateSessionData();
       await _ref.read(reminderSchedulerProvider).rescheduleAll();
     }
+  }
+
+  Future<AppUser> _signInWithGoogleBrowser({
+    Future<String?> Function(String url)? openOAuth,
+  }) async {
+    if (openOAuth == null) {
+      throw AuthException('Google Sign-In requires an OAuth browser handler.');
+    }
+
+    final start = await _ref
+        .read(authRepositoryProvider)
+        .startGoogleOAuthRedirect(callbackURL: oauthCallbackURL);
+    final verifier = await openOAuth(start.url);
+    if (verifier == null || verifier.isEmpty) {
+      throw AuthException('Google Sign-In was canceled.');
+    }
+    return _ref.read(authRepositoryProvider).completeGoogleOAuthVerifier(
+          verifier: verifier,
+          challengeCookie: start.challengeCookie,
+        );
   }
 
   Future<void> signOut() async {
@@ -126,7 +159,19 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
     } catch (_) {}
     await _ref.read(authRepositoryProvider).signOut();
     await _ref.read(entityListCacheProvider).clearAll();
+    _invalidateSessionData();
     state = const AsyncValue.data(null);
+  }
+
+  /// Drop keepAlive list providers so home/expenses refetch with the new JWT.
+  void _invalidateSessionData() {
+    _ref.invalidate(incomesModelProvider);
+    _ref.invalidate(expensesModelProvider);
+    _ref.invalidate(categoriesModelProvider);
+    _ref.invalidate(incomeCategoriesModelProvider);
+    _ref.invalidate(savingGoalsModelProvider);
+    _ref.invalidate(spendTransactionsControllerProvider);
+    _ref.invalidate(homeViewModelProvider);
   }
 
   Future<void> ensureGoogleInitialized() async {
@@ -161,6 +206,7 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
     state = const AsyncValue.loading();
     state = await AsyncValue.guard(() => _signInWithGoogleAccount(account));
     if (state.asData?.value != null) {
+      _invalidateSessionData();
       await _ref.read(reminderSchedulerProvider).rescheduleAll();
     }
   }
@@ -170,26 +216,43 @@ class AuthViewModel extends StateNotifier<AsyncValue<AppUser?>> {
     if (idToken == null || idToken.isEmpty) {
       throw AuthException('Google did not return an ID token.');
     }
-    return _ref
-        .read(authRepositoryProvider)
-        .signInWithGoogleIdToken(idToken: idToken);
+    String? accessToken;
+    try {
+      final authz = await account.authorizationClient
+          .authorizationForScopes(const ['email', 'profile', 'openid']);
+      accessToken = authz?.accessToken;
+    } catch (_) {}
+    return _ref.read(authRepositoryProvider).signInWithGoogleIdToken(
+          idToken: idToken,
+          accessToken: accessToken,
+        );
   }
 
-  AuthException _mapGoogleException(GoogleSignInException e) {
-    final detail = e.description ?? '';
-    if (detail.contains('reauth failed') ||
-        (e.code == GoogleSignInExceptionCode.canceled &&
-            detail.contains('16'))) {
+  AuthException _mapDioException(DioException e) {
+    final status = e.response?.statusCode;
+    final uri = e.requestOptions.uri.toString();
+    if (status == 404) {
+      if (uri.contains('/callback/google')) {
+        return AuthException(
+          'NEON_AUTH_URL must end at /neondb/auth (not /callback/google). '
+          'Fix tool/local.env and rebuild.',
+        );
+      }
+      if (uri.contains('apirest') || uri.contains('/rest/v1')) {
+        return AuthException(
+          'Data API returned 404 ($uri). Apply db/migrations on this Neon '
+          'database, then try Google sign-in again.',
+        );
+      }
+      return AuthException('Not found (404): $uri');
+    }
+    if (status == 503) {
       return AuthException(
-        'Google Sign-In failed (Android OAuth client / SHA-1). '
-        'In Google Cloud Console create an Android OAuth client with '
-        'package com.budgeting.budgeting_app and your debug keystore SHA-1. '
-        'Keep using the Web client ID as GOOGLE_CLIENT_ID.',
+        'Auth service temporarily unavailable (503). Try again in a moment.',
       );
     }
-    if (e.code == GoogleSignInExceptionCode.canceled) {
-      return AuthException('Google Sign-In was canceled.');
-    }
-    return AuthException('Google Sign-In failed: $detail');
+    return AuthException(
+      'Request failed${status != null ? ' ($status)' : ''}: $uri',
+    );
   }
 }

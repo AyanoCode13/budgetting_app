@@ -16,6 +16,20 @@ class AuthSession {
   final String sessionToken;
 }
 
+/// Result of starting Neon Managed Auth's Google redirect flow.
+class GoogleOAuthStart {
+  const GoogleOAuthStart({
+    required this.url,
+    this.challengeCookie,
+  });
+
+  final String url;
+
+  /// Cookie jar value from the sign-in POST (challenge). Required later for
+  /// `neon_auth_session_verifier` exchange on mobile.
+  final String? challengeCookie;
+}
+
 class AuthClient {
   AuthClient({
     required String baseUrl,
@@ -127,8 +141,11 @@ class AuthClient {
     }
   }
 
-  /// Starts OAuth redirect flow. Returns the provider URL to open.
-  Future<String> startGoogleOAuthRedirect({
+  /// Starts OAuth redirect flow. Returns the provider URL (+ challenge cookie).
+  ///
+  /// Neon Managed Auth currently ignores `idToken` on `/sign-in/social` and
+  /// always returns an authorize URL, so mobile/web both use this redirect path.
+  Future<GoogleOAuthStart> startGoogleOAuthRedirect({
     required String callbackURL,
   }) async {
     final response = await _dio.post<Map<String, dynamic>>(
@@ -136,7 +153,14 @@ class AuthClient {
       data: {
         'provider': 'google',
         'callbackURL': callbackURL,
-        'disableRedirect': false,
+        'newUserCallbackURL': callbackURL,
+        'errorCallbackURL': callbackURL,
+        'disableRedirect': true,
+        // Same path for Sign in and Sign up: create the Neon user on first
+        // Google success when none exists yet.
+        'requestSignUp': true,
+        // Prefer the Google account picker when Managed Auth forwards this.
+        'additionalParams': {'prompt': 'select_account'},
       },
     );
     if (response.statusCode != null && response.statusCode! >= 400) {
@@ -149,17 +173,139 @@ class AuthClient {
     if (url == null || url.isEmpty) {
       throw AuthException('Google OAuth did not return a redirect URL.');
     }
-    return url;
+    final challengeCookie = _extractChallengeCookie(response);
+    if (challengeCookie == null || challengeCookie.isEmpty) {
+      throw AuthException(
+        'Google sign-in did not return a session challenge cookie. '
+        'Check NEON_AUTH_URL and try again.',
+      );
+    }
+    return GoogleOAuthStart(
+      url: url,
+      challengeCookie: challengeCookie,
+    );
+  }
+
+  /// Completes OAuth after Neon redirects back with `neon_auth_session_verifier`.
+  Future<AuthSession> completeGoogleOAuthVerifier({
+    required String verifier,
+    String? challengeCookie,
+  }) async {
+    final headers = <String, dynamic>{};
+    if (challengeCookie != null && challengeCookie.isNotEmpty) {
+      headers['Cookie'] = challengeCookie;
+    }
+
+    // New / scaled-to-zero Auth hosts can return 503 briefly after the browser
+    // callback; retry before failing the sign-in.
+    late Response<dynamic> response;
+    DioException? lastTransient;
+    for (var attempt = 0; attempt < 6; attempt++) {
+      try {
+        response = await _dio.get<dynamic>(
+          '/get-session',
+          queryParameters: {'neon_auth_session_verifier': verifier},
+          options: Options(headers: headers),
+        );
+        lastTransient = null;
+        break;
+      } on DioException catch (e) {
+        final status = e.response?.statusCode;
+        final transient = status == 503 ||
+            e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.connectionTimeout;
+        if (!transient || attempt == 5) {
+          if (status == 503) {
+            throw AuthException(
+              'Auth service is temporarily unavailable (503). Try again in a moment.',
+            );
+          }
+          rethrow;
+        }
+        lastTransient = e;
+        await Future<void>.delayed(Duration(milliseconds: 700 * (attempt + 1)));
+      }
+    }
+    if (lastTransient != null) {
+      throw AuthException(
+        'Auth service is temporarily unavailable (503). Try again in a moment.',
+      );
+    }
+    if (response.statusCode != null && response.statusCode! >= 400) {
+      throw AuthException(_errorMessage(response));
+    }
+
+    // Prefer the same parsing as a normal get-session (JWT header + cookie).
+    try {
+      return await _sessionFromGetSessionResponse(
+        response,
+        challengeCookie: challengeCookie,
+      );
+    } on AuthException {
+      return _completeAuth(response);
+    }
+  }
+
+  Future<AuthSession> _sessionFromGetSessionResponse(
+    Response<dynamic> response, {
+    String? challengeCookie,
+  }) async {
+    final data = _asStringKeyedMap(response.data);
+    if (data == null || data.isEmpty) {
+      throw AuthException('OAuth verifier exchange returned an empty session.');
+    }
+
+    final nested = _asStringKeyedMap(data['data']);
+    final sessionJson = _asStringKeyedMap(data['session']) ??
+        _asStringKeyedMap(nested?['session']);
+    final userJson = _asStringKeyedMap(data['user']) ??
+        _asStringKeyedMap(nested?['user']) ??
+        _asStringKeyedMap(sessionJson?['user']);
+    if (userJson == null) {
+      throw AuthException('OAuth verifier exchange did not return a user.');
+    }
+
+    final jwt = _extractJwt(response, data);
+    final sessionToken = _signedSessionToken(_extractSessionToken(response)) ??
+        _signedSessionToken(_asString(sessionJson?['token'])) ??
+        _signedSessionToken(_asString(sessionJson?['session_token']));
+
+    if (jwt != null &&
+        jwt.isNotEmpty &&
+        sessionToken != null &&
+        sessionToken.isNotEmpty) {
+      return AuthSession(
+        user: AppUser.fromJson(userJson),
+        jwt: jwt,
+        sessionToken: sessionToken,
+      );
+    }
+
+    // Follow-up get-session with the new session cookie if present.
+    final followUp = await getSession(sessionToken);
+    if (followUp != null) return followUp;
+
+    if (jwt == null || jwt.isEmpty) {
+      throw AuthException(
+        'OAuth succeeded but no JWT was returned. '
+        'Challenge cookie present: ${challengeCookie != null}.',
+      );
+    }
+    throw AuthException(
+      'OAuth succeeded but no signed session cookie was returned.',
+    );
   }
 
   Future<AuthSession?> getSession([String? sessionToken]) async {
     final headers = <String, dynamic>{};
     // Web: never set Cookie (forbidden request header → OperationError). Rely on
     // withCredentials so the browser sends the HttpOnly session cookie.
-    // Mobile: Set-Cookie is readable, so we attach Cookie ourselves.
-    if (!kIsWeb && sessionToken != null && sessionToken.isNotEmpty) {
-      headers['Cookie'] = _sessionCookie(sessionToken);
-      headers['Authorization'] = 'Bearer $sessionToken';
+    // Mobile: attach the signed session cookie only. Do NOT send the session id
+    // as Authorization Bearer — Neon returns 200 + empty body (no JWT) for that,
+    // which previously made refresh clear a valid Data API JWT.
+    final usable = _signedSessionToken(sessionToken);
+    if (!kIsWeb && usable != null) {
+      headers['Cookie'] = _sessionCookie(usable);
     }
 
     final response = await _dio.get<dynamic>(
@@ -167,7 +313,7 @@ class AuthClient {
       options: Options(headers: headers),
     );
 
-    if (response.statusCode == 401 || response.data == null) {
+    if (response.statusCode == 401) {
       return null;
     }
     if (response.statusCode != null && response.statusCode! >= 400) {
@@ -175,6 +321,8 @@ class AuthClient {
     }
 
     final data = _asStringKeyedMap(response.data);
+    // Bare/invalid session cookies often yield HTTP 200 with a JSON `null` body
+    // and no set-auth-jwt — treat as unauthenticated, not a hard failure.
     if (data == null || data.isEmpty) return null;
 
     final nested = _asStringKeyedMap(data['data']);
@@ -188,16 +336,25 @@ class AuthClient {
     final jwt = _extractJwt(response, data);
     // Keep the signed cookie value when possible; body `token` is often
     // the bare id without the signature segment required by /get-session.
-    final incoming = sessionToken ?? '';
-    final refreshedSession = _extractSessionToken(response) ??
+    final incoming = usable ?? '';
+    final refreshedSession = _signedSessionToken(_extractSessionToken(response)) ??
         (incoming.contains('.')
             ? incoming
-            : (_asString(sessionJson?['token']) ?? incoming));
+            : _signedSessionToken(_asString(sessionJson?['token'])));
 
     if (jwt == null || jwt.isEmpty) {
       throw AuthException('Session refresh did not return a JWT.');
     }
-    if (refreshedSession.isEmpty) {
+    // Web: HttpOnly Set-Cookie is not readable from JS. The browser cookie jar
+    // still authenticates subsequent /get-session calls via withCredentials.
+    if (kIsWeb) {
+      return AuthSession(
+        user: AppUser.fromJson(userJson),
+        jwt: jwt,
+        sessionToken: refreshedSession ?? 'web.cookie',
+      );
+    }
+    if (refreshedSession == null || refreshedSession.isEmpty) {
       throw AuthException('Session refresh did not return a session token.');
     }
 
@@ -215,6 +372,7 @@ class AuthClient {
     }
     await _dio.post<void>(
       '/sign-out',
+      data: const <String, dynamic>{},
       options: Options(headers: headers),
     );
   }
@@ -238,13 +396,14 @@ class AuthClient {
         _asStringKeyedMap(nested?['user']) ??
         _asStringKeyedMap(sessionJson?['user']);
 
-    // Prefer the full Set-Cookie value (token.signature). Body `token` alone
-    // is not enough for `/get-session` on Managed Better Auth.
-    final sessionToken = _extractSessionToken(response) ??
-        _asString(sessionJson?['token']) ??
-        _asString(sessionJson?['session_token']) ??
-        _asString(data['token']) ??
-        _asString(nested?['token']);
+    // Prefer the full Set-Cookie value (`id.signature`). Neon/Better Auth also
+    // returns a top-level body `token` that is the bare id — that alone cannot
+    // authenticate `/get-session` or mint a Data API JWT.
+    final sessionToken = _signedSessionToken(_extractSessionToken(response)) ??
+        _signedSessionToken(_asString(sessionJson?['token'])) ??
+        _signedSessionToken(_asString(sessionJson?['session_token'])) ??
+        _signedSessionToken(_asString(data['token'])) ??
+        _signedSessionToken(_asString(nested?['token']));
 
     final jwt = _extractJwt(response, data);
     if (userJson != null &&
@@ -261,21 +420,17 @@ class AuthClient {
     // Web: browser cookie jar only. Mobile: explicit Cookie header.
     final session = await getSession(kIsWeb ? null : sessionToken);
     if (session != null) {
-      if (kIsWeb &&
-          sessionToken != null &&
-          sessionToken.isNotEmpty &&
-          !session.sessionToken.contains('.')) {
-        return AuthSession(
-          user: session.user,
-          jwt: session.jwt,
-          sessionToken: sessionToken,
-        );
-      }
       return session;
     }
 
     if (userJson == null) {
       throw AuthException('Auth response missing user.');
+    }
+    if (sessionToken == null) {
+      throw AuthException(
+        'Auth response missing signed session cookie. '
+        'Check that Set-Cookie is visible to the HTTP client.',
+      );
     }
     throw AuthException(
       'Auth succeeded but no JWT was returned from /get-session. '
@@ -330,9 +485,48 @@ class AuthClient {
       final match = RegExp(
         r'(?:__Secure-)?(?:neon-auth\.session_token|better-auth\.session_token)=([^;]+)',
       ).firstMatch(raw);
-      if (match != null) return Uri.decodeComponent(match.group(1)!);
+      if (match != null) {
+        return _signedSessionToken(Uri.decodeComponent(match.group(1)!));
+      }
     }
     return null;
+  }
+
+  /// Neon sets a short-lived challenge cookie on `/sign-in/social` (note the
+  /// historical `session_challange` spelling in some builds).
+  String? _extractChallengeCookie(Response response) {
+    final setCookie = response.headers['set-cookie'];
+    if (setCookie == null || setCookie.isEmpty) return null;
+
+    // Some stacks join multiple Set-Cookie values with commas.
+    final chunks = <String>[];
+    for (final raw in setCookie) {
+      chunks.addAll(
+        raw.split(RegExp(r',(?=\s*(?:__Secure-)?(?:neon-auth|better-auth)\.)')),
+      );
+    }
+
+    final parts = <String>[];
+    final seen = <String>{};
+    for (final raw in chunks) {
+      final match = RegExp(
+        r'((?:__Secure-)?(?:neon-auth|better-auth)\.session_chall?ange)=([^;]+)',
+        caseSensitive: false,
+      ).firstMatch(raw.trim());
+      if (match != null) {
+        final part = '${match.group(1)}=${match.group(2)}';
+        if (seen.add(part)) parts.add(part);
+      }
+    }
+    if (parts.isEmpty) return null;
+    return parts.join('; ');
+  }
+
+  /// Neon session cookies are `id.signature`. Reject bare ids from JSON `token`.
+  String? _signedSessionToken(String? token) {
+    if (token == null || token.isEmpty) return null;
+    if (!token.contains('.')) return null;
+    return token;
   }
 
   String _sessionCookie(String sessionToken) {

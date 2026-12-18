@@ -69,6 +69,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get more => 'Plus';
 
   @override
+  String get profile => 'Profil';
+
+  @override
+  String get changePhoto => 'Changer la photo';
+
+  @override
+  String get chooseFromGallery => 'Choisir depuis la galerie';
+
+  @override
+  String get takePhoto => 'Prendre une photo';
+
+  @override
+  String get removePhoto => 'Supprimer la photo';
+
+  @override
+  String get darkMode => 'Mode sombre';
+
+  @override
   String get thisMonth => 'Ce mois-ci';
 
   @override

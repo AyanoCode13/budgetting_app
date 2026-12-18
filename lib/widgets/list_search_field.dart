@@ -51,8 +51,6 @@ class _ListSearchFieldState extends State<ListSearchField> {
                   setState(() {});
                 },
               ),
-        border: const OutlineInputBorder(),
-        isDense: true,
       ),
       onChanged: (value) {
         widget.onChanged(value);
