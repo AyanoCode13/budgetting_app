@@ -44,9 +44,14 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Node / Neon Function
+node_modules/
+dist/
+
 # Local secrets / machine-specific run config
 .env
 .env.local
+.env.example.local
 tool/local.env
 tool/dart_defines.json
 tool/_migrate_statements.json
