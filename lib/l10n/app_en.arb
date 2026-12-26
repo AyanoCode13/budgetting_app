@@ -359,5 +359,60 @@
     "placeholders": {
       "error": { "type": "String" }
     }
-  }
+  },
+  "premium": "Premium",
+  "premiumChecking": "Checking Premium status…",
+  "premiumActive": "Premium is active",
+  "premiumFree": "Free plan — bank sync requires Premium",
+  "premiumUntil": "Premium until {date}",
+  "@premiumUntil": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "upgradeToPremium": "Upgrade to Premium",
+  "manageSubscription": "Manage subscription",
+  "refreshEntitlement": "Refresh entitlement",
+  "entitlementRefreshed": "Premium status updated",
+  "premiumCheckoutOpened": "Finish checkout in the browser, then refresh entitlement.",
+  "premiumPortalOpened": "Manage billing in the browser, then refresh entitlement.",
+  "premiumCheckoutOpenFailed": "Could not open the browser.",
+  "premiumRequiredForBank": "Connect a bank with Premium.",
+  "premiumFunctionNotConfigured": "Configure NEON_FUNCTION_URL via --dart-define.",
+  "bankSync": "Bank sync",
+  "bankSyncSubtitle": "Connect accounts, sync transactions, and review suggestions",
+  "connectBank": "Connect bank",
+  "linkedAccounts": "Linked accounts",
+  "noLinkedAccounts": "No bank accounts linked yet.",
+  "syncBank": "Sync",
+  "bankSyncDone": "Bank transactions synced",
+  "reviewInbox": "Review inbox",
+  "reviewInboxSubtitle": "Confirm imported spend before it is saved",
+  "reviewInboxCount": "{count} to review",
+  "@reviewInboxCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "inboxEmpty": "No transactions waiting for review.",
+  "confirmTransaction": "Confirm",
+  "ignoreTransaction": "Ignore",
+  "changeCategory": "Change category",
+  "suggestedCategory": "Suggested category",
+  "noSuggestedCategory": "No suggested category — pick one to confirm",
+  "bankCreditStaysInInbox": "Income stays in the inbox and is not logged as spend.",
+  "chooseBank": "Choose a bank",
+  "bankCountry": "Country",
+  "bankConnectOpened": "Finish bank sign-in in the browser, then return here.",
+  "noInstitutions": "No banks found for this country.",
+  "consentExpires": "Consent expires {date}",
+  "@consentExpires": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "bankAccount": "Account",
+  "transactionConfirmed": "Saved to actual spend",
+  "transactionIgnored": "Transaction ignored",
+  "pickCategoryToConfirm": "Choose a category before confirming."
 }

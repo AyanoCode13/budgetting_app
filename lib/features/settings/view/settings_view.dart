@@ -10,6 +10,7 @@ import '../../backup/view_model/backup_view_model.dart';
 import '../../export/view/export_csv_sheet.dart';
 import '../../lock/view/app_lock_setup_sheet.dart';
 import '../../lock/view_model/app_lock_view_model.dart';
+import '../../premium/view/premium_section.dart';
 import '../view_model/settings_view_model.dart';
 
 class SettingsView extends ConsumerWidget {
@@ -28,6 +29,8 @@ class SettingsView extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.settings)),
       body: ListView(
         children: [
+          const PremiumSection(),
+          const Divider(),
           ListTile(
             title: Text(l10n.language),
             subtitle: Text(_languageLabel(l10n, settings.languageCode)),

@@ -748,4 +748,140 @@ class AppLocalizationsFr extends AppLocalizations {
   String receiptScanFailed(String error) {
     return 'Impossible de lire le reçu : $error';
   }
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get premiumChecking => 'Vérification du statut Premium…';
+
+  @override
+  String get premiumActive => 'Premium est actif';
+
+  @override
+  String get premiumFree =>
+      'Offre gratuite — la synchro bancaire nécessite Premium';
+
+  @override
+  String premiumUntil(String date) {
+    return 'Premium jusqu’au $date';
+  }
+
+  @override
+  String get upgradeToPremium => 'Passer à Premium';
+
+  @override
+  String get manageSubscription => 'Gérer l’abonnement';
+
+  @override
+  String get refreshEntitlement => 'Actualiser l’accès';
+
+  @override
+  String get entitlementRefreshed => 'Statut Premium mis à jour';
+
+  @override
+  String get premiumCheckoutOpened =>
+      'Terminez le paiement dans le navigateur, puis actualisez l’accès.';
+
+  @override
+  String get premiumPortalOpened =>
+      'Gérez la facturation dans le navigateur, puis actualisez l’accès.';
+
+  @override
+  String get premiumCheckoutOpenFailed => 'Impossible d’ouvrir le navigateur.';
+
+  @override
+  String get premiumRequiredForBank => 'Connectez une banque avec Premium.';
+
+  @override
+  String get premiumFunctionNotConfigured =>
+      'Configurez NEON_FUNCTION_URL via --dart-define.';
+
+  @override
+  String get bankSync => 'Synchro bancaire';
+
+  @override
+  String get bankSyncSubtitle =>
+      'Connecter des comptes, synchroniser les opérations et revoir les suggestions';
+
+  @override
+  String get connectBank => 'Connecter une banque';
+
+  @override
+  String get linkedAccounts => 'Comptes liés';
+
+  @override
+  String get noLinkedAccounts => 'Aucun compte bancaire lié pour le moment.';
+
+  @override
+  String get syncBank => 'Synchroniser';
+
+  @override
+  String get bankSyncDone => 'Opérations bancaires synchronisées';
+
+  @override
+  String get reviewInbox => 'Boîte de revue';
+
+  @override
+  String get reviewInboxSubtitle =>
+      'Confirmer les dépenses importées avant enregistrement';
+
+  @override
+  String reviewInboxCount(int count) {
+    return '$count à revoir';
+  }
+
+  @override
+  String get inboxEmpty => 'Aucune opération en attente de revue.';
+
+  @override
+  String get confirmTransaction => 'Confirmer';
+
+  @override
+  String get ignoreTransaction => 'Ignorer';
+
+  @override
+  String get changeCategory => 'Changer de catégorie';
+
+  @override
+  String get suggestedCategory => 'Catégorie suggérée';
+
+  @override
+  String get noSuggestedCategory =>
+      'Aucune catégorie suggérée — choisissez-en une pour confirmer';
+
+  @override
+  String get bankCreditStaysInInbox =>
+      'Les revenus restent dans la boîte et ne sont pas enregistrés comme dépenses.';
+
+  @override
+  String get chooseBank => 'Choisir une banque';
+
+  @override
+  String get bankCountry => 'Pays';
+
+  @override
+  String get bankConnectOpened =>
+      'Terminez la connexion bancaire dans le navigateur, puis revenez ici.';
+
+  @override
+  String get noInstitutions => 'Aucune banque trouvée pour ce pays.';
+
+  @override
+  String consentExpires(String date) {
+    return 'Le consentement expire le $date';
+  }
+
+  @override
+  String get bankAccount => 'Compte';
+
+  @override
+  String get transactionConfirmed => 'Enregistré dans les dépenses réelles';
+
+  @override
+  String get transactionIgnored => 'Opération ignorée';
+
+  @override
+  String get pickCategoryToConfirm =>
+      'Choisissez une catégorie avant de confirmer.';
 }

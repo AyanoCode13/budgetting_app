@@ -6,6 +6,9 @@ import '../data/auth/auth_client.dart';
 import '../data/auth/auth_repository.dart';
 import '../data/auth/token_storage.dart';
 import '../data/neon/data_api_client.dart';
+import '../data/premium/bank_repository.dart';
+import '../data/premium/function_client.dart';
+import '../data/premium/premium_repository.dart';
 import '../data/repositories/category_repository.dart';
 import '../data/repositories/expense_repository.dart';
 import '../data/repositories/income_category_repository.dart';
@@ -95,6 +98,22 @@ final savingContributionRepositoryProvider =
 final spendTransactionRepositoryProvider =
     Provider<SpendTransactionRepository>((ref) {
   return SpendTransactionRepository(ref.watch(dataApiProvider));
+});
+
+final functionClientProvider = Provider<FunctionClient>((ref) {
+  return FunctionClient(
+    baseUrl: Env.neonFunctionUrl,
+    tokenStorage: ref.watch(tokenStorageProvider),
+    refreshJwt: () => ref.read(authRepositoryProvider).refreshJwt(),
+  );
+});
+
+final premiumRepositoryProvider = Provider<PremiumRepository>((ref) {
+  return PremiumRepository(ref.watch(dataApiProvider));
+});
+
+final bankRepositoryProvider = Provider<BankRepository>((ref) {
+  return BankRepository(ref.watch(dataApiProvider));
 });
 
 final spendOutboxProvider = Provider<SpendOutbox>((ref) {

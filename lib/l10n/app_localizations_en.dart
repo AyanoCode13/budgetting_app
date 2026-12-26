@@ -736,4 +736,137 @@ class AppLocalizationsEn extends AppLocalizations {
   String receiptScanFailed(String error) {
     return 'Could not scan receipt: $error';
   }
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get premiumChecking => 'Checking Premium status…';
+
+  @override
+  String get premiumActive => 'Premium is active';
+
+  @override
+  String get premiumFree => 'Free plan — bank sync requires Premium';
+
+  @override
+  String premiumUntil(String date) {
+    return 'Premium until $date';
+  }
+
+  @override
+  String get upgradeToPremium => 'Upgrade to Premium';
+
+  @override
+  String get manageSubscription => 'Manage subscription';
+
+  @override
+  String get refreshEntitlement => 'Refresh entitlement';
+
+  @override
+  String get entitlementRefreshed => 'Premium status updated';
+
+  @override
+  String get premiumCheckoutOpened =>
+      'Finish checkout in the browser, then refresh entitlement.';
+
+  @override
+  String get premiumPortalOpened =>
+      'Manage billing in the browser, then refresh entitlement.';
+
+  @override
+  String get premiumCheckoutOpenFailed => 'Could not open the browser.';
+
+  @override
+  String get premiumRequiredForBank => 'Connect a bank with Premium.';
+
+  @override
+  String get premiumFunctionNotConfigured =>
+      'Configure NEON_FUNCTION_URL via --dart-define.';
+
+  @override
+  String get bankSync => 'Bank sync';
+
+  @override
+  String get bankSyncSubtitle =>
+      'Connect accounts, sync transactions, and review suggestions';
+
+  @override
+  String get connectBank => 'Connect bank';
+
+  @override
+  String get linkedAccounts => 'Linked accounts';
+
+  @override
+  String get noLinkedAccounts => 'No bank accounts linked yet.';
+
+  @override
+  String get syncBank => 'Sync';
+
+  @override
+  String get bankSyncDone => 'Bank transactions synced';
+
+  @override
+  String get reviewInbox => 'Review inbox';
+
+  @override
+  String get reviewInboxSubtitle => 'Confirm imported spend before it is saved';
+
+  @override
+  String reviewInboxCount(int count) {
+    return '$count to review';
+  }
+
+  @override
+  String get inboxEmpty => 'No transactions waiting for review.';
+
+  @override
+  String get confirmTransaction => 'Confirm';
+
+  @override
+  String get ignoreTransaction => 'Ignore';
+
+  @override
+  String get changeCategory => 'Change category';
+
+  @override
+  String get suggestedCategory => 'Suggested category';
+
+  @override
+  String get noSuggestedCategory =>
+      'No suggested category — pick one to confirm';
+
+  @override
+  String get bankCreditStaysInInbox =>
+      'Income stays in the inbox and is not logged as spend.';
+
+  @override
+  String get chooseBank => 'Choose a bank';
+
+  @override
+  String get bankCountry => 'Country';
+
+  @override
+  String get bankConnectOpened =>
+      'Finish bank sign-in in the browser, then return here.';
+
+  @override
+  String get noInstitutions => 'No banks found for this country.';
+
+  @override
+  String consentExpires(String date) {
+    return 'Consent expires $date';
+  }
+
+  @override
+  String get bankAccount => 'Account';
+
+  @override
+  String get transactionConfirmed => 'Saved to actual spend';
+
+  @override
+  String get transactionIgnored => 'Transaction ignored';
+
+  @override
+  String get pickCategoryToConfirm => 'Choose a category before confirming.';
 }
