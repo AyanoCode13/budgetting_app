@@ -100,6 +100,7 @@
   "settings": "Setări",
   "budgetRolloverUsesActuals": "Reportează bugetele din cheltuieli reale",
   "budgetRolloverUsesActualsHelp": "Envelope-urile necheltuite folosesc cheltuielile înregistrate. Dezactivează pentru a raporta din plan.",
+  "categorySpendResetsMonthly": "Cheltuielile pe categorie se resetează lunar. Bugetul nefolosit se reportează.",
   "settingsSubtitle": "Limbă și monedă",
   "language": "Limbă",
   "currency": "Monedă",

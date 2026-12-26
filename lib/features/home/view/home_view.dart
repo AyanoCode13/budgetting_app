@@ -331,6 +331,13 @@ class _CategoryBudgetRow extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 2),
+            Text(
+              l10n.categorySpendResetsMonthly,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
           const SizedBox(height: 6),
           ClipRRect(

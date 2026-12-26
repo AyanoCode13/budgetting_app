@@ -384,6 +384,42 @@ void main() {
       expect(groceries.rollover, 500);
       expect(groceries.remaining, 1000);
     });
+
+    test('carries leftover into next month and resets category spend', () {
+      final april = DateTime(2026, 4, 1);
+      final summary = buildBudgetSummary(
+        incomes: const [],
+        expenses: const [],
+        categories: [
+          const BudgetCategory(
+            id: 'groc',
+            userId: 'u1',
+            name: 'Groceries',
+            sortOrder: 0,
+            monthlyBudget: 500,
+          ),
+        ],
+        transactions: [
+          SpendTransaction(
+            id: 't1',
+            userId: 'u1',
+            categoryId: 'groc',
+            amount: 400,
+            spentOn: DateTime(2026, 3, 10),
+          ),
+        ],
+        month: april,
+        rolloverUsesActuals: true,
+      );
+
+      final groceries = summary.categoryBreakdown.single;
+      // March leftover 100 is added to April; April spend starts at 0.
+      expect(groceries.baseBudget, 500);
+      expect(groceries.rollover, 100);
+      expect(groceries.budget, 600);
+      expect(groceries.actualAmount, 0);
+      expect(groceries.remaining, 600);
+    });
   });
 
   group('saving progress', () {

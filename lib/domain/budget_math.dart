@@ -146,10 +146,34 @@ double totalActualSpendForMonth(
   );
 }
 
+/// First month that should contribute leftover to [month].
+///
+/// Uses the earliest logged spend when history exists; otherwise the previous
+/// month so a newly budgeted category still carries unused funds forward
+/// without inventing years of empty envelopes.
+DateTime resolveBudgetLookbackStart({
+  required DateTime month,
+  List<SpendTransaction> transactions = const [],
+  DateTime? explicitStart,
+}) {
+  if (explicitStart != null) return monthStart(explicitStart);
+  DateTime? earliest;
+  for (final tx in transactions) {
+    final spentMonth = monthStart(tx.spentOn);
+    if (earliest == null || spentMonth.isBefore(earliest)) {
+      earliest = spentMonth;
+    }
+  }
+  final previous = previousMonth(monthStart(month));
+  if (earliest == null) return previous;
+  return earliest.isBefore(previous) ? earliest : previous;
+}
+
 /// Effective budget = base monthly cap + unspent from previous months.
 ///
 /// Rollover chains month-to-month from [lookbackStart] (inclusive).
-/// Overspend does not create negative rollover.
+/// Overspend does not create negative rollover. The target month's spend
+/// starts from zero; only leftover budget is carried in.
 ///
 /// When [rolloverUsesActuals] is true, unspent is computed from logged
 /// [transactions]; otherwise from planned [expenses].
@@ -164,8 +188,10 @@ double effectiveCategoryBudget({
   bool rolloverUsesActuals = true,
 }) {
   final target = monthStart(month);
-  final start = monthStart(
-    lookbackStart ?? DateTime(target.year, target.month - 24),
+  final start = resolveBudgetLookbackStart(
+    month: target,
+    transactions: transactions,
+    explicitStart: lookbackStart,
   );
 
   var cursor = start;
@@ -255,7 +281,11 @@ BudgetSummary buildBudgetSummary({
         expenses: expenses,
         byId: byId,
         month: monthKey,
-        lookbackStart: budgetLookbackStart,
+        lookbackStart: budgetLookbackStart ??
+            resolveBudgetLookbackStart(
+              month: monthKey,
+              transactions: transactions,
+            ),
         transactions: transactions,
         rolloverUsesActuals: rolloverUsesActuals,
       );

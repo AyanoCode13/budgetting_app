@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/category_visual.dart';
 import '../../../widgets/list_search_field.dart';
 import '../../../widgets/money_text.dart';
+import '../../../widgets/undo_snack_bar.dart';
 import '../../spend/view/show_log_spend_sheet.dart';
 import '../../spend/view_model/spend_transactions_controller.dart';
 import '../view_model/expense_list_view_model.dart';
@@ -26,9 +27,9 @@ class ExpensesView extends ConsumerWidget {
     ref.listen(expenseListViewModelProvider, (previous, next) {
       final message = next.errorMessage;
       if (message != null && message != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
         vm.clearError();
       }
 
@@ -37,22 +38,18 @@ class ExpensesView extends ConsumerWidget {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context)
             .showSnackBar(
-              SnackBar(
-                content: Text(undo),
-                action: SnackBarAction(
-                  label: l10n.undo,
-                  onPressed: () {
-                    vm.undoDelete();
-                  },
-                ),
+              undoSnackBar(
+                message: undo,
+                undoLabel: l10n.undo,
+                onUndo: vm.undoDelete,
               ),
             )
             .closed
             .then((reason) {
-          if (reason != SnackBarClosedReason.action) {
-            vm.clearPendingDeletion();
-          }
-        });
+              if (reason != SnackBarClosedReason.action) {
+                vm.clearPendingDeletion();
+              }
+            });
         vm.clearUndoMessage();
       }
     });
@@ -77,8 +74,7 @@ class ExpensesView extends ConsumerWidget {
           ),
           Expanded(
             child: ui.groups.when(
-              loading: () =>
-                  const Center(child: CircularProgressIndicator()),
+              loading: () => const Center(child: CircularProgressIndicator()),
               error: (e, _) =>
                   Center(child: Text(l10n.errorGeneric(e.toString()))),
               data: (groups) {
@@ -115,7 +111,13 @@ class ExpensesView extends ConsumerWidget {
                   itemCount: groups.length,
                   itemBuilder: (context, index) {
                     final group = groups[index];
-                    final groupVisual = categoryVisualFor(group.title);
+                    final groupCat = ui.categories
+                        .where((c) => c.isTopLevel && c.name == group.title)
+                        .firstOrNull;
+                    final groupVisual = categoryVisualFor(
+                      group.title,
+                      iconKey: groupCat?.iconKey,
+                    );
                     return Card(
                       margin: const EdgeInsets.symmetric(
                         horizontal: 4,
@@ -124,7 +126,10 @@ class ExpensesView extends ConsumerWidget {
                       clipBehavior: Clip.antiAlias,
                       child: ExpansionTile(
                         initiallyExpanded: true,
-                        leading: CategoryIconBadge(name: group.title),
+                        leading: CategoryIconBadge(
+                          name: group.title,
+                          iconKey: groupCat?.iconKey,
+                        ),
                         title: Text(
                           group.title,
                           style: theme.textTheme.titleSmall?.copyWith(
@@ -138,6 +143,7 @@ class ExpensesView extends ConsumerWidget {
                           return ListTile(
                             leading: CategoryIconBadge(
                               name: leafName,
+                              iconKey: cat?.iconKey,
                               size: 36,
                             ),
                             title: Row(
@@ -172,13 +178,11 @@ class ExpensesView extends ConsumerWidget {
                                             spendTransactionsControllerProvider
                                                 .notifier,
                                           )
-                                          .markExpensePaid(
-                                            item.expense,
-                                            due,
-                                          );
+                                          .markExpensePaid(item.expense, due);
                                       if (!context.mounted) return;
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         SnackBar(
                                           content: Text(
                                             l10n.markedAsPaid(
@@ -191,9 +195,7 @@ class ExpensesView extends ConsumerWidget {
                                   ),
                                 IconButton(
                                   tooltip: l10n.logSpend,
-                                  icon: const Icon(
-                                    Icons.receipt_long_outlined,
-                                  ),
+                                  icon: const Icon(Icons.receipt_long_outlined),
                                   onPressed: () => showLogSpendSheet(
                                     context,
                                     ref,
@@ -202,16 +204,12 @@ class ExpensesView extends ConsumerWidget {
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.delete_outline),
-                                  onPressed: () =>
-                                      vm.delete(item.expense.id),
+                                  onPressed: () => vm.delete(item.expense.id),
                                 ),
                               ],
                             ),
-                            onTap: () => _openForm(
-                              context,
-                              ref,
-                              existing: item.expense,
-                            ),
+                            onTap: () =>
+                                _openForm(context, ref, existing: item.expense),
                           );
                         }).toList(),
                       ),
@@ -231,15 +229,7 @@ class ExpensesView extends ConsumerWidget {
     WidgetRef ref, {
     Expense? existing,
   }) async {
-    final l10n = AppLocalizations.of(context);
     final ui = ref.read(expenseListViewModelProvider);
-    if (!ui.hasCategories) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.createCategoriesFirst)),
-      );
-      return;
-    }
-
     await showExpenseFormDialog(
       context,
       categories: ui.categories,

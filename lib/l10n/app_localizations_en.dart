@@ -339,6 +339,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unspent category envelopes use logged spend. Turn off to roll from the plan instead.';
 
   @override
+  String get categorySpendResetsMonthly =>
+      'Category spend resets each month. Unused budget rolls forward.';
+
+  @override
   String get settingsSubtitle => 'Language and currency';
 
   @override

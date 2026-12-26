@@ -342,6 +342,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Envelope-urile necheltuite folosesc cheltuielile înregistrate. Dezactivează pentru a raporta din plan.';
 
   @override
+  String get categorySpendResetsMonthly =>
+      'Cheltuielile pe categorie se resetează lunar. Bugetul nefolosit se reportează.';
+
+  @override
   String get settingsSubtitle => 'Limbă și monedă';
 
   @override

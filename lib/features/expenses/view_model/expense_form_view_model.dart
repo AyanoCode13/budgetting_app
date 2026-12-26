@@ -9,32 +9,25 @@ import '../../home/view_model/home_view_model.dart';
 import '../../settings/view_model/settings_view_model.dart';
 
 class CategoryOptionUi {
-  const CategoryOptionUi({
-    required this.id,
-    required this.label,
-  });
+  const CategoryOptionUi({required this.id, required this.label, this.iconKey});
 
   final String id;
   final String label;
+  final String? iconKey;
 }
 
 class ExpenseFormArgs {
-  const ExpenseFormArgs({
-    required this.categories,
-    this.existing,
-  });
+  const ExpenseFormArgs({required this.categories, this.existing});
 
   final List<BudgetCategory> categories;
   final Expense? existing;
 
   @override
   bool operator ==(Object other) =>
-      other is ExpenseFormArgs &&
-      other.existing?.id == existing?.id &&
-      other.categories.length == categories.length;
+      other is ExpenseFormArgs && other.existing?.id == existing?.id;
 
   @override
-  int get hashCode => Object.hash(existing?.id, categories.length);
+  int get hashCode => existing?.id.hashCode ?? 0;
 }
 
 const notifyLeadOptions = [0, 1, 3, 7, 14];
@@ -88,6 +81,7 @@ class ExpenseFormUiState {
     String? notes,
     Cadence? cadence,
     String? categoryId,
+    List<CategoryOptionUi>? categoryOptions,
     DateTime? occursOn,
     bool clearOccursOn = false,
     bool? timeSensitive,
@@ -103,7 +97,7 @@ class ExpenseFormUiState {
       notes: notes ?? this.notes,
       cadence: cadence ?? this.cadence,
       categoryId: categoryId ?? this.categoryId,
-      categoryOptions: categoryOptions,
+      categoryOptions: categoryOptions ?? this.categoryOptions,
       occursOn: clearOccursOn ? null : (occursOn ?? this.occursOn),
       timeSensitive: timeSensitive ?? this.timeSensitive,
       notifyDaysBefore: notifyDaysBefore ?? this.notifyDaysBefore,
@@ -117,29 +111,43 @@ class ExpenseFormUiState {
 
 final expenseFormViewModelProvider = StateNotifierProvider.autoDispose
     .family<ExpenseFormViewModel, ExpenseFormUiState, ExpenseFormArgs>(
-  (ref, args) => ExpenseFormViewModel(ref, args),
-);
+      (ref, args) => ExpenseFormViewModel(ref, args),
+    );
 
 class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
   ExpenseFormViewModel(this._ref, ExpenseFormArgs args)
-      : _existing = args.existing,
-        _categories = args.categories,
-        super(_initial(args));
+    : _existing = args.existing,
+      super(_initial(args)) {
+    _ref.listen(categoriesModelProvider, (previous, next) {
+      final categories = next.valueOrNull;
+      if (categories == null) return;
+      _applyCategories(categories);
+    });
+  }
 
   final Ref _ref;
   final Expense? _existing;
-  final List<BudgetCategory> _categories;
+
+  List<BudgetCategory> get _categories =>
+      _ref.read(categoriesModelProvider).valueOrNull ?? const [];
+
+  void _applyCategories(List<BudgetCategory> categories) {
+    final options = _options(categories);
+    var categoryId = state.categoryId;
+    if (categoryId.isEmpty) {
+      categoryId = options.isNotEmpty ? options.first.id : '';
+    }
+    state = state.copyWith(categoryOptions: options, categoryId: categoryId);
+  }
 
   static ExpenseFormUiState _initial(ExpenseFormArgs args) {
     final options = _options(args.categories);
     final existing = args.existing;
-    final categoryId = existing?.categoryId ??
-        (options.isNotEmpty ? options.first.id : '');
-    final categoryName = _categoryName(args.categories, categoryId);
+    final categoryId =
+        existing?.categoryId ?? (options.isNotEmpty ? options.first.id : '');
     return ExpenseFormUiState(
-      name: existing?.name ?? categoryName,
-      amountText:
-          existing == null ? '' : existing.amount.toStringAsFixed(2),
+      name: existing?.name ?? '',
+      amountText: existing == null ? '' : existing.amount.toStringAsFixed(2),
       notes: existing?.notes ?? '',
       cadence: existing?.cadence ?? Cadence.monthly,
       categoryId: categoryId,
@@ -163,12 +171,15 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
     final tops = categories.where((c) => c.isTopLevel).toList();
     final items = <CategoryOptionUi>[];
     for (final top in tops) {
-      items.add(CategoryOptionUi(id: top.id, label: top.name));
+      items.add(
+        CategoryOptionUi(id: top.id, label: top.name, iconKey: top.iconKey),
+      );
       for (final child in categories.where((c) => c.parentId == top.id)) {
         items.add(
           CategoryOptionUi(
             id: child.id,
             label: '${top.name} → ${child.name}',
+            iconKey: child.iconKey,
           ),
         );
       }
@@ -181,15 +192,11 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
   void setNotes(String value) => state = state.copyWith(notes: value);
   void setCadence(Cadence value) => state = state.copyWith(cadence: value);
   void setCategoryId(String value) {
-    state = state.copyWith(
-      categoryId: value,
-      name: _categoryName(_categories, value),
-    );
+    state = state.copyWith(categoryId: value);
   }
-  void setOccursOn(DateTime? value) => state = state.copyWith(
-        occursOn: value,
-        clearOccursOn: value == null,
-      );
+
+  void setOccursOn(DateTime? value) =>
+      state = state.copyWith(occursOn: value, clearOccursOn: value == null);
   void setTimeSensitive(bool value) =>
       state = state.copyWith(timeSensitive: value);
   void setNotifyDaysBefore(int value) =>
@@ -216,6 +223,10 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
       state = state.copyWith(errorMessage: l10n.amountInvalid);
       return false;
     }
+    if (state.categoryId.isEmpty) {
+      state = state.copyWith(errorMessage: l10n.required);
+      return false;
+    }
     if (state.cadence == Cadence.oneTime && state.occursOn == null) {
       state = state.copyWith(errorMessage: l10n.oneTimeNeedsDate);
       return false;
@@ -236,7 +247,8 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
 
       final repo = _ref.read(expenseRepositoryProvider);
       final notifyDays = state.timeSensitive ? state.notifyDaysBefore : null;
-      final dueDay = state.timeSensitive &&
+      final dueDay =
+          state.timeSensitive &&
               state.cadence != Cadence.oneTime &&
               state.cadence != Cadence.weekly &&
               state.cadence != Cadence.biweekly

@@ -161,6 +161,7 @@
   "settings": "Settings",
   "budgetRolloverUsesActuals": "Roll budgets from actual spend",
   "budgetRolloverUsesActualsHelp": "Unspent category envelopes use logged spend. Turn off to roll from the plan instead.",
+  "categorySpendResetsMonthly": "Category spend resets each month. Unused budget rolls forward.",
   "settingsSubtitle": "Language and currency",
   "language": "Language",
   "currency": "Currency",

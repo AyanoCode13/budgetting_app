@@ -22,7 +22,14 @@ void main() {
       IncomeCategory(id: 'ic1', userId: 'u', name: 'Salary', sortOrder: 0),
     ],
     categories: const [
-      BudgetCategory(id: 'c-child', userId: 'u', name: 'Dining', sortOrder: 1, parentId: 'c-top'),
+      BudgetCategory(
+        id: 'c-child',
+        userId: 'u',
+        name: 'Dining',
+        sortOrder: 1,
+        parentId: 'c-top',
+        iconKey: 'food',
+      ),
       BudgetCategory(id: 'c-top', userId: 'u', name: 'Food', sortOrder: 0),
     ],
     incomes: [
@@ -82,6 +89,10 @@ void main() {
     expect(decoded.settings.themeMode, 'dark');
     expect(decoded.incomeCategories.single.name, 'Salary');
     expect(decoded.categories.length, 2);
+    expect(
+      decoded.categories.firstWhere((c) => c.id == 'c-child').iconKey,
+      'food',
+    );
     expect(decoded.incomes.single.name, 'Job');
     expect(decoded.expenses.single.name, 'Lunch');
     expect(decoded.spendTransactions.single.amount, 12);

@@ -346,6 +346,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les enveloppes non dépensées utilisent les dépenses enregistrées. Désactiver pour reporter selon le plan.';
 
   @override
+  String get categorySpendResetsMonthly =>
+      'Les dépenses par catégorie repartent de zéro chaque mois. Le budget inutilisé est reporté.';
+
+  @override
   String get settingsSubtitle => 'Langue et devise';
 
   @override

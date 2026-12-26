@@ -180,7 +180,9 @@ Entitlements: `ios/Runner/Runner.entitlements` and `ios/LeftToSpendWidgetExtensi
 
 ## Category budget rollover
 
-Under **More → Settings**, **Roll budgets from actual spend** (on by default) computes unspent envelopes from logged spend. Turn it off to roll from planned expense templates instead.
+This is available on the free plan. Each top-level category keeps its monthly cap. Unused budget is added to that same category next month, then the category's spend resets to zero. Overspend does not create a negative carry.
+
+Under **More → Settings**, **Roll budgets from actual spend** (on by default) computes unspent envelopes from logged spend. Turn it off to roll from planned expense templates instead. Confirmed Premium bank debits count as logged spend.
 
 ## Savings progress
 

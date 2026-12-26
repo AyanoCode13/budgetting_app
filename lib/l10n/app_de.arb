@@ -100,6 +100,7 @@
   "settings": "Einstellungen",
   "budgetRolloverUsesActuals": "Budgets aus Ist-Ausgaben übertragen",
   "budgetRolloverUsesActualsHelp": "Unverbrauchte Kategorie-Envelopes nutzen erfasste Ausgaben. Aus = Übertragung aus dem Plan.",
+  "categorySpendResetsMonthly": "Kategorieausgaben starten jeden Monat bei null. Übriges Budget wird übertragen.",
   "settingsSubtitle": "Sprache und Währung",
   "language": "Sprache",
   "currency": "Währung",

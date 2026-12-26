@@ -341,6 +341,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unverbrauchte Kategorie-Envelopes nutzen erfasste Ausgaben. Aus = Übertragung aus dem Plan.';
 
   @override
+  String get categorySpendResetsMonthly =>
+      'Kategorieausgaben starten jeden Monat bei null. Übriges Budget wird übertragen.';
+
+  @override
   String get settingsSubtitle => 'Sprache und Währung';
 
   @override

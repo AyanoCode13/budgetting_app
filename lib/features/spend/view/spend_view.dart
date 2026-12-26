@@ -6,6 +6,7 @@ import '../../../domain/models/expense.dart';
 import '../../../domain/models/spend_transaction.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/list_search_field.dart';
+import '../../../widgets/undo_snack_bar.dart';
 import '../../home/view_model/home_view_model.dart';
 import '../view_model/spend_list_view_model.dart';
 import '../view_model/spend_transactions_controller.dart';
@@ -26,9 +27,9 @@ class SpendView extends ConsumerWidget {
     ref.listen(spendListViewModelProvider, (previous, next) {
       final message = next.errorMessage;
       if (message != null && message != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
         vm.clearError();
       }
 
@@ -37,22 +38,18 @@ class SpendView extends ConsumerWidget {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context)
             .showSnackBar(
-              SnackBar(
-                content: Text(undo),
-                action: SnackBarAction(
-                  label: l10n.undo,
-                  onPressed: () {
-                    vm.undoDelete();
-                  },
-                ),
+              undoSnackBar(
+                message: undo,
+                undoLabel: l10n.undo,
+                onUndo: vm.undoDelete,
               ),
             )
             .closed
             .then((reason) {
-          if (reason != SnackBarClosedReason.action) {
-            vm.clearPendingDeletion();
-          }
-        });
+              if (reason != SnackBarClosedReason.action) {
+                vm.clearPendingDeletion();
+              }
+            });
         vm.clearUndoMessage();
       }
     });
@@ -60,12 +57,10 @@ class SpendView extends ConsumerWidget {
     ref.listen(spendTransactionsControllerProvider, (previous, next) {
       final message = next.syncError;
       if (message != null && message != previous?.syncError) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.spendSyncFailed(message))),
-        );
-        ref
-            .read(spendTransactionsControllerProvider.notifier)
-            .clearSyncError();
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(l10n.spendSyncFailed(message))));
+        ref.read(spendTransactionsControllerProvider.notifier).clearSyncError();
       }
     });
 
@@ -78,9 +73,7 @@ class SpendView extends ConsumerWidget {
             onPressed: vm.previousMonth,
             icon: const Icon(Icons.chevron_left),
           ),
-          Center(
-            child: Text(ui.monthLabel, style: theme.textTheme.titleSmall),
-          ),
+          Center(child: Text(ui.monthLabel, style: theme.textTheme.titleSmall)),
           IconButton(
             tooltip: l10n.nextMonth,
             onPressed: vm.nextMonth,
@@ -93,16 +86,12 @@ class SpendView extends ConsumerWidget {
           final cats = categories.asData?.value;
           final exps = expenses.asData?.value;
           if (cats == null || cats.isEmpty) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.createCategoriesFirst)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l10n.createCategoriesFirst)));
             return;
           }
-          _openForm(
-            context,
-            categories: cats,
-            expenses: exps ?? const [],
-          );
+          _openForm(context, categories: cats, expenses: exps ?? const []);
         },
         child: const Icon(Icons.add),
       ),
@@ -120,8 +109,7 @@ class SpendView extends ConsumerWidget {
             child: RefreshIndicator(
               onRefresh: vm.refresh,
               child: ui.items.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
+                loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) => ListView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(24),
@@ -154,8 +142,8 @@ class SpendView extends ConsumerWidget {
                           item.isPending
                               ? Icons.cloud_upload_outlined
                               : (item.transaction.receiptPath != null
-                                  ? Icons.receipt_outlined
-                                  : Icons.receipt_long_outlined),
+                                    ? Icons.receipt_outlined
+                                    : Icons.receipt_long_outlined),
                           color: item.isPending
                               ? theme.colorScheme.tertiary
                               : null,
@@ -168,8 +156,7 @@ class SpendView extends ConsumerWidget {
                         ),
                         trailing: IconButton(
                           icon: const Icon(Icons.delete_outline),
-                          onPressed: () =>
-                              vm.delete(item.transaction.id),
+                          onPressed: () => vm.delete(item.transaction.id),
                         ),
                         onTap: () {
                           if (item.isPending) return;

@@ -702,6 +702,12 @@ abstract class AppLocalizations {
   /// **'Unspent category envelopes use logged spend. Turn off to roll from the plan instead.'**
   String get budgetRolloverUsesActualsHelp;
 
+  /// No description provided for @categorySpendResetsMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Category spend resets each month. Unused budget rolls forward.'**
+  String get categorySpendResetsMonthly;
+
   /// No description provided for @settingsSubtitle.
   ///
   /// In en, this message translates to:
