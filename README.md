@@ -30,6 +30,7 @@ The mobile app never opens a Postgres connection.
    - [`db/migrations/007_spend_transactions.sql`](db/migrations/007_spend_transactions.sql)
    - [`db/migrations/008_saving_contributions.sql`](db/migrations/008_saving_contributions.sql)
    - [`db/migrations/009_spend_receipt_path.sql`](db/migrations/009_spend_receipt_path.sql)
+   - [`db/migrations/011_premium_bank_sync.sql`](db/migrations/011_premium_bank_sync.sql)
 4. **Refresh the Data API schema cache** on every branch that serves the app (including **production**). Until you do, new tables/columns are invisible to the REST API (`PGRST205` / missing relation).
    - Neon Console → **Postgres** → **Data API** → **Refresh schema cache**
    - Or run [`tool/refresh_neon_schema_cache.ps1`](tool/refresh_neon_schema_cache.ps1) with `NEON_API_KEY` / project / branch set in `tool/local.env`
