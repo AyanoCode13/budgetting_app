@@ -94,9 +94,25 @@ describe("http auth", () => {
     process.env.GOCARDLESS_REDIRECT_URL ??= "https://example.test/bank";
     process.env.TOKEN_ENCRYPTION_KEY ??= "a".repeat(64);
 
-    const response = await handler.fetch(
+    const checkout = await handler.fetch(
       new Request("https://example.test/billing/checkout", { method: "POST" }),
     );
-    assert.equal(response.status, 401);
+    assert.equal(checkout.status, 401);
+
+    const ignore = await handler.fetch(
+      new Request(
+        "https://example.test/banks/transactions/11111111-1111-4111-8111-111111111111/ignore",
+        { method: "POST" },
+      ),
+    );
+    assert.equal(ignore.status, 401);
+
+    const category = await handler.fetch(
+      new Request(
+        "https://example.test/banks/transactions/11111111-1111-4111-8111-111111111111/category",
+        { method: "POST", body: JSON.stringify({ category_id: categories[0].id }) },
+      ),
+    );
+    assert.equal(category.status, 401);
   });
 });

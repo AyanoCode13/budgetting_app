@@ -16,8 +16,10 @@ The Function verifies the Neon Auth JWT on user routes. Stripe, GoCardless, the 
 | `POST` | `/banks/callback` | Neon Auth JWT + Premium |
 | `POST` | `/banks/sync` | Neon Auth JWT + Premium |
 | `POST` | `/banks/transactions/:id/confirm` | Neon Auth JWT + Premium |
+| `POST` | `/banks/transactions/:id/ignore` | Neon Auth JWT + Premium |
+| `POST` | `/banks/transactions/:id/category` | Neon Auth JWT + Premium |
 
-Debits become `spend_transactions` only after confirm. Credits stay in `bank_transactions`. The categorizer may only suggest an existing user category; confidence below `0.7` stays pending.
+Debits become `spend_transactions` only after confirm. Credits stay in `bank_transactions`. Ignore marks a pending inbox row `ignored` and does not create spend. Category updates set `category_id` only to one of that user's categories. The categorizer may only suggest an existing user category; confidence below `0.7` stays pending.
 
 ## Secrets
 

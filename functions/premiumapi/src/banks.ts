@@ -1,3 +1,4 @@
+import type { PoolClient } from "pg";
 import type { FunctionEnv } from "./env.js";
 import {
   type BankAccountRow,
@@ -517,6 +518,109 @@ export async function confirmBankTransaction(
       category_id: requested,
       amount: spendAmount(row.amount),
       spent_on: row.booked_on,
+    };
+  });
+}
+
+async function loadOwnedTransaction(
+  client: PoolClient,
+  userId: string,
+  transactionId: string,
+): Promise<BankTransactionRow> {
+  const existing = await client.query<BankTransactionRow>(
+    `SELECT id, user_id, account_id, provider_transaction_id, amount, currency,
+            booked_on::text AS booked_on, merchant, description,
+            category_id, confidence, review_status, spend_transaction_id
+     FROM bank_transactions
+     WHERE id = $1 AND user_id = $2
+     FOR UPDATE`,
+    [transactionId, userId],
+  );
+  const row = existing.rows[0];
+  if (!row) {
+    throw new HttpError(404, "Transaction not found", "not_found");
+  }
+  return row;
+}
+
+export async function ignoreBankTransaction(
+  userId: string,
+  _env: FunctionEnv,
+  transactionId: string,
+) {
+  await requirePremium(userId);
+  if (!isUuid(transactionId)) {
+    throw new HttpError(400, "Invalid transaction id", "invalid_request");
+  }
+
+  return withTransaction(async (client) => {
+    const row = await loadOwnedTransaction(client, userId, transactionId);
+    if (row.review_status === "ignored") {
+      return {
+        bank_transaction_id: row.id,
+        review_status: row.review_status,
+        spend_transaction_id: row.spend_transaction_id,
+      };
+    }
+    if (row.review_status !== "pending") {
+      throw new HttpError(409, "Transaction is not pending", "not_pending");
+    }
+
+    await client.query(
+      `UPDATE bank_transactions
+       SET review_status = 'ignored',
+           updated_at = now()
+       WHERE id = $1 AND user_id = $2 AND review_status = 'pending'`,
+      [row.id, userId],
+    );
+
+    return {
+      bank_transaction_id: row.id,
+      review_status: "ignored",
+      spend_transaction_id: null,
+      category_id: row.category_id,
+    };
+  });
+}
+
+export async function updateBankTransactionCategory(
+  userId: string,
+  _env: FunctionEnv,
+  transactionId: string,
+  body: { category_id?: unknown },
+) {
+  await requirePremium(userId);
+  if (!isUuid(transactionId)) {
+    throw new HttpError(400, "Invalid transaction id", "invalid_request");
+  }
+
+  const categoryId =
+    typeof body.category_id === "string" ? body.category_id.trim() : "";
+  if (!categoryId || !isUuid(categoryId)) {
+    throw new HttpError(400, "category_id is required", "category_required");
+  }
+  if (!(await userOwnsCategory(userId, categoryId))) {
+    throw new HttpError(400, "category_id must be an existing user category", "invalid_category");
+  }
+
+  return withTransaction(async (client) => {
+    const row = await loadOwnedTransaction(client, userId, transactionId);
+    if (row.review_status !== "pending") {
+      throw new HttpError(409, "Transaction is not pending", "not_pending");
+    }
+
+    await client.query(
+      `UPDATE bank_transactions
+       SET category_id = $3,
+           updated_at = now()
+       WHERE id = $1 AND user_id = $2 AND review_status = 'pending'`,
+      [row.id, userId, categoryId],
+    );
+
+    return {
+      bank_transaction_id: row.id,
+      review_status: "pending",
+      category_id: categoryId,
     };
   });
 }

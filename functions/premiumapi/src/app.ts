@@ -11,8 +11,10 @@ import {
   completeBankCallback,
   confirmBankTransaction,
   connectBank,
+  ignoreBankTransaction,
   institutionsForUser,
   syncBanks,
+  updateBankTransactionCategory,
 } from "./banks.js";
 import { loadEnv, missingRuntimeEnv } from "./env.js";
 import { corsHeaders, HttpError, jsonError, readJson, withCors } from "./http.js";
@@ -34,6 +36,8 @@ app.get("/", (c) =>
       "POST /banks/callback",
       "POST /banks/sync",
       "POST /banks/transactions/:id/confirm",
+      "POST /banks/transactions/:id/ignore",
+      "POST /banks/transactions/:id/category",
     ],
   }),
 );
@@ -115,6 +119,19 @@ app.post("/banks/transactions/:id/confirm", async (c) => {
   const userId = await requireUser(c.req.raw);
   const body = await readJson<{ category_id?: unknown }>(c.req.raw);
   return c.json(await confirmBankTransaction(userId, env, c.req.param("id"), body));
+});
+
+app.post("/banks/transactions/:id/ignore", async (c) => {
+  const env = loadEnv();
+  const userId = await requireUser(c.req.raw);
+  return c.json(await ignoreBankTransaction(userId, env, c.req.param("id")));
+});
+
+app.post("/banks/transactions/:id/category", async (c) => {
+  const env = loadEnv();
+  const userId = await requireUser(c.req.raw);
+  const body = await readJson<{ category_id?: unknown }>(c.req.raw);
+  return c.json(await updateBankTransactionCategory(userId, env, c.req.param("id"), body));
 });
 
 app.onError((error, c) => {
