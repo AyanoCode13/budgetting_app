@@ -54,6 +54,9 @@ needed = [
     "saving_goals",
     "spend_transactions",
     "saving_contributions",
+    "bank_connections",
+    "bank_accounts",
+    "bank_transactions",
 ]
 conn = psycopg2.connect(url)
 try:
