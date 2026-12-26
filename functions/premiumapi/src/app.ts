@@ -84,9 +84,12 @@ app.get("/banks/institutions", async (c) => {
 app.post("/banks/connect", async (c) => {
   const env = loadEnv();
   const userId = await requireUser(c.req.raw);
-  const body = await readJson<{ institution_id?: unknown; redirect_url?: unknown; language?: unknown }>(
-    c.req.raw,
-  );
+  const body = await readJson<{
+    institution_id?: unknown;
+    redirect_url?: unknown;
+    language?: unknown;
+    country?: unknown;
+  }>(c.req.raw);
   return c.json(await connectBank(userId, env, body));
 });
 

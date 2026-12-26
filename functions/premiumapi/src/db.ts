@@ -49,8 +49,8 @@ export type BankConnectionRow = {
   user_id: string;
   institution_id: string;
   institution_name: string | null;
-  requisition_id: string;
-  agreement_id: string | null;
+  provider_requisition_id: string | null;
+  country: string;
   status: string;
   consent_expires_at: Date | string | null;
   access_token_encrypted: string | null;
@@ -62,7 +62,7 @@ export type BankAccountRow = {
   user_id: string;
   connection_id: string;
   provider_account_id: string;
-  iban: string | null;
+  iban_last4: string | null;
   name: string | null;
   currency: string | null;
   status: string;
@@ -78,9 +78,10 @@ export type BankTransactionRow = {
   booked_on: string;
   merchant: string | null;
   description: string | null;
-  suggested_category_id: string | null;
+  category_id: string | null;
   confidence: string | number | null;
   review_status: string;
+  spend_transaction_id: string | null;
 };
 
 export type CategoryRow = {

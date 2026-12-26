@@ -53,20 +53,34 @@ async function storedRefresh(userId: string, key: Buffer): Promise<string | null
   }
 }
 
+function ibanLast4(iban: string | undefined): string | null {
+  if (!iban) return null;
+  const last4 = iban.replace(/\s+/g, "").slice(-4);
+  return /^[0-9]{4}$/.test(last4) ? last4 : null;
+}
+
 async function persistTokens(
   connectionId: string,
   userId: string,
   access: string,
   refresh: string,
   key: Buffer,
+  accessExpiresAt: number,
 ) {
   await query(
     `UPDATE bank_connections
      SET access_token_encrypted = $3,
          refresh_token_encrypted = $4,
+         token_expires_at = $5,
          updated_at = now()
      WHERE id = $1 AND user_id = $2`,
-    [connectionId, userId, encryptSecret(access, key), encryptSecret(refresh, key)],
+    [
+      connectionId,
+      userId,
+      encryptSecret(access, key),
+      encryptSecret(refresh, key),
+      new Date(accessExpiresAt).toISOString(),
+    ],
   );
 }
 
@@ -107,7 +121,12 @@ export async function institutionsForUser(
 export async function connectBank(
   userId: string,
   env: FunctionEnv,
-  body: { institution_id?: unknown; redirect_url?: unknown; language?: unknown },
+  body: {
+    institution_id?: unknown;
+    redirect_url?: unknown;
+    language?: unknown;
+    country?: unknown;
+  },
 ) {
   await requirePremium(userId);
   const institutionId =
@@ -115,6 +134,10 @@ export async function connectBank(
   if (!institutionId) {
     throw new HttpError(400, "institution_id is required", "invalid_request");
   }
+  const country =
+    typeof body.country === "string" && /^[A-Za-z]{2}$/.test(body.country.trim())
+      ? body.country.trim().toUpperCase()
+      : "RO";
   const redirect =
     typeof body.redirect_url === "string" && body.redirect_url.trim()
       ? body.redirect_url.trim()
@@ -122,7 +145,7 @@ export async function connectBank(
   const language = typeof body.language === "string" ? body.language : "EN";
 
   const { pair, key } = await tokensFor(userId, env);
-  const institutions = await listInstitutions(pair.access, "RO");
+  const institutions = await listInstitutions(pair.access, country);
   const institution = institutions.find((item) => item.id === institutionId);
   const agreement = await createAgreement(pair.access, institutionId);
   const connectionId = crypto.randomUUID();
@@ -142,20 +165,21 @@ export async function connectBank(
 
   await query(
     `INSERT INTO bank_connections (
-       id, user_id, institution_id, institution_name, requisition_id, agreement_id,
-       status, consent_expires_at, access_token_encrypted, refresh_token_encrypted
-     ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+       id, user_id, provider, provider_requisition_id, institution_id, institution_name,
+       country, status, consent_expires_at, access_token_encrypted, refresh_token_encrypted,
+       token_expires_at
+     ) VALUES ($1,$2,'gocardless',$3,$4,$5,$6,'created',$7,$8,$9,$10)`,
     [
       connectionId,
       userId,
+      requisition.id,
       institutionId,
       institution?.name ?? institutionId,
-      requisition.id,
-      agreement.id,
-      "pending",
+      country,
       consentExpires.toISOString(),
       encryptSecret(pair.access, key),
       encryptSecret(pair.refresh, key),
+      new Date(pair.accessExpiresAt).toISOString(),
     ],
   );
 
@@ -172,12 +196,12 @@ async function loadConnection(
   requisitionId?: string,
 ): Promise<BankConnectionRow> {
   const rows = await query<BankConnectionRow>(
-    `SELECT id, user_id, institution_id, institution_name, requisition_id, agreement_id,
+    `SELECT id, user_id, institution_id, institution_name, provider_requisition_id, country,
             status, consent_expires_at, access_token_encrypted, refresh_token_encrypted
      FROM bank_connections
      WHERE user_id = $1
        AND ($2::uuid IS NULL OR id = $2)
-       AND ($3::text IS NULL OR requisition_id = $3)
+       AND ($3::text IS NULL OR provider_requisition_id = $3)
      ORDER BY created_at DESC
      LIMIT 1`,
     [userId, connectionId ?? null, requisitionId ?? null],
@@ -208,9 +232,19 @@ export async function completeBankCallback(
 
   const connection = await loadConnection(userId, connectionId, requisitionId);
   const { pair, key } = await tokensFor(userId, env);
-  await persistTokens(connection.id, userId, pair.access, pair.refresh, key);
+  await persistTokens(
+    connection.id,
+    userId,
+    pair.access,
+    pair.refresh,
+    key,
+    pair.accessExpiresAt,
+  );
 
-  const requisition = await getRequisition(pair.access, connection.requisition_id);
+  if (!connection.provider_requisition_id) {
+    throw new HttpError(409, "Bank connection is missing a requisition", "consent_incomplete");
+  }
+  const requisition = await getRequisition(pair.access, connection.provider_requisition_id);
   if (requisition.status !== "LN" && requisition.accounts.length === 0) {
     throw new HttpError(409, "Bank consent is not complete", "consent_incomplete");
   }
@@ -224,7 +258,7 @@ export async function completeBankCallback(
       details = {};
     }
     const existing = await query<BankAccountRow>(
-      `SELECT id, user_id, connection_id, provider_account_id, iban, name, currency, status
+      `SELECT id, user_id, connection_id, provider_account_id, iban_last4, name, currency, status
        FROM bank_accounts
        WHERE user_id = $1 AND provider_account_id = $2`,
       [userId, providerAccountId],
@@ -233,26 +267,33 @@ export async function completeBankCallback(
     const rows = existing[0]
       ? await query<BankAccountRow>(
           `UPDATE bank_accounts
-           SET iban = COALESCE($3, iban),
+           SET iban_last4 = COALESCE($3, iban_last4),
                name = COALESCE($4, name),
                currency = COALESCE($5, currency),
-               status = 'linked',
+               status = 'active',
                connection_id = $6,
                updated_at = now()
            WHERE id = $1 AND user_id = $2
-           RETURNING id, user_id, connection_id, provider_account_id, iban, name, currency, status`,
-          [existing[0].id, userId, details.iban ?? null, name, details.currency ?? null, connection.id],
+           RETURNING id, user_id, connection_id, provider_account_id, iban_last4, name, currency, status`,
+          [
+            existing[0].id,
+            userId,
+            ibanLast4(details.iban),
+            name,
+            details.currency ?? null,
+            connection.id,
+          ],
         )
       : await query<BankAccountRow>(
           `INSERT INTO bank_accounts (
-             user_id, connection_id, provider_account_id, iban, name, currency, status
-           ) VALUES ($1,$2,$3,$4,$5,$6,'linked')
-           RETURNING id, user_id, connection_id, provider_account_id, iban, name, currency, status`,
+             user_id, connection_id, provider_account_id, iban_last4, name, currency, status
+           ) VALUES ($1,$2,$3,$4,$5,$6,'active')
+           RETURNING id, user_id, connection_id, provider_account_id, iban_last4, name, currency, status`,
           [
             userId,
             connection.id,
             providerAccountId,
-            details.iban ?? null,
+            ibanLast4(details.iban),
             name,
             details.currency ?? null,
           ],
@@ -272,7 +313,7 @@ export async function completeBankCallback(
     accounts: accounts.map((account) => ({
       id: account.id,
       provider_account_id: account.provider_account_id,
-      iban: account.iban,
+      iban_last4: account.iban_last4,
       name: account.name,
       currency: account.currency,
       status: account.status,
@@ -299,20 +340,27 @@ export async function syncBanks(userId: string, env: FunctionEnv) {
   await requirePremium(userId);
   const { pair, key } = await tokensFor(userId, env);
   const connections = await query<BankConnectionRow>(
-    `SELECT id, user_id, institution_id, institution_name, requisition_id, agreement_id,
+    `SELECT id, user_id, institution_id, institution_name, provider_requisition_id, country,
             status, consent_expires_at, access_token_encrypted, refresh_token_encrypted
      FROM bank_connections
      WHERE user_id = $1 AND status = 'linked'`,
     [userId],
   );
   if (connections[0]) {
-    await persistTokens(connections[0].id, userId, pair.access, pair.refresh, key);
+    await persistTokens(
+      connections[0].id,
+      userId,
+      pair.access,
+      pair.refresh,
+      key,
+      pair.accessExpiresAt,
+    );
   }
 
   const accounts = await query<BankAccountRow>(
-    `SELECT id, user_id, connection_id, provider_account_id, iban, name, currency, status
+    `SELECT id, user_id, connection_id, provider_account_id, iban_last4, name, currency, status
      FROM bank_accounts
-     WHERE user_id = $1 AND status = 'linked'`,
+     WHERE user_id = $1 AND status = 'active'`,
     [userId],
   );
   const categories = await listUserCategories(userId);
@@ -343,7 +391,7 @@ export async function syncBanks(userId: string, env: FunctionEnv) {
          ON CONFLICT (provider_transaction_id) DO NOTHING
          RETURNING id, user_id, account_id, provider_transaction_id, amount, currency,
                    booked_on::text AS booked_on, merchant, description,
-                   suggested_category_id, confidence, review_status`,
+                   category_id, confidence, review_status, spend_transaction_id`,
         [
           userId,
           account.id,
@@ -381,7 +429,7 @@ export async function syncBanks(userId: string, env: FunctionEnv) {
 
       await query(
         `UPDATE bank_transactions
-         SET suggested_category_id = $3,
+         SET category_id = $3,
              confidence = $4,
              updated_at = now()
          WHERE id = $1 AND user_id = $2 AND review_status = 'pending'`,
@@ -409,7 +457,7 @@ export async function confirmBankTransaction(
     const existing = await client.query<BankTransactionRow>(
       `SELECT id, user_id, account_id, provider_transaction_id, amount, currency,
               booked_on::text AS booked_on, merchant, description,
-              suggested_category_id, confidence, review_status
+              category_id, confidence, review_status, spend_transaction_id
        FROM bank_transactions
        WHERE id = $1 AND user_id = $2
        FOR UPDATE`,
@@ -423,6 +471,7 @@ export async function confirmBankTransaction(
       return {
         bank_transaction_id: row.id,
         review_status: row.review_status,
+        spend_transaction_id: row.spend_transaction_id,
       };
     }
     if (row.review_status !== "pending") {
@@ -435,7 +484,7 @@ export async function confirmBankTransaction(
     const requested =
       typeof body.category_id === "string" && body.category_id.trim()
         ? body.category_id.trim()
-        : row.suggested_category_id;
+        : row.category_id;
     if (!requested || !isUuid(requested)) {
       throw new HttpError(400, "category_id is required", "category_required");
     }
@@ -454,10 +503,11 @@ export async function confirmBankTransaction(
     await client.query(
       `UPDATE bank_transactions
        SET review_status = 'confirmed',
-           suggested_category_id = $3,
+           category_id = $3,
+           spend_transaction_id = $4,
            updated_at = now()
        WHERE id = $1 AND user_id = $2`,
-      [row.id, userId, requested],
+      [row.id, userId, requested, spend.rows[0].id],
     );
 
     return {

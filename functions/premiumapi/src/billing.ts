@@ -14,10 +14,11 @@ function premiumUntilFromSubscription(subscription: Stripe.Subscription): Date |
 }
 
 function mapSubscriptionStatus(status: Stripe.Subscription.Status): string {
-  if (status === "active" || status === "trialing") return "active";
+  if (status === "active") return "active";
+  if (status === "trialing") return "trialing";
   if (status === "past_due" || status === "unpaid") return "past_due";
   if (status === "canceled" || status === "incomplete_expired") return "canceled";
-  return status;
+  return "free";
 }
 
 export async function createCheckoutSession(
