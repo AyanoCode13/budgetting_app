@@ -7,6 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../widgets/amount_field.dart';
 import '../../../widgets/cadence_picker.dart';
 import '../../../widgets/category_dropdown_field.dart';
+import '../../categories/view/category_form_view.dart';
 import '../view_model/expense_form_view_model.dart';
 
 Future<void> showExpenseFormDialog(
@@ -16,19 +17,13 @@ Future<void> showExpenseFormDialog(
 }) {
   return showDialog<void>(
     context: context,
-    builder: (context) => ExpenseFormView(
-      categories: categories,
-      existing: existing,
-    ),
+    builder: (context) =>
+        ExpenseFormView(categories: categories, existing: existing),
   );
 }
 
 class ExpenseFormView extends ConsumerStatefulWidget {
-  const ExpenseFormView({
-    super.key,
-    required this.categories,
-    this.existing,
-  });
+  const ExpenseFormView({super.key, required this.categories, this.existing});
 
   final List<BudgetCategory> categories;
   final Expense? existing;
@@ -39,6 +34,7 @@ class ExpenseFormView extends ConsumerStatefulWidget {
 
 class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
   final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _name;
   late final TextEditingController _amount;
   late final ExpenseFormArgs _args;
 
@@ -50,6 +46,7 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
       existing: widget.existing,
     );
     final existing = widget.existing;
+    _name = TextEditingController(text: existing?.name ?? '');
     _amount = TextEditingController(
       text: existing == null ? '' : existing.amount.toStringAsFixed(2),
     );
@@ -57,6 +54,7 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
 
   @override
   void dispose() {
+    _name.dispose();
     _amount.dispose();
     super.dispose();
   }
@@ -70,9 +68,9 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
     ref.listen(expenseFormViewModelProvider(_args), (previous, next) {
       final message = next.errorMessage;
       if (message != null && message != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     });
 
@@ -86,23 +84,41 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               CategoryDropdownField(
+                key: ValueKey(ui.categoryId),
                 labelText: l10n.category,
                 value: ui.categoryId.isEmpty ? null : ui.categoryId,
                 options: [
                   for (final c in ui.categoryOptions)
-                    CategoryDropdownOption(id: c.id, label: c.label),
+                    CategoryDropdownOption(
+                      id: c.id,
+                      label: c.label,
+                      iconKey: c.iconKey,
+                    ),
                 ],
                 onChanged: vm.setCategoryId,
+                addCategoryLabel: l10n.addCategory,
+                onAddCategory: () async {
+                  final created = await showCategoryForm(context);
+                  if (created == null) return;
+                  vm.setCategoryId(created.id);
+                },
                 validator: (v) =>
                     (v == null || v.isEmpty) ? l10n.required : null,
               ),
               const SizedBox(height: 12),
+              TextFormField(
+                controller: _name,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: l10n.name,
+                  hintText: l10n.expenseNameHint,
+                ),
+                onChanged: vm.setName,
+              ),
+              const SizedBox(height: 12),
               AmountField(controller: _amount),
               const SizedBox(height: 12),
-              CadencePicker(
-                value: ui.cadence,
-                onChanged: vm.setCadence,
-              ),
+              CadencePicker(value: ui.cadence, onChanged: vm.setCadence),
               if (ui.showDatePicker) ...[
                 const SizedBox(height: 8),
                 ListTile(
@@ -111,8 +127,8 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
                     ui.occursOn == null
                         ? l10n.pickDate
                         : '${ui.occursOn!.year}-'
-                            '${ui.occursOn!.month.toString().padLeft(2, '0')}-'
-                            '${ui.occursOn!.day.toString().padLeft(2, '0')}',
+                              '${ui.occursOn!.month.toString().padLeft(2, '0')}-'
+                              '${ui.occursOn!.day.toString().padLeft(2, '0')}',
                   ),
                   trailing: const Icon(Icons.calendar_today),
                   onTap: () async {
@@ -140,6 +156,7 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
               ? null
               : () async {
                   if (!_formKey.currentState!.validate()) return;
+                  vm.setName(_name.text);
                   vm.setAmountText(_amount.text);
                   final ok = await vm.save();
                   if (ok && context.mounted) {

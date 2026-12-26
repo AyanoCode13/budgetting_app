@@ -45,18 +45,19 @@ class BackupRepository {
   }
 
   Map<String, dynamic> _incomeCategoryBody(IncomeCategory row) => {
-        'id': row.id,
-        'name': row.name,
-        'sort_order': row.sortOrder,
-      };
+    'id': row.id,
+    'name': row.name,
+    'sort_order': row.sortOrder,
+  };
 
   Map<String, dynamic> _categoryBody(BudgetCategory row) => {
-        'id': row.id,
-        'name': row.name,
-        'sort_order': row.sortOrder,
-        'parent_id': row.parentId,
-        'monthly_budget': row.monthlyBudget,
-      };
+    'id': row.id,
+    'name': row.name,
+    'sort_order': row.sortOrder,
+    'parent_id': row.parentId,
+    'monthly_budget': row.monthlyBudget,
+    'icon_key': row.iconKey,
+  };
 
   Map<String, dynamic> _incomeBody(IncomeSource row) {
     final cache = row.toCacheJson()..remove('user_id');

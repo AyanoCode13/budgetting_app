@@ -33,6 +33,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get name => 'Nom';
 
   @override
+  String get expenseNameHint => 'YouTube, Spotify, loyer…';
+
+  @override
   String get loginSubtitle =>
       'Connectez-vous pour planifier revenus et dépenses récurrentes.';
 
@@ -231,6 +234,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newSubcategory => 'Nouvelle sous-catégorie';
+
+  @override
+  String get addCategory => 'Ajouter une catégorie';
+
+  @override
+  String get parentCategory => 'Catégorie parente';
+
+  @override
+  String get mainCategory => 'Catégorie principale';
+
+  @override
+  String get chooseIcon => 'Choisir une icône';
 
   @override
   String get setBudget => 'Définir le budget';

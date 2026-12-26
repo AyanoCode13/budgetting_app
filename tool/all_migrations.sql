@@ -374,5 +374,15 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON saving_contributions TO authenticated;
 ALTER TABLE spend_transactions
   ADD COLUMN IF NOT EXISTS receipt_path text;
 
+-- ===== 010_category_icon.sql =====
+-- User-chosen category icons. Null keeps the name-based fallback in the app.
+
+ALTER TABLE categories
+  ADD COLUMN IF NOT EXISTS icon_key text;
+
+COMMENT ON COLUMN categories.icon_key IS
+  'Optional icon catalog key selected by the user.';
+
+
 
 

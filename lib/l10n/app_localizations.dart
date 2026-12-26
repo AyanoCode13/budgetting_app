@@ -150,6 +150,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get name;
 
+  /// No description provided for @expenseNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube, Spotify, rent…'**
+  String get expenseNameHint;
+
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
@@ -521,6 +527,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New subcategory'**
   String get newSubcategory;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @parentCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent category'**
+  String get parentCategory;
+
+  /// No description provided for @mainCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Main category'**
+  String get mainCategory;
+
+  /// No description provided for @chooseIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose icon'**
+  String get chooseIcon;
 
   /// No description provided for @setBudget.
   ///

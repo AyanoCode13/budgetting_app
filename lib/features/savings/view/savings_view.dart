@@ -5,6 +5,7 @@ import '../../../domain/models/saving_contribution.dart';
 import '../../../domain/models/saving_goal.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/money_text.dart';
+import '../../../widgets/undo_snack_bar.dart';
 import '../view_model/saving_goal_list_view_model.dart';
 import 'saving_contribution_form_view.dart';
 import 'saving_goal_form_view.dart';
@@ -22,9 +23,9 @@ class SavingsView extends ConsumerWidget {
     ref.listen(savingGoalListViewModelProvider, (previous, next) {
       final message = next.errorMessage;
       if (message != null && message != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
         vm.clearError();
       }
 
@@ -33,22 +34,18 @@ class SavingsView extends ConsumerWidget {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context)
             .showSnackBar(
-              SnackBar(
-                content: Text(undo),
-                action: SnackBarAction(
-                  label: l10n.undo,
-                  onPressed: () {
-                    vm.undoDelete();
-                  },
-                ),
+              undoSnackBar(
+                message: undo,
+                undoLabel: l10n.undo,
+                onUndo: vm.undoDelete,
               ),
             )
             .closed
             .then((reason) {
-          if (reason != SnackBarClosedReason.action) {
-            vm.clearPendingDeletion();
-          }
-        });
+              if (reason != SnackBarClosedReason.action) {
+                vm.clearPendingDeletion();
+              }
+            });
         vm.clearUndoMessage();
       }
     });
@@ -170,9 +167,11 @@ class SavingsView extends ConsumerWidget {
                               children: [
                                 MoneyText(c.amount),
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, size: 18),
-                                  onPressed: () =>
-                                      vm.deleteContribution(c.id),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    size: 18,
+                                  ),
+                                  onPressed: () => vm.deleteContribution(c.id),
                                 ),
                               ],
                             ),
@@ -216,10 +215,7 @@ class SavingsView extends ConsumerWidget {
     );
   }
 
-  Future<void> _openGoalForm(
-    BuildContext context, {
-    SavingGoal? existing,
-  }) {
+  Future<void> _openGoalForm(BuildContext context, {SavingGoal? existing}) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -237,10 +233,8 @@ class SavingsView extends ConsumerWidget {
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (context) => SavingContributionFormView(
-        goal: goal,
-        existing: existing,
-      ),
+      builder: (context) =>
+          SavingContributionFormView(goal: goal, existing: existing),
     );
   }
 }

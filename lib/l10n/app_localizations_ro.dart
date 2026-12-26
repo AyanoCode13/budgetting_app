@@ -33,6 +33,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get name => 'Nume';
 
   @override
+  String get expenseNameHint => 'YouTube, Spotify, chirie…';
+
+  @override
   String get loginSubtitle =>
       'Autentifică-te pentru a planifica veniturile și cheltuielile recurente.';
 
@@ -227,6 +230,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get newSubcategory => 'Subcategorie nouă';
+
+  @override
+  String get addCategory => 'Adaugă categorie';
+
+  @override
+  String get parentCategory => 'Categorie părinte';
+
+  @override
+  String get mainCategory => 'Categorie principală';
+
+  @override
+  String get chooseIcon => 'Alege pictograma';
 
   @override
   String get setBudget => 'Setează buget';

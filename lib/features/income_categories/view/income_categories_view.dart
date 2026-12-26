@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../widgets/category_visual.dart';
+import '../../../widgets/undo_snack_bar.dart';
 import '../view_model/income_category_list_view_model.dart';
 
 class IncomeCategoriesView extends ConsumerWidget {
@@ -17,9 +18,9 @@ class IncomeCategoriesView extends ConsumerWidget {
     ref.listen(incomeCategoryListViewModelProvider, (previous, next) {
       final message = next.errorMessage;
       if (message != null && message != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
         vm.clearError();
       }
 
@@ -28,22 +29,18 @@ class IncomeCategoriesView extends ConsumerWidget {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context)
             .showSnackBar(
-              SnackBar(
-                content: Text(undo),
-                action: SnackBarAction(
-                  label: l10n.undo,
-                  onPressed: () {
-                    vm.undoDelete();
-                  },
-                ),
+              undoSnackBar(
+                message: undo,
+                undoLabel: l10n.undo,
+                onUndo: vm.undoDelete,
               ),
             )
             .closed
             .then((reason) {
-          if (reason != SnackBarClosedReason.action) {
-            vm.clearPendingDeletion();
-          }
-        });
+              if (reason != SnackBarClosedReason.action) {
+                vm.clearPendingDeletion();
+              }
+            });
         vm.clearUndoMessage();
       }
     });
@@ -74,9 +71,9 @@ class IncomeCategoriesView extends ConsumerWidget {
                   title: Text(
                     item.name,
                     style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: visual.color,
-                        ),
+                      fontWeight: FontWeight.w600,
+                      color: visual.color,
+                    ),
                   ),
                   trailing: IconButton(
                     tooltip: l10n.delete,

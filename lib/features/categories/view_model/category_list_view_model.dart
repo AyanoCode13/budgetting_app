@@ -6,13 +6,11 @@ import '../../home/view_model/home_view_model.dart';
 import '../../settings/view_model/settings_view_model.dart';
 
 class CategoryChildUi {
-  const CategoryChildUi({
-    required this.id,
-    required this.name,
-  });
+  const CategoryChildUi({required this.id, required this.name, this.iconKey});
 
   final String id;
   final String name;
+  final String? iconKey;
 }
 
 class CategoryNodeUi {
@@ -21,12 +19,14 @@ class CategoryNodeUi {
     required this.name,
     required this.children,
     this.monthlyBudget,
+    this.iconKey,
   });
 
   final String id;
   final String name;
   final List<CategoryChildUi> children;
   final double? monthlyBudget;
+  final String? iconKey;
 }
 
 class CategoryListUiState {
@@ -43,10 +43,7 @@ class CategoryListUiState {
 
 /// Snapshot used to restore after delete.
 class PendingCategoryDeletion {
-  const PendingCategoryDeletion({
-    required this.rows,
-    required this.label,
-  });
+  const PendingCategoryDeletion({required this.rows, required this.label});
 
   /// Parents first, then children.
   final List<BudgetCategory> rows;
@@ -55,12 +52,12 @@ class PendingCategoryDeletion {
 
 final categoryListViewModelProvider =
     StateNotifierProvider<CategoryListViewModel, CategoryListUiState>((ref) {
-  return CategoryListViewModel(ref);
-});
+      return CategoryListViewModel(ref);
+    });
 
 class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
   CategoryListViewModel(this._ref)
-      : super(const CategoryListUiState(nodes: AsyncValue.loading())) {
+    : super(const CategoryListUiState(nodes: AsyncValue.loading())) {
     _ref.listen(categoriesModelProvider, (previous, next) => _rebuild());
     _rebuild();
   }
@@ -72,23 +69,25 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
     _ref.invalidate(categoriesModelProvider);
   }
 
-  Future<void> add({
+  Future<BudgetCategory?> add({
     required String name,
     String? parentId,
+    String? iconKey,
   }) async {
     final trimmed = name.trim();
-    if (trimmed.isEmpty) return;
+    if (trimmed.isEmpty) return null;
     try {
-      await _ref.read(categoryRepositoryProvider).create(
-            name: trimmed,
-            parentId: parentId,
-          );
+      final created = await _ref
+          .read(categoryRepositoryProvider)
+          .create(name: trimmed, parentId: parentId, iconKey: iconKey);
       _ref.invalidate(categoriesModelProvider);
+      return created;
     } catch (e) {
       state = CategoryListUiState(
         nodes: state.nodes,
         errorMessage: e.toString(),
       );
+      return null;
     }
   }
 
@@ -97,10 +96,9 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
     required double? monthlyBudget,
   }) async {
     try {
-      await _ref.read(categoryRepositoryProvider).setMonthlyBudget(
-            id: id,
-            monthlyBudget: monthlyBudget,
-          );
+      await _ref
+          .read(categoryRepositoryProvider)
+          .setMonthlyBudget(id: id, monthlyBudget: monthlyBudget);
       _ref.invalidate(categoriesModelProvider);
     } catch (e) {
       state = CategoryListUiState(
@@ -125,9 +123,7 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
     if (target == null) return false;
 
     final children = categories.where((c) => c.parentId == id).toList();
-    final rows = target.isTopLevel
-        ? [target, ...children]
-        : [target];
+    final rows = target.isTopLevel ? [target, ...children] : [target];
 
     try {
       await _ref.read(categoryRepositoryProvider).delete(id);
@@ -202,16 +198,18 @@ class CategoryListViewModel extends StateNotifier<CategoryListUiState> {
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
 
     return tops.map((top) {
-      final children = categories
-          .where((c) => c.parentId == top.id)
-          .toList()
+      final children = categories.where((c) => c.parentId == top.id).toList()
         ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
       return CategoryNodeUi(
         id: top.id,
         name: top.name,
         monthlyBudget: top.monthlyBudget,
+        iconKey: top.iconKey,
         children: children
-            .map((c) => CategoryChildUi(id: c.id, name: c.name))
+            .map(
+              (c) =>
+                  CategoryChildUi(id: c.id, name: c.name, iconKey: c.iconKey),
+            )
             .toList(),
       );
     }).toList();

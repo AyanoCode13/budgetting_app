@@ -8,6 +8,7 @@
   "email": "Email",
   "password": "Password",
   "name": "Name",
+  "expenseNameHint": "YouTube, Spotify, rent…",
   "loginSubtitle": "Sign in to plan income and recurring expenses.",
   "emailInvalid": "Enter a valid email",
   "passwordTooShort": "Password must be at least 8 characters",
@@ -80,6 +81,10 @@
   "noSubcategories": "No subcategories",
   "newCategory": "New category",
   "newSubcategory": "New subcategory",
+  "addCategory": "Add category",
+  "parentCategory": "Parent category",
+  "mainCategory": "Main category",
+  "chooseIcon": "Choose icon",
   "setBudget": "Set budget",
   "setBudgetTitle": "Budget for {name}",
   "@setBudgetTitle": {

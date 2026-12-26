@@ -26,11 +26,8 @@ final _incomesProvider = FutureProvider<List<IncomeSource>>((ref) async {
     fetch: () => ref.read(incomeRepositoryProvider).list(),
     loadSnapshot: () =>
         cache.load(EntityCacheKeys.incomes, IncomeSource.fromJson),
-    saveSnapshot: (items) => cache.save(
-      EntityCacheKeys.incomes,
-      items,
-      (e) => e.toCacheJson(),
-    ),
+    saveSnapshot: (items) =>
+        cache.save(EntityCacheKeys.incomes, items, (e) => e.toCacheJson()),
   );
 });
 
@@ -41,7 +38,10 @@ final _categoriesProvider = FutureProvider<List<BudgetCategory>>((ref) async {
     fetch: () async {
       final repo = ref.read(categoryRepositoryProvider);
       try {
-        await repo.seedDefaultsIfNeeded();
+        final cleaned = await repo.seedDefaultsIfNeeded();
+        if (cleaned) {
+          ref.invalidate(expensesModelProvider);
+        }
       } catch (_) {
         // Offline: still try list/snapshot below.
       }
@@ -49,16 +49,14 @@ final _categoriesProvider = FutureProvider<List<BudgetCategory>>((ref) async {
     },
     loadSnapshot: () =>
         cache.load(EntityCacheKeys.categories, BudgetCategory.fromJson),
-    saveSnapshot: (items) => cache.save(
-      EntityCacheKeys.categories,
-      items,
-      (e) => e.toCacheJson(),
-    ),
+    saveSnapshot: (items) =>
+        cache.save(EntityCacheKeys.categories, items, (e) => e.toCacheJson()),
   );
 });
 
-final _incomeCategoriesProvider =
-    FutureProvider<List<IncomeCategory>>((ref) async {
+final _incomeCategoriesProvider = FutureProvider<List<IncomeCategory>>((
+  ref,
+) async {
   keepAliveWithSoftTtl(ref);
   final cache = ref.read(entityListCacheProvider);
   return loadCachedList<IncomeCategory>(
@@ -69,10 +67,8 @@ final _incomeCategoriesProvider =
       } catch (_) {}
       return repo.list();
     },
-    loadSnapshot: () => cache.load(
-      EntityCacheKeys.incomeCategories,
-      IncomeCategory.fromJson,
-    ),
+    loadSnapshot: () =>
+        cache.load(EntityCacheKeys.incomeCategories, IncomeCategory.fromJson),
     saveSnapshot: (items) => cache.save(
       EntityCacheKeys.incomeCategories,
       items,
@@ -86,13 +82,9 @@ final _expensesProvider = FutureProvider<List<Expense>>((ref) async {
   final cache = ref.read(entityListCacheProvider);
   return loadCachedList<Expense>(
     fetch: () => ref.read(expenseRepositoryProvider).list(),
-    loadSnapshot: () =>
-        cache.load(EntityCacheKeys.expenses, Expense.fromJson),
-    saveSnapshot: (items) => cache.save(
-      EntityCacheKeys.expenses,
-      items,
-      (e) => e.toCacheJson(),
-    ),
+    loadSnapshot: () => cache.load(EntityCacheKeys.expenses, Expense.fromJson),
+    saveSnapshot: (items) =>
+        cache.save(EntityCacheKeys.expenses, items, (e) => e.toCacheJson()),
   );
 });
 
@@ -118,29 +110,34 @@ class HomeUiState {
   final List<MonthTrendPoint> spendTrend;
 }
 
-final homeViewModelProvider =
-    StateNotifierProvider<HomeViewModel, HomeUiState>((ref) {
-  return HomeViewModel(ref);
-});
+final homeViewModelProvider = StateNotifierProvider<HomeViewModel, HomeUiState>(
+  (ref) {
+    return HomeViewModel(ref);
+  },
+);
 
 class HomeViewModel extends StateNotifier<HomeUiState> {
   HomeViewModel(this._ref)
-      : super(
-          HomeUiState(
-            month: _currentMonth(),
-            monthLabel: DateFormat.yMMMM().format(_currentMonth()),
-            summary: const AsyncValue.loading(),
-          ),
-        ) {
-    _ref.listen<AsyncValue<List<IncomeSource>>>(_incomesProvider,
-        (previous, next) {
+    : super(
+        HomeUiState(
+          month: _currentMonth(),
+          monthLabel: DateFormat.yMMMM().format(_currentMonth()),
+          summary: const AsyncValue.loading(),
+        ),
+      ) {
+    _ref.listen<AsyncValue<List<IncomeSource>>>(_incomesProvider, (
+      previous,
+      next,
+    ) {
       _recompute();
     });
     _ref.listen<AsyncValue<List<Expense>>>(_expensesProvider, (previous, next) {
       _recompute();
     });
-    _ref.listen<AsyncValue<List<BudgetCategory>>>(_categoriesProvider,
-        (previous, next) {
+    _ref.listen<AsyncValue<List<BudgetCategory>>>(_categoriesProvider, (
+      previous,
+      next,
+    ) {
       _recompute();
     });
     _ref.listen(settingsViewModelProvider, (previous, next) {
@@ -167,13 +164,11 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
     return DateFormat.yMMMM(locale).format(month);
   }
 
-  void previousMonth() => _setMonth(
-        DateTime(state.month.year, state.month.month - 1),
-      );
+  void previousMonth() =>
+      _setMonth(DateTime(state.month.year, state.month.month - 1));
 
-  void nextMonth() => _setMonth(
-        DateTime(state.month.year, state.month.month + 1),
-      );
+  void nextMonth() =>
+      _setMonth(DateTime(state.month.year, state.month.month + 1));
 
   Future<void> refresh() async {
     _ref.invalidate(_incomesProvider);
@@ -199,8 +194,7 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
     final expenses = _ref.read(_expensesProvider);
     final categories = _ref.read(_categoriesProvider);
     final savingGoals = _ref.read(savingGoalsModelProvider);
-    final transactions =
-        _ref.read(spendTransactionsControllerProvider).asAsync;
+    final transactions = _ref.read(spendTransactionsControllerProvider).asAsync;
 
     AsyncValue<BudgetSummary> summary;
     var dueSoonItems = const <DueSoonItem>[];
@@ -241,11 +235,7 @@ class HomeViewModel extends StateNotifier<HomeUiState> {
           month: state.month,
         ),
       );
-      dueSoonItems = dueSoon(
-        expenseList,
-        DateTime.now(),
-        transactions: txList,
-      );
+      dueSoonItems = dueSoon(expenseList, DateTime.now(), transactions: txList);
       trend = buildSpendTrend(
         incomes: incomeList,
         expenses: expenseList,

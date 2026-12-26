@@ -6,6 +6,7 @@ class BudgetCategory {
     required this.sortOrder,
     this.parentId,
     this.monthlyBudget,
+    this.iconKey,
   });
 
   final String id;
@@ -16,6 +17,9 @@ class BudgetCategory {
 
   /// Recurring monthly cap. Null means no budget for this category.
   final double? monthlyBudget;
+
+  /// Stable icon catalog key chosen by the user. Null falls back to name matching.
+  final String? iconKey;
 
   bool get isTopLevel => parentId == null;
 
@@ -29,24 +33,27 @@ class BudgetCategory {
       sortOrder: (json['sort_order'] as num?)?.toInt() ?? 0,
       parentId: json['parent_id'] as String?,
       monthlyBudget: (json['monthly_budget'] as num?)?.toDouble(),
+      iconKey: json['icon_key'] as String?,
     );
   }
 
   Map<String, dynamic> toCacheJson() => {
-        'id': id,
-        'user_id': userId,
-        'name': name,
-        'sort_order': sortOrder,
-        'parent_id': parentId,
-        'monthly_budget': monthlyBudget,
-      };
+    'id': id,
+    'user_id': userId,
+    'name': name,
+    'sort_order': sortOrder,
+    'parent_id': parentId,
+    'monthly_budget': monthlyBudget,
+    'icon_key': iconKey,
+  };
 
   Map<String, dynamic> toInsertJson() => {
-        'name': name,
-        'sort_order': sortOrder,
-        'parent_id': ?parentId,
-        'monthly_budget': ?monthlyBudget,
-      };
+    'name': name,
+    'sort_order': sortOrder,
+    'parent_id': ?parentId,
+    'monthly_budget': ?monthlyBudget,
+    'icon_key': ?iconKey,
+  };
 }
 
 class CategorySeed {

@@ -33,6 +33,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get name => 'Name';
 
   @override
+  String get expenseNameHint => 'YouTube, Spotify, rent…';
+
+  @override
   String get loginSubtitle => 'Sign in to plan income and recurring expenses.';
 
   @override
@@ -225,6 +228,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newSubcategory => 'New subcategory';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get parentCategory => 'Parent category';
+
+  @override
+  String get mainCategory => 'Main category';
+
+  @override
+  String get chooseIcon => 'Choose icon';
 
   @override
   String get setBudget => 'Set budget';
