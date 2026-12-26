@@ -9,6 +9,7 @@ import 'data/notifications/reminder_scheduler.dart';
 import 'data/widgets/left_to_spend_widget.dart';
 import 'di/providers.dart';
 import 'features/lock/view_model/app_lock_view_model.dart';
+import 'features/premium/view_model/premium_view_model.dart';
 import 'features/spend/view_model/spend_transactions_controller.dart';
 
 Future<void> main() async {
@@ -64,6 +65,9 @@ class _BootstrapState extends ConsumerState<_Bootstrap>
       ref.read(reminderSchedulerProvider).rescheduleAll();
       unawaited(
         ref.read(spendTransactionsControllerProvider.notifier).syncOutbox(),
+      );
+      unawaited(
+        ref.read(premiumViewModelProvider.notifier).refreshEntitlement(),
       );
     }
   }

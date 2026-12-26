@@ -12,6 +12,9 @@ import 'features/home/view/home_view.dart';
 import 'features/income/view/income_view.dart';
 import 'features/income_categories/view/income_categories_view.dart';
 import 'features/lock/view/app_lock_gate.dart';
+import 'features/premium/view/bank_connect_view.dart';
+import 'features/premium/view/bank_hub_view.dart';
+import 'features/premium/view/bank_inbox_view.dart';
 import 'features/profile/view/profile_view.dart';
 import 'features/savings/view/savings_view.dart';
 import 'features/settings/view/settings_view.dart';
@@ -32,8 +35,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final loggingIn = state.matchedLocation == '/login';
       final user = auth.valueOrNull;
 
-      // Keep signed-out / restoring users on login (avoids hitting Data API early).
-      if (auth.isLoading || user == null) {
+      // Stay on the requested route while the session restores so deep links
+      // such as /banks survive a reload. Signed-out users still go to login.
+      if (auth.isLoading) return null;
+      if (user == null) {
         return loggingIn ? null : '/login';
       }
       if (loggingIn) return '/home';
@@ -69,6 +74,21 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/spend',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SpendView(),
+      ),
+      GoRoute(
+        path: '/banks',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const BankHubView(),
+      ),
+      GoRoute(
+        path: '/banks/connect',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const BankConnectView(),
+      ),
+      GoRoute(
+        path: '/banks/inbox',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const BankInboxView(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

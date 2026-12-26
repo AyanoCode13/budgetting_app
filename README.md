@@ -66,6 +66,7 @@ flutter pub get
 flutter run \
   --dart-define=NEON_DATA_API_URL=https://YOUR_ENDPOINT.apirest.../neondb/rest/v1 \
   --dart-define=NEON_AUTH_URL=https://YOUR_ENDPOINT.neonauth.../neondb/auth \
+  --dart-define=NEON_FUNCTION_URL=https://YOUR_ENDPOINT.neonfunctions... \
   --dart-define=GOOGLE_CLIENT_ID=xxxxx.apps.googleusercontent.com
 ```
 

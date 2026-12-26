@@ -80,8 +80,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -89,9 +88,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1391,6 +1388,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not scan receipt: {error}'**
   String receiptScanFailed(String error);
+
+  /// No description provided for @premium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premium;
+
+  /// No description provided for @premiumChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking Premium status…'**
+  String get premiumChecking;
+
+  /// No description provided for @premiumActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is active'**
+  String get premiumActive;
+
+  /// No description provided for @premiumFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan — bank sync requires Premium'**
+  String get premiumFree;
+
+  /// No description provided for @premiumUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium until {date}'**
+  String premiumUntil(String date);
+
+  /// No description provided for @upgradeToPremium.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Premium'**
+  String get upgradeToPremium;
+
+  /// No description provided for @manageSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get manageSubscription;
+
+  /// No description provided for @refreshEntitlement.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh entitlement'**
+  String get refreshEntitlement;
+
+  /// No description provided for @entitlementRefreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium status updated'**
+  String get entitlementRefreshed;
+
+  /// No description provided for @premiumCheckoutOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish checkout in the browser, then refresh entitlement.'**
+  String get premiumCheckoutOpened;
+
+  /// No description provided for @premiumPortalOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage billing in the browser, then refresh entitlement.'**
+  String get premiumPortalOpened;
+
+  /// No description provided for @premiumCheckoutOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the browser.'**
+  String get premiumCheckoutOpenFailed;
+
+  /// No description provided for @premiumRequiredForBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a bank with Premium.'**
+  String get premiumRequiredForBank;
+
+  /// No description provided for @premiumFunctionNotConfigured.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure NEON_FUNCTION_URL via --dart-define.'**
+  String get premiumFunctionNotConfigured;
+
+  /// No description provided for @bankSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank sync'**
+  String get bankSync;
+
+  /// No description provided for @bankSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect accounts, sync transactions, and review suggestions'**
+  String get bankSyncSubtitle;
+
+  /// No description provided for @connectBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect bank'**
+  String get connectBank;
+
+  /// No description provided for @linkedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked accounts'**
+  String get linkedAccounts;
+
+  /// No description provided for @noLinkedAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank accounts linked yet.'**
+  String get noLinkedAccounts;
+
+  /// No description provided for @syncBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get syncBank;
+
+  /// No description provided for @bankSyncDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transactions synced'**
+  String get bankSyncDone;
+
+  /// No description provided for @reviewInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Review inbox'**
+  String get reviewInbox;
+
+  /// No description provided for @reviewInboxSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm imported spend before it is saved'**
+  String get reviewInboxSubtitle;
+
+  /// No description provided for @reviewInboxCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to review'**
+  String reviewInboxCount(int count);
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No transactions waiting for review.'**
+  String get inboxEmpty;
+
+  /// No description provided for @confirmTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmTransaction;
+
+  /// No description provided for @ignoreTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get ignoreTransaction;
+
+  /// No description provided for @changeCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Change category'**
+  String get changeCategory;
+
+  /// No description provided for @suggestedCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested category'**
+  String get suggestedCategory;
+
+  /// No description provided for @noSuggestedCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No suggested category — pick one to confirm'**
+  String get noSuggestedCategory;
+
+  /// No description provided for @bankCreditStaysInInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Income stays in the inbox and is not logged as spend.'**
+  String get bankCreditStaysInInbox;
+
+  /// No description provided for @chooseBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a bank'**
+  String get chooseBank;
+
+  /// No description provided for @bankCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get bankCountry;
+
+  /// No description provided for @bankConnectOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish bank sign-in in the browser, then return here.'**
+  String get bankConnectOpened;
+
+  /// No description provided for @noInstitutions.
+  ///
+  /// In en, this message translates to:
+  /// **'No banks found for this country.'**
+  String get noInstitutions;
+
+  /// No description provided for @consentExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Consent expires {date}'**
+  String consentExpires(String date);
+
+  /// No description provided for @bankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get bankAccount;
+
+  /// No description provided for @transactionConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to actual spend'**
+  String get transactionConfirmed;
+
+  /// No description provided for @transactionIgnored.
+  ///
+  /// In en, this message translates to:
+  /// **'Transaction ignored'**
+  String get transactionIgnored;
+
+  /// No description provided for @pickCategoryToConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category before confirming.'**
+  String get pickCategoryToConfirm;
 }
 
 class _AppLocalizationsDelegate

@@ -27,6 +27,9 @@ $defineMap = [ordered]@{
   NEON_DATA_API_URL = $env:NEON_DATA_API_URL
   NEON_AUTH_URL     = $env:NEON_AUTH_URL
 }
+if ($env:NEON_FUNCTION_URL) {
+  $defineMap.NEON_FUNCTION_URL = $env:NEON_FUNCTION_URL
+}
 if ($env:GOOGLE_CLIENT_ID) {
   $defineMap.GOOGLE_CLIENT_ID = $env:GOOGLE_CLIENT_ID
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../di/providers.dart';
@@ -9,6 +10,7 @@ import '../../../domain/supported_currencies.dart';
 import '../../../domain/supported_locales.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/view_model/auth_view_model.dart';
+import '../../premium/view/premium_section.dart';
 import '../../settings/view_model/settings_view_model.dart';
 
 final profileAvatarFileProvider = FutureProvider<File?>((ref) async {
@@ -110,6 +112,44 @@ class ProfileView extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
+          const PremiumSection(),
+          const Divider(height: 32),
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: Text(l10n.actualSpend),
+            subtitle: Text(l10n.actualSpendSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/spend'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.category_outlined),
+            title: Text(l10n.categories),
+            subtitle: Text(l10n.categoriesSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/categories'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.account_balance_wallet_outlined),
+            title: Text(l10n.incomeCategories),
+            subtitle: Text(l10n.incomeCategoriesSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/income-categories'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.savings_outlined),
+            title: Text(l10n.savings),
+            subtitle: Text(l10n.savingsSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/savings'),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_outlined),
+            title: Text(l10n.settings),
+            subtitle: Text(l10n.settingsSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/settings'),
+          ),
+          const Divider(height: 32),
           ListTile(
             leading: const Icon(Icons.language),
             title: Text(l10n.language),

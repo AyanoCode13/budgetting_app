@@ -743,4 +743,140 @@ class AppLocalizationsRo extends AppLocalizations {
   String receiptScanFailed(String error) {
     return 'Nu s-a putut scana chitanța: $error';
   }
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get premiumChecking => 'Se verifică statusul Premium…';
+
+  @override
+  String get premiumActive => 'Premium este activ';
+
+  @override
+  String get premiumFree =>
+      'Plan gratuit — sincronizarea bancară necesită Premium';
+
+  @override
+  String premiumUntil(String date) {
+    return 'Premium până la $date';
+  }
+
+  @override
+  String get upgradeToPremium => 'Treci la Premium';
+
+  @override
+  String get manageSubscription => 'Gestionează abonamentul';
+
+  @override
+  String get refreshEntitlement => 'Reîmprospătează accesul';
+
+  @override
+  String get entitlementRefreshed => 'Statusul Premium a fost actualizat';
+
+  @override
+  String get premiumCheckoutOpened =>
+      'Finalizează plata în browser, apoi reîmprospătează accesul.';
+
+  @override
+  String get premiumPortalOpened =>
+      'Gestionează facturarea în browser, apoi reîmprospătează accesul.';
+
+  @override
+  String get premiumCheckoutOpenFailed => 'Nu s-a putut deschide browserul.';
+
+  @override
+  String get premiumRequiredForBank => 'Conectează o bancă cu Premium.';
+
+  @override
+  String get premiumFunctionNotConfigured =>
+      'Configurează NEON_FUNCTION_URL prin --dart-define.';
+
+  @override
+  String get bankSync => 'Sincronizare bancară';
+
+  @override
+  String get bankSyncSubtitle =>
+      'Conectează conturi, sincronizează tranzacții și revizuiește sugestiile';
+
+  @override
+  String get connectBank => 'Conectează banca';
+
+  @override
+  String get linkedAccounts => 'Conturi conectate';
+
+  @override
+  String get noLinkedAccounts => 'Niciun cont bancar conectat încă.';
+
+  @override
+  String get syncBank => 'Sincronizează';
+
+  @override
+  String get bankSyncDone => 'Tranzacțiile bancare au fost sincronizate';
+
+  @override
+  String get reviewInbox => 'Inbox de revizuire';
+
+  @override
+  String get reviewInboxSubtitle =>
+      'Confirmă cheltuielile importate înainte să fie salvate';
+
+  @override
+  String reviewInboxCount(int count) {
+    return '$count de revizuit';
+  }
+
+  @override
+  String get inboxEmpty => 'Nicio tranzacție de revizuit.';
+
+  @override
+  String get confirmTransaction => 'Confirmă';
+
+  @override
+  String get ignoreTransaction => 'Ignoră';
+
+  @override
+  String get changeCategory => 'Schimbă categoria';
+
+  @override
+  String get suggestedCategory => 'Categorie sugerată';
+
+  @override
+  String get noSuggestedCategory =>
+      'Nicio categorie sugerată — alege una pentru confirmare';
+
+  @override
+  String get bankCreditStaysInInbox =>
+      'Veniturile rămân în inbox și nu sunt înregistrate ca și cheltuieli.';
+
+  @override
+  String get chooseBank => 'Alege o bancă';
+
+  @override
+  String get bankCountry => 'Țară';
+
+  @override
+  String get bankConnectOpened =>
+      'Finalizează autentificarea la bancă în browser, apoi revino aici.';
+
+  @override
+  String get noInstitutions => 'Nicio bancă găsită pentru această țară.';
+
+  @override
+  String consentExpires(String date) {
+    return 'Consimțământul expiră la $date';
+  }
+
+  @override
+  String get bankAccount => 'Cont';
+
+  @override
+  String get transactionConfirmed => 'Salvat la cheltuielile reale';
+
+  @override
+  String get transactionIgnored => 'Tranzacție ignorată';
+
+  @override
+  String get pickCategoryToConfirm =>
+      'Alege o categorie înainte de confirmare.';
 }
