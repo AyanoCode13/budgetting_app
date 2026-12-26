@@ -12,6 +12,7 @@ import '../../home/view_model/home_view_model.dart';
 import '../../spend/view_model/spend_transactions_controller.dart';
 import '../view/checkout_return_url.dart';
 import '../view/open_external_url.dart';
+import '../view/premium_messages.dart';
 import 'premium_view_model.dart';
 
 const _pendingRequisitionKey = 'pending_bank_requisition_id';
@@ -70,10 +71,11 @@ class BankUiState {
   }
 }
 
-final bankViewModelProvider =
-    StateNotifierProvider<BankViewModel, BankUiState>((ref) {
-  return BankViewModel(ref);
-});
+final bankViewModelProvider = StateNotifierProvider<BankViewModel, BankUiState>(
+  (ref) {
+    return BankViewModel(ref);
+  },
+);
 
 class BankViewModel extends StateNotifier<BankUiState> {
   BankViewModel(this._ref) : super(const BankUiState()) {
@@ -116,12 +118,15 @@ class BankViewModel extends StateNotifier<BankUiState> {
       if (!mounted) return;
       state = state.copyWith(
         isLoading: false,
-        errorMessage: e.toString(),
+        errorMessage: premiumErrorCode(e),
       );
     }
   }
 
   Future<void> loadInstitutions({String? country}) async {
+    if (!_ref.read(premiumViewModelProvider).isPremium) {
+      return;
+    }
     final nextCountry = country ?? state.country;
     state = state.copyWith(
       country: nextCountry,
@@ -143,7 +148,7 @@ class BankViewModel extends StateNotifier<BankUiState> {
       );
     } catch (e) {
       if (!mounted) return;
-      state = state.copyWith(isBusy: false, errorMessage: e.toString());
+      state = state.copyWith(isBusy: false, errorMessage: premiumErrorCode(e));
     }
   }
 
@@ -153,7 +158,9 @@ class BankViewModel extends StateNotifier<BankUiState> {
       if (!Env.isFunctionConfigured) {
         throw StateError('function_not_configured');
       }
-      final session = await _ref.read(functionClientProvider).connectBank(
+      final session = await _ref
+          .read(functionClientProvider)
+          .connectBank(
             institutionId: institution.id,
             redirectUrl: currentAppReturnUrl(),
           );
@@ -172,7 +179,7 @@ class BankViewModel extends StateNotifier<BankUiState> {
       return opened;
     } catch (e) {
       if (!mounted) return false;
-      state = state.copyWith(isBusy: false, errorMessage: e.toString());
+      state = state.copyWith(isBusy: false, errorMessage: premiumErrorCode(e));
       return false;
     }
   }
@@ -182,9 +189,9 @@ class BankViewModel extends StateNotifier<BankUiState> {
     if (requisitionId == null || requisitionId.isEmpty) return;
     if (!Env.isFunctionConfigured) return;
     try {
-      await _ref.read(functionClientProvider).completeBankCallback(
-            requisitionId: requisitionId,
-          );
+      await _ref
+          .read(functionClientProvider)
+          .completeBankCallback(requisitionId: requisitionId);
       await _prefs.remove(_pendingRequisitionKey);
     } catch (_) {
       // SCA may still be in progress; keep the pending requisition.
@@ -204,14 +211,29 @@ class BankViewModel extends StateNotifier<BankUiState> {
       state = state.copyWith(isBusy: false, infoMessage: 'sync_done');
     } catch (e) {
       if (!mounted) return;
-      state = state.copyWith(isBusy: false, errorMessage: e.toString());
+      state = state.copyWith(isBusy: false, errorMessage: premiumErrorCode(e));
     }
   }
 
-  void selectCategory(String transactionId, String categoryId) {
+  Future<void> selectCategory(String transactionId, String categoryId) async {
     final next = Map<String, String>.from(state.selectedCategories)
       ..[transactionId] = categoryId;
-    state = state.copyWith(selectedCategories: next);
+    state = state.copyWith(
+      selectedCategories: next,
+      clearError: true,
+      clearInfo: true,
+    );
+    try {
+      if (!Env.isFunctionConfigured) {
+        throw StateError('function_not_configured');
+      }
+      await _ref
+          .read(functionClientProvider)
+          .updateTransactionCategory(id: transactionId, categoryId: categoryId);
+    } catch (e) {
+      if (!mounted) return;
+      state = state.copyWith(errorMessage: premiumErrorCode(e));
+    }
   }
 
   String? categoryFor(BankInboxTransaction tx) {
@@ -233,20 +255,9 @@ class BankViewModel extends StateNotifier<BankUiState> {
       if (!Env.isFunctionConfigured) {
         throw StateError('function_not_configured');
       }
-      if (categoryId != tx.categoryId) {
-        try {
-          await _ref.read(bankRepositoryProvider).updateSuggestedCategory(
-                id: tx.id,
-                categoryId: categoryId,
-              );
-        } catch (_) {
-          // Confirm still sends the chosen category to the Function.
-        }
-      }
-      await _ref.read(functionClientProvider).confirmTransaction(
-            id: tx.id,
-            categoryId: categoryId,
-          );
+      await _ref
+          .read(functionClientProvider)
+          .confirmTransaction(id: tx.id, categoryId: categoryId);
       await _ref.read(spendTransactionsControllerProvider.notifier).refresh();
       await refresh();
       if (!mounted) return true;
@@ -254,7 +265,7 @@ class BankViewModel extends StateNotifier<BankUiState> {
       return true;
     } catch (e) {
       if (!mounted) return false;
-      state = state.copyWith(isBusy: false, errorMessage: e.toString());
+      state = state.copyWith(isBusy: false, errorMessage: premiumErrorCode(e));
       return false;
     }
   }
@@ -262,14 +273,17 @@ class BankViewModel extends StateNotifier<BankUiState> {
   Future<bool> ignore(BankInboxTransaction tx) async {
     state = state.copyWith(isBusy: true, clearError: true, clearInfo: true);
     try {
-      await _ref.read(bankRepositoryProvider).ignoreTransaction(tx.id);
+      if (!Env.isFunctionConfigured) {
+        throw StateError('function_not_configured');
+      }
+      await _ref.read(functionClientProvider).ignoreTransaction(id: tx.id);
       await refresh();
       if (!mounted) return true;
       state = state.copyWith(isBusy: false, infoMessage: 'ignored');
       return true;
     } catch (e) {
       if (!mounted) return false;
-      state = state.copyWith(isBusy: false, errorMessage: e.toString());
+      state = state.copyWith(isBusy: false, errorMessage: premiumErrorCode(e));
       return false;
     }
   }

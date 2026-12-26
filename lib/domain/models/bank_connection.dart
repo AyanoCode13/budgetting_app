@@ -18,17 +18,20 @@ class BankConnection {
   factory BankConnection.fromJson(Map<String, dynamic> json) {
     return BankConnection(
       id: (json['id'] ?? '').toString(),
-      institutionName: (json['institution_name'] ??
-              json['institution'] ??
-              json['name'] ??
-              '')
-          .toString(),
+      institutionName:
+          (json['institution_name'] ??
+                  json['institution'] ??
+                  json['name'] ??
+                  '')
+              .toString(),
       status: (json['status'] ?? '').toString(),
       institutionId: _optional(json['institution_id']),
       consentExpiresAt: _parseDate(
         json['consent_expires_at'] ?? json['consent_expiry'],
       ),
-      requisitionId: _optional(json['requisition_id']),
+      requisitionId: _optional(
+        json['provider_requisition_id'] ?? json['requisition_id'],
+      ),
     );
   }
 }

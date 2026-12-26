@@ -41,7 +41,13 @@ class BankInboxView extends ConsumerWidget {
       }
     });
 
-    if (!premium.isPremium && !premium.isLoading) {
+    if (premium.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.reviewInbox)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!premium.isPremium) {
       return PremiumBankGate(title: l10n.reviewInbox);
     }
 

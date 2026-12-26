@@ -24,10 +24,7 @@ class CheckoutSession {
 }
 
 class BankConnectSession {
-  const BankConnectSession({
-    required this.redirectUrl,
-    this.requisitionId,
-  });
+  const BankConnectSession({required this.redirectUrl, this.requisitionId});
 
   final String redirectUrl;
   final String? requisitionId;
@@ -40,18 +37,19 @@ class FunctionClient {
     required TokenStorage tokenStorage,
     required JwtRefresher refreshJwt,
     Dio? dio,
-  })  : _tokenStorage = tokenStorage,
-        _refreshJwt = refreshJwt,
-        _dio = dio ??
-            Dio(
-              BaseOptions(
-                baseUrl: _normalizeBase(baseUrl),
-                headers: const {
-                  'Content-Type': 'application/json',
-                  'Accept': 'application/json',
-                },
-              ),
-            ) {
+  }) : _tokenStorage = tokenStorage,
+       _refreshJwt = refreshJwt,
+       _dio =
+           dio ??
+           Dio(
+             BaseOptions(
+               baseUrl: _normalizeBase(baseUrl),
+               headers: const {
+                 'Content-Type': 'application/json',
+                 'Accept': 'application/json',
+               },
+             ),
+           ) {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -92,37 +90,27 @@ class FunctionClient {
   }) async {
     final data = await _post(
       '/billing/checkout',
-      body: {
-        'success_url': ?successUrl,
-        'cancel_url': ?cancelUrl,
-      },
+      body: {'success_url': ?successUrl, 'cancel_url': ?cancelUrl},
     );
-    return CheckoutSession(url: _requireUrl(data, const [
-      'url',
-      'checkout_url',
-      'checkoutUrl',
-    ]));
+    return CheckoutSession(
+      url: _requireUrl(data, const ['url', 'checkout_url', 'checkoutUrl']),
+    );
   }
 
   Future<CheckoutSession> createPortal({String? returnUrl}) async {
     final data = await _post(
       '/billing/portal',
-      body: {
-        'return_url': ?returnUrl,
-      },
+      body: {'return_url': ?returnUrl},
     );
-    return CheckoutSession(url: _requireUrl(data, const [
-      'url',
-      'portal_url',
-      'portalUrl',
-    ]));
+    return CheckoutSession(
+      url: _requireUrl(data, const ['url', 'portal_url', 'portalUrl']),
+    );
   }
 
-  Future<List<BankInstitution>> listInstitutions({String country = 'RO'}) async {
-    final data = await _get(
-      '/banks/institutions',
-      query: {'country': country},
-    );
+  Future<List<BankInstitution>> listInstitutions({
+    String country = 'RO',
+  }) async {
+    final data = await _get('/banks/institutions', query: {'country': country});
     final rows = _asMapList(data, keys: const ['institutions', 'data']);
     return rows
         .map(BankInstitution.fromJson)
@@ -136,10 +124,7 @@ class FunctionClient {
   }) async {
     final data = await _post(
       '/banks/connect',
-      body: {
-        'institution_id': institutionId,
-        'redirect_url': ?redirectUrl,
-      },
+      body: {'institution_id': institutionId, 'redirect_url': ?redirectUrl},
     );
     return BankConnectSession(
       redirectUrl: _requireUrl(data, const [
@@ -162,10 +147,7 @@ class FunctionClient {
   }) async {
     final data = await _post(
       '/banks/callback',
-      body: {
-        'requisition_id': ?requisitionId,
-        'ref': ?ref,
-      },
+      body: {'requisition_id': ?requisitionId, 'ref': ?ref},
     );
     final rows = _asMapList(data, keys: const ['accounts', 'data']);
     return rows.map(LinkedBankAccount.fromJson).toList();
@@ -181,16 +163,25 @@ class FunctionClient {
   }) async {
     await _post(
       '/banks/transactions/${Uri.encodeComponent(id)}/confirm',
-      body: {
-        'category_id': ?categoryId,
-      },
+      body: {'category_id': ?categoryId},
     );
   }
 
-  Future<dynamic> _get(
-    String path, {
-    Map<String, dynamic>? query,
+  Future<void> ignoreTransaction({required String id}) async {
+    await _post('/banks/transactions/${Uri.encodeComponent(id)}/ignore');
+  }
+
+  Future<void> updateTransactionCategory({
+    required String id,
+    required String categoryId,
   }) async {
+    await _post(
+      '/banks/transactions/${Uri.encodeComponent(id)}/category',
+      body: {'category_id': categoryId},
+    );
+  }
+
+  Future<dynamic> _get(String path, {Map<String, dynamic>? query}) async {
     _ensureConfigured();
     try {
       final response = await _dio.get<dynamic>(path, queryParameters: query);
@@ -200,10 +191,7 @@ class FunctionClient {
     }
   }
 
-  Future<dynamic> _post(
-    String path, {
-    Map<String, dynamic>? body,
-  }) async {
+  Future<dynamic> _post(String path, {Map<String, dynamic>? body}) async {
     _ensureConfigured();
     try {
       final response = await _dio.post<dynamic>(path, data: body ?? const {});
@@ -215,9 +203,7 @@ class FunctionClient {
 
   void _ensureConfigured() {
     if (!Env.isFunctionConfigured) {
-      throw FunctionException(
-        'Missing NEON_FUNCTION_URL dart-define.',
-      );
+      throw FunctionException('Missing NEON_FUNCTION_URL dart-define.');
     }
   }
 

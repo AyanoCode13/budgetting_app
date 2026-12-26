@@ -20,8 +20,10 @@ class LinkedBankAccount {
       id: (json['id'] ?? '').toString(),
       name: (json['name'] ?? json['account_name'] ?? json['iban'] ?? '')
           .toString(),
-      connectionId: _optional(json['connection_id'] ?? json['bank_connection_id']),
-      iban: _optional(json['iban']),
+      connectionId: _optional(
+        json['connection_id'] ?? json['bank_connection_id'],
+      ),
+      iban: _optional(json['iban'] ?? json['iban_last4']),
       currency: _optional(json['currency']),
       status: _optional(json['status']),
     );

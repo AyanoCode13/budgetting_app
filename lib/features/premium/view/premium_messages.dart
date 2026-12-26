@@ -1,6 +1,19 @@
 import '../../../l10n/app_localizations.dart';
 
+String premiumErrorCode(Object error) {
+  final text = error.toString();
+  if (text.contains('function_not_configured') ||
+      text.contains('NEON_FUNCTION_URL')) {
+    return 'function_not_configured';
+  }
+  return text;
+}
+
 String localizePremiumMessage(AppLocalizations l10n, String code) {
+  if (code.contains('function_not_configured') ||
+      code.contains('NEON_FUNCTION_URL')) {
+    return l10n.premiumFunctionNotConfigured;
+  }
   return switch (code) {
     'function_not_configured' => l10n.premiumFunctionNotConfigured,
     'checkout_opened' => l10n.premiumCheckoutOpened,

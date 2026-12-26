@@ -71,7 +71,13 @@ class _BankHubViewState extends ConsumerState<BankHubView>
       }
     });
 
-    if (!premium.isPremium && !premium.isLoading) {
+    if (premium.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.bankSync)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!premium.isPremium) {
       return PremiumBankGate(title: l10n.bankSync);
     }
 

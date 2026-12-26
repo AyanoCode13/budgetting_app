@@ -6,6 +6,7 @@ import '../../../domain/models/premium_entitlement.dart';
 import '../../auth/view_model/auth_view_model.dart';
 import '../view/checkout_return_url.dart';
 import '../view/open_external_url.dart';
+import '../view/premium_messages.dart';
 
 class PremiumUiState {
   const PremiumUiState({
@@ -45,8 +46,8 @@ class PremiumUiState {
 
 final premiumViewModelProvider =
     StateNotifierProvider<PremiumViewModel, PremiumUiState>((ref) {
-  return PremiumViewModel(ref);
-});
+      return PremiumViewModel(ref);
+    });
 
 class PremiumViewModel extends StateNotifier<PremiumUiState> {
   PremiumViewModel(this._ref) : super(const PremiumUiState()) {
@@ -71,8 +72,9 @@ class PremiumViewModel extends StateNotifier<PremiumUiState> {
     }
     state = state.copyWith(isLoading: true, clearError: true);
     try {
-      final entitlement =
-          await _ref.read(premiumRepositoryProvider).loadEntitlement(user.id);
+      final entitlement = await _ref
+          .read(premiumRepositoryProvider)
+          .loadEntitlement(user.id);
       if (!mounted) return;
       state = state.copyWith(
         entitlement: entitlement,
@@ -83,7 +85,7 @@ class PremiumViewModel extends StateNotifier<PremiumUiState> {
       if (!mounted) return;
       state = state.copyWith(
         isLoading: false,
-        errorMessage: e.toString(),
+        errorMessage: premiumErrorCode(e),
       );
     }
   }
@@ -96,10 +98,9 @@ class PremiumViewModel extends StateNotifier<PremiumUiState> {
     state = state.copyWith(isBusy: true, clearError: true, clearInfo: true);
     try {
       final returnUrl = currentAppReturnUrl();
-      final session = await _ref.read(functionClientProvider).createCheckout(
-            successUrl: returnUrl,
-            cancelUrl: returnUrl,
-          );
+      final session = await _ref
+          .read(functionClientProvider)
+          .createCheckout(successUrl: returnUrl, cancelUrl: returnUrl);
       final opened = await openExternalUrl(session.url);
       if (!mounted) return opened;
       state = state.copyWith(
@@ -111,7 +112,7 @@ class PremiumViewModel extends StateNotifier<PremiumUiState> {
       return opened;
     } catch (e) {
       if (!mounted) return false;
-      state = state.copyWith(isBusy: false, errorMessage: e.toString());
+      state = state.copyWith(isBusy: false, errorMessage: premiumErrorCode(e));
       return false;
     }
   }
@@ -123,9 +124,9 @@ class PremiumViewModel extends StateNotifier<PremiumUiState> {
     }
     state = state.copyWith(isBusy: true, clearError: true, clearInfo: true);
     try {
-      final session = await _ref.read(functionClientProvider).createPortal(
-            returnUrl: currentAppReturnUrl(),
-          );
+      final session = await _ref
+          .read(functionClientProvider)
+          .createPortal(returnUrl: currentAppReturnUrl());
       final opened = await openExternalUrl(session.url);
       if (!mounted) return opened;
       state = state.copyWith(
@@ -137,7 +138,7 @@ class PremiumViewModel extends StateNotifier<PremiumUiState> {
       return opened;
     } catch (e) {
       if (!mounted) return false;
-      state = state.copyWith(isBusy: false, errorMessage: e.toString());
+      state = state.copyWith(isBusy: false, errorMessage: premiumErrorCode(e));
       return false;
     }
   }

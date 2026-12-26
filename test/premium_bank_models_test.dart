@@ -1,5 +1,9 @@
+import 'package:budgeting_app/data/premium/bank_repository.dart';
+import 'package:budgeting_app/domain/models/bank_account.dart';
+import 'package:budgeting_app/domain/models/bank_connection.dart';
 import 'package:budgeting_app/domain/models/bank_transaction.dart';
 import 'package:budgeting_app/domain/models/premium_entitlement.dart';
+import 'package:budgeting_app/features/premium/view/premium_messages.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -48,5 +52,42 @@ void main() {
     expect(tx.isCredit, isTrue);
     expect(tx.isDebit, isFalse);
     expect(tx.merchant, 'Salary');
+  });
+
+  test('connection and account selects omit token columns', () {
+    expect(bankConnectionSelectColumns.contains('access_token'), isFalse);
+    expect(bankConnectionSelectColumns.contains('refresh_token'), isFalse);
+    expect(bankAccountSelectColumns.contains('access_token'), isFalse);
+    expect(bankConnectionSelectColumns.contains('*'), isFalse);
+    expect(bankAccountSelectColumns.contains('*'), isFalse);
+  });
+
+  test('account json maps iban_last4 from granted columns', () {
+    final account = LinkedBankAccount.fromJson({
+      'id': 'acc-1',
+      'name': 'Current',
+      'connection_id': 'conn-1',
+      'iban_last4': '1234',
+      'currency': 'RON',
+    });
+    expect(account.iban, '1234');
+    expect(account.connectionId, 'conn-1');
+  });
+
+  test('connection json maps provider_requisition_id', () {
+    final connection = BankConnection.fromJson({
+      'id': 'conn-1',
+      'institution_name': 'Banca Transilvania',
+      'status': 'linked',
+      'provider_requisition_id': 'req-9',
+    });
+    expect(connection.requisitionId, 'req-9');
+  });
+
+  test('function_not_configured errors map to a stable code', () {
+    expect(
+      premiumErrorCode(StateError('function_not_configured')),
+      'function_not_configured',
+    );
   });
 }

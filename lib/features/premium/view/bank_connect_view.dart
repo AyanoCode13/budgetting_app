@@ -23,7 +23,9 @@ class _BankConnectViewState extends ConsumerState<BankConnectView>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(bankViewModelProvider.notifier).loadInstitutions();
+      if (ref.read(premiumViewModelProvider).isPremium) {
+        ref.read(bankViewModelProvider.notifier).loadInstitutions();
+      }
     });
   }
 
@@ -48,7 +50,14 @@ class _BankConnectViewState extends ConsumerState<BankConnectView>
     final ui = ref.watch(bankViewModelProvider);
     final vm = ref.read(bankViewModelProvider.notifier);
 
+    ref.listen(premiumViewModelProvider, (previous, next) {
+      if (next.isPremium && previous?.isPremium != true) {
+        vm.loadInstitutions();
+      }
+    });
+
     ref.listen(bankViewModelProvider, (previous, next) {
+      if (!premium.isPremium) return;
       final error = next.errorMessage;
       if (error != null && error != previous?.errorMessage) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -65,7 +74,13 @@ class _BankConnectViewState extends ConsumerState<BankConnectView>
       }
     });
 
-    if (!premium.isPremium && !premium.isLoading) {
+    if (premium.isLoading) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.connectBank)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (!premium.isPremium) {
       return PremiumBankGate(title: l10n.connectBank);
     }
 
@@ -94,23 +109,23 @@ class _BankConnectViewState extends ConsumerState<BankConnectView>
             child: ui.isBusy && ui.institutions.isEmpty
                 ? const Center(child: CircularProgressIndicator())
                 : ui.institutions.isEmpty
-                    ? Center(child: Text(l10n.noInstitutions))
-                    : ListView.separated(
-                        itemCount: ui.institutions.length,
-                        separatorBuilder: (context, index) =>
-                            const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final institution = ui.institutions[index];
-                          return ListTile(
-                            leading: const Icon(Icons.account_balance_outlined),
-                            title: Text(institution.name),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: ui.isBusy
-                                ? null
-                                : () => vm.connectInstitution(institution),
-                          );
-                        },
-                      ),
+                ? Center(child: Text(l10n.noInstitutions))
+                : ListView.separated(
+                    itemCount: ui.institutions.length,
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final institution = ui.institutions[index];
+                      return ListTile(
+                        leading: const Icon(Icons.account_balance_outlined),
+                        title: Text(institution.name),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: ui.isBusy
+                            ? null
+                            : () => vm.connectInstitution(institution),
+                      );
+                    },
+                  ),
           ),
         ],
       ),

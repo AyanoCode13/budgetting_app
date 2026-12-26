@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../view_model/premium_view_model.dart';
+import 'premium_messages.dart';
 
 class PremiumBankGate extends ConsumerWidget {
   const PremiumBankGate({super.key, required this.title});
@@ -14,6 +15,16 @@ class PremiumBankGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final premium = ref.watch(premiumViewModelProvider);
+
+    ref.listen(premiumViewModelProvider, (previous, next) {
+      final error = next.errorMessage;
+      if (error != null && error != previous?.errorMessage) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(localizePremiumMessage(l10n, error))),
+        );
+        ref.read(premiumViewModelProvider.notifier).clearMessages();
+      }
+    });
 
     return Scaffold(
       appBar: AppBar(
