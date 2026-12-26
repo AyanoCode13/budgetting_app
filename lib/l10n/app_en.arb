@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Budget",
+  "appTitle": "Budget Planner",
   "signIn": "Sign in",
   "signUp": "Sign up",
   "signOut": "Sign out",
@@ -342,7 +342,7 @@
   "appLockWrongPin": "Incorrect PIN",
   "appLockUnlock": "Unlock",
   "appLockUseBiometric": "Use biometrics",
-  "appLockBiometricReason": "Unlock Budget",
+  "appLockBiometricReason": "Unlock Budget Planner",
   "appLockEnableBiometric": "Allow biometrics",
   "appLockEnable": "Enable app lock",
   "appLockDisable": "Disable app lock",

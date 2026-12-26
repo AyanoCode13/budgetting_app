@@ -1,6 +1,6 @@
 {
   "@@locale": "ro",
-  "appTitle": "Buget",
+  "appTitle": "Planificator de buget",
   "signIn": "Autentificare",
   "signUp": "Înregistrare",
   "signOut": "Deconectare",
@@ -255,7 +255,7 @@
   "appLockWrongPin": "PIN incorect",
   "appLockUnlock": "Deblochează",
   "appLockUseBiometric": "Folosește biometria",
-  "appLockBiometricReason": "Deblochează Budget",
+  "appLockBiometricReason": "Deblochează Planificator de buget",
   "appLockEnableBiometric": "Permite biometria",
   "appLockEnable": "Activează blocarea",
   "appLockDisable": "Dezactivează blocarea",

@@ -1,11 +1,11 @@
 {
-    "name": "budgeting_app",
-    "short_name": "budgeting_app",
+    "name": "Budget Planner",
+    "short_name": "Budget Planner",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#FFFFFF",
+    "theme_color": "#15B680",
+    "description": "Plan income, expenses, and monthly budgets.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

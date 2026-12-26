@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "Budget",
+  "appTitle": "Budgetplaner",
   "signIn": "Anmelden",
   "signUp": "Registrieren",
   "signOut": "Abmelden",
@@ -255,7 +255,7 @@
   "appLockWrongPin": "Falsche PIN",
   "appLockUnlock": "Entsperren",
   "appLockUseBiometric": "Biometrie nutzen",
-  "appLockBiometricReason": "Budget entsperren",
+  "appLockBiometricReason": "Budgetplaner entsperren",
   "appLockEnableBiometric": "Biometrie erlauben",
   "appLockEnable": "App-Sperre aktivieren",
   "appLockDisable": "App-Sperre deaktivieren",

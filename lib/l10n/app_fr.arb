@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "appTitle": "Budget",
+  "appTitle": "Planificateur de budget",
   "signIn": "Connexion",
   "signUp": "Créer un compte",
   "signOut": "Déconnexion",
@@ -255,7 +255,7 @@
   "appLockWrongPin": "PIN incorrect",
   "appLockUnlock": "Déverrouiller",
   "appLockUseBiometric": "Utiliser la biométrie",
-  "appLockBiometricReason": "Déverrouiller Budget",
+  "appLockBiometricReason": "Déverrouiller Planificateur de budget",
   "appLockEnableBiometric": "Autoriser la biométrie",
   "appLockEnable": "Activer le verrouillage",
   "appLockDisable": "Désactiver le verrouillage",

@@ -9,7 +9,7 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
-  String get appTitle => 'Buget';
+  String get appTitle => 'Planificator de buget';
 
   @override
   String get signIn => 'Autentificare';
@@ -718,7 +718,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get appLockUseBiometric => 'Folosește biometria';
 
   @override
-  String get appLockBiometricReason => 'Deblochează Budget';
+  String get appLockBiometricReason => 'Deblochează Planificator de buget';
 
   @override
   String get appLockEnableBiometric => 'Permite biometria';

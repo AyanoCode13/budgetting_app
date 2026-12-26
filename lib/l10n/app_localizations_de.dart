@@ -9,7 +9,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'Budget';
+  String get appTitle => 'Budgetplaner';
 
   @override
   String get signIn => 'Anmelden';
@@ -714,7 +714,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get appLockUseBiometric => 'Biometrie nutzen';
 
   @override
-  String get appLockBiometricReason => 'Budget entsperren';
+  String get appLockBiometricReason => 'Budgetplaner entsperren';
 
   @override
   String get appLockEnableBiometric => 'Biometrie erlauben';

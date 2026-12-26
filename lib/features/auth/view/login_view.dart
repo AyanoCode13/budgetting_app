@@ -40,19 +40,16 @@ class _LoginViewState extends ConsumerState<LoginView> {
         name: _name.text.trim(),
       );
     } else {
-      await vm.signIn(
-        email: _email.text.trim(),
-        password: _password.text,
-      );
+      await vm.signIn(email: _email.text.trim(), password: _password.text);
     }
     if (mounted) setState(() => _submitting = false);
   }
 
   Future<void> _submitGoogle() async {
     setState(() => _submitting = true);
-    await ref.read(authViewModelProvider.notifier).signInWithGoogle(
-          openOAuth: openOAuthBrowser,
-        );
+    await ref
+        .read(authViewModelProvider.notifier)
+        .signInWithGoogle(openOAuth: openOAuthBrowser);
     if (mounted) setState(() => _submitting = false);
   }
 
@@ -71,24 +68,38 @@ class _LoginViewState extends ConsumerState<LoginView> {
               padding: const EdgeInsets.all(24),
               children: [
                 const SizedBox(height: 32),
+                Center(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset(
+                      'assets/logo.png',
+                      width: 96,
+                      height: 96,
+                      filterQuality: FilterQuality.high,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Text(
                   l10n.appTitle,
                   style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   l10n.loginSubtitle,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 if (!Env.isConfigured) ...[
                   const SizedBox(height: 16),
                   Text(
                     l10n.neonNotConfigured,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 const SizedBox(height: 28),
@@ -100,13 +111,10 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         TextFormField(
                           controller: _name,
                           textInputAction: TextInputAction.next,
-                          decoration: InputDecoration(
-                            labelText: l10n.name,
-                          ),
-                          validator: (v) =>
-                              (v == null || v.trim().isEmpty)
-                                  ? l10n.nameRequired
-                                  : null,
+                          decoration: InputDecoration(labelText: l10n.name),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? l10n.nameRequired
+                              : null,
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -115,9 +123,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
                         autofillHints: const [AutofillHints.email],
-                        decoration: InputDecoration(
-                          labelText: l10n.email,
-                        ),
+                        decoration: InputDecoration(labelText: l10n.email),
                         validator: (v) {
                           final value = v?.trim() ?? '';
                           if (!value.contains('@') || !value.contains('.')) {
@@ -136,14 +142,11 @@ class _LoginViewState extends ConsumerState<LoginView> {
                               ? AutofillHints.newPassword
                               : AutofillHints.password,
                         ],
-                        decoration: InputDecoration(
-                          labelText: l10n.password,
-                        ),
+                        decoration: InputDecoration(labelText: l10n.password),
                         onFieldSubmitted: (_) => _submitEmail(),
-                        validator: (v) =>
-                            (v == null || v.length < 8)
-                                ? l10n.passwordTooShort
-                                : null,
+                        validator: (v) => (v == null || v.length < 8)
+                            ? l10n.passwordTooShort
+                            : null,
                       ),
                       const SizedBox(height: 20),
                       FilledButton(
@@ -158,9 +161,7 @@ class _LoginViewState extends ConsumerState<LoginView> {
                         onPressed: _submitting
                             ? null
                             : () => setState(() => _isSignUp = !_isSignUp),
-                        child: Text(
-                          _isSignUp ? l10n.signIn : l10n.signUp,
-                        ),
+                        child: Text(_isSignUp ? l10n.signIn : l10n.signUp),
                       ),
                     ],
                   ),
@@ -178,8 +179,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                 ),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
-                  onPressed:
-                      _submitting || !Env.isConfigured ? null : _submitGoogle,
+                  onPressed: _submitting || !Env.isConfigured
+                      ? null
+                      : _submitGoogle,
                   icon: const Icon(Icons.g_mobiledata, size: 28),
                   label: Text(l10n.continueWithGoogle),
                 ),
@@ -187,7 +189,9 @@ class _LoginViewState extends ConsumerState<LoginView> {
                   const SizedBox(height: 16),
                   Text(
                     error.toString(),
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ],
                 if (_submitting || auth.isLoading) ...[

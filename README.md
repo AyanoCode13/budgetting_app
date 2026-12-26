@@ -1,4 +1,4 @@
-# Budget
+# Budget Planner
 
 Flutter budgeting app backed by **Neon Postgres** (Data API + Managed Auth).
 
@@ -157,7 +157,7 @@ Flutter writes `left_to_spend_*` via `home_widget`. Open the app once while sign
 
 ### Android
 
-Long-press the home screen → Widgets → **budgeting_app** → **Left to spend**.
+Long-press the home screen → Widgets → **Budget Planner** → **Left to spend**.
 
 ### iOS (WidgetKit)
 

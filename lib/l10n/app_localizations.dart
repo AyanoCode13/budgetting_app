@@ -105,7 +105,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Budget'**
+  /// **'Budget Planner'**
   String get appTitle;
 
   /// No description provided for @signIn.
@@ -1347,7 +1347,7 @@ abstract class AppLocalizations {
   /// No description provided for @appLockBiometricReason.
   ///
   /// In en, this message translates to:
-  /// **'Unlock Budget'**
+  /// **'Unlock Budget Planner'**
   String get appLockBiometricReason;
 
   /// No description provided for @appLockEnableBiometric.
