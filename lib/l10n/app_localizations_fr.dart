@@ -33,6 +33,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get name => 'Nom';
 
   @override
+  String get expenseNameHint => 'YouTube, Spotify, loyer…';
+
+  @override
   String get loginSubtitle =>
       'Connectez-vous pour planifier revenus et dépenses récurrentes.';
 
@@ -231,6 +234,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get newSubcategory => 'Nouvelle sous-catégorie';
+
+  @override
+  String get addCategory => 'Ajouter une catégorie';
+
+  @override
+  String get parentCategory => 'Catégorie parente';
+
+  @override
+  String get mainCategory => 'Catégorie principale';
+
+  @override
+  String get chooseIcon => 'Choisir une icône';
 
   @override
   String get setBudget => 'Définir le budget';
@@ -748,4 +763,78 @@ class AppLocalizationsFr extends AppLocalizations {
   String receiptScanFailed(String error) {
     return 'Impossible de lire le reçu : $error';
   }
+
+  @override
+  String get premiumTitle => 'Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Connectez votre banque et vérifiez les opérations importées.';
+
+  @override
+  String get premiumActive => 'Premium est actif';
+
+  @override
+  String get premiumInactive => 'Premium n\'est pas actif';
+
+  @override
+  String get premiumUpgrade => 'Passer à Premium avec Stripe';
+
+  @override
+  String get premiumManage => 'Gérer l\'abonnement';
+
+  @override
+  String get premiumConnectBank => 'Connecter une banque';
+
+  @override
+  String get premiumSync => 'Synchroniser les opérations';
+
+  @override
+  String get premiumRefresh => 'Actualiser le statut';
+
+  @override
+  String get premiumFinishLink => 'Terminer la liaison';
+
+  @override
+  String get premiumAccounts => 'Comptes liés';
+
+  @override
+  String get premiumNoAccounts => 'Aucun compte bancaire lié pour le moment.';
+
+  @override
+  String get premiumBankAccount => 'Compte bancaire';
+
+  @override
+  String get premiumInbox => 'Opérations à vérifier';
+
+  @override
+  String get premiumInboxEmpty => 'Aucune opération importée en attente.';
+
+  @override
+  String get premiumBankTransaction => 'Opération bancaire';
+
+  @override
+  String get premiumNeedsCategory => 'Choisissez une catégorie pour confirmer';
+
+  @override
+  String premiumSuggestedCategory(String name) {
+    return 'Suggestion : $name';
+  }
+
+  @override
+  String get premiumCreditPending =>
+      'Crédit — conservé dans la liste pour l\'instant';
+
+  @override
+  String get premiumConfirm => 'Confirmer';
+
+  @override
+  String get premiumIgnore => 'Ignorer';
+
+  @override
+  String get premiumRequired => 'Premium est requis pour connecter une banque.';
+
+  @override
+  String get premiumApiMissing =>
+      'L\'API Premium n\'est pas configurée. Définissez NEON_FUNCTION_URL.';
 }

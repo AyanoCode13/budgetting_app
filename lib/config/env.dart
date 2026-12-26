@@ -24,6 +24,12 @@ class Env {
     defaultValue: '',
   );
 
+  /// Neon Function base URL for Premium billing and bank sync.
+  static const neonFunctionUrl = String.fromEnvironment(
+    'NEON_FUNCTION_URL',
+    defaultValue: '',
+  );
+
   /// Auth API base (`…/neondb/auth`). Strips a mistaken `/callback/google`
   /// suffix — that path belongs only in Google Cloud redirect URIs.
   static String get neonAuthUrl => _normalizeAuthBase(_neonAuthUrlRaw);
@@ -34,6 +40,8 @@ class Env {
       neonDataApiUrl.isNotEmpty && neonAuthUrl.isNotEmpty;
 
   static bool get isGoogleConfigured => googleClientId.isNotEmpty;
+
+  static bool get isPremiumApiConfigured => neonFunctionUrl.trim().isNotEmpty;
 
   static String _normalizeAuthBase(String raw) {
     var url = raw.trim();

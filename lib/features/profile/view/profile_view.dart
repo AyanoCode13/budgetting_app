@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../di/providers.dart';
@@ -150,6 +151,13 @@ class ProfileView extends ConsumerWidget {
                 enabled ? ThemeMode.dark : ThemeMode.light,
               );
             },
+          ),
+          ListTile(
+            leading: const Icon(Icons.workspace_premium_outlined),
+            title: Text(l10n.premiumTitle),
+            subtitle: Text(l10n.premiumSubtitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/premium'),
           ),
           const Divider(height: 32),
           ListTile(

@@ -8,6 +8,7 @@
   "email": "Email",
   "password": "Password",
   "name": "Name",
+  "expenseNameHint": "YouTube, Spotify, rent…",
   "loginSubtitle": "Sign in to plan income and recurring expenses.",
   "emailInvalid": "Enter a valid email",
   "passwordTooShort": "Password must be at least 8 characters",
@@ -80,6 +81,10 @@
   "noSubcategories": "No subcategories",
   "newCategory": "New category",
   "newSubcategory": "New subcategory",
+  "addCategory": "Add category",
+  "parentCategory": "Parent category",
+  "mainCategory": "Main category",
+  "chooseIcon": "Choose icon",
   "setBudget": "Set budget",
   "setBudgetTitle": "Budget for {name}",
   "@setBudgetTitle": {
@@ -359,5 +364,33 @@
     "placeholders": {
       "error": { "type": "String" }
     }
-  }
+  },
+  "premiumTitle": "Premium",
+  "premiumSubtitle": "Connect your bank and review imported transactions.",
+  "premiumActive": "Premium is active",
+  "premiumInactive": "Premium is not active",
+  "premiumUpgrade": "Upgrade with Stripe",
+  "premiumManage": "Manage subscription",
+  "premiumConnectBank": "Connect a bank",
+  "premiumSync": "Sync transactions",
+  "premiumRefresh": "Refresh status",
+  "premiumFinishLink": "Finish linking",
+  "premiumAccounts": "Linked accounts",
+  "premiumNoAccounts": "No bank accounts linked yet.",
+  "premiumBankAccount": "Bank account",
+  "premiumInbox": "Transactions to review",
+  "premiumInboxEmpty": "No imported transactions waiting for review.",
+  "premiumBankTransaction": "Bank transaction",
+  "premiumNeedsCategory": "Choose a category to confirm",
+  "premiumSuggestedCategory": "Suggested: {name}",
+  "@premiumSuggestedCategory": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
+  "premiumCreditPending": "Credit — kept in the inbox for now",
+  "premiumConfirm": "Confirm",
+  "premiumIgnore": "Ignore",
+  "premiumRequired": "Premium is required to connect a bank.",
+  "premiumApiMissing": "Premium API is not configured. Set NEON_FUNCTION_URL."
 }

@@ -12,6 +12,7 @@ import 'features/home/view/home_view.dart';
 import 'features/income/view/income_view.dart';
 import 'features/income_categories/view/income_categories_view.dart';
 import 'features/lock/view/app_lock_gate.dart';
+import 'features/premium/view/premium_view.dart';
 import 'features/profile/view/profile_view.dart';
 import 'features/savings/view/savings_view.dart';
 import 'features/settings/view/settings_view.dart';
@@ -69,6 +70,16 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/spend',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const SpendView(),
+      ),
+      GoRoute(
+        path: '/premium',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const PremiumView(),
+      ),
+      GoRoute(
+        path: '/premium/banks',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const BankConnectView(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

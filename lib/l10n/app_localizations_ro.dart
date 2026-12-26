@@ -33,6 +33,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get name => 'Nume';
 
   @override
+  String get expenseNameHint => 'YouTube, Spotify, chirie…';
+
+  @override
   String get loginSubtitle =>
       'Autentifică-te pentru a planifica veniturile și cheltuielile recurente.';
 
@@ -227,6 +230,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get newSubcategory => 'Subcategorie nouă';
+
+  @override
+  String get addCategory => 'Adaugă categorie';
+
+  @override
+  String get parentCategory => 'Categorie părinte';
+
+  @override
+  String get mainCategory => 'Categorie principală';
+
+  @override
+  String get chooseIcon => 'Alege pictograma';
 
   @override
   String get setBudget => 'Setează buget';
@@ -743,4 +758,79 @@ class AppLocalizationsRo extends AppLocalizations {
   String receiptScanFailed(String error) {
     return 'Nu s-a putut scana chitanța: $error';
   }
+
+  @override
+  String get premiumTitle => 'Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Conectează banca și verifică tranzacțiile importate.';
+
+  @override
+  String get premiumActive => 'Premium este activ';
+
+  @override
+  String get premiumInactive => 'Premium nu este activ';
+
+  @override
+  String get premiumUpgrade => 'Activează cu Stripe';
+
+  @override
+  String get premiumManage => 'Gestionează abonamentul';
+
+  @override
+  String get premiumConnectBank => 'Conectează o bancă';
+
+  @override
+  String get premiumSync => 'Sincronizează tranzacțiile';
+
+  @override
+  String get premiumRefresh => 'Reîmprospătează statusul';
+
+  @override
+  String get premiumFinishLink => 'Finalizează conectarea';
+
+  @override
+  String get premiumAccounts => 'Conturi conectate';
+
+  @override
+  String get premiumNoAccounts => 'Niciun cont bancar conectat încă.';
+
+  @override
+  String get premiumBankAccount => 'Cont bancar';
+
+  @override
+  String get premiumInbox => 'Tranzacții de verificat';
+
+  @override
+  String get premiumInboxEmpty =>
+      'Nu există tranzacții importate de verificat.';
+
+  @override
+  String get premiumBankTransaction => 'Tranzacție bancară';
+
+  @override
+  String get premiumNeedsCategory => 'Alege o categorie pentru confirmare';
+
+  @override
+  String premiumSuggestedCategory(String name) {
+    return 'Sugerat: $name';
+  }
+
+  @override
+  String get premiumCreditPending => 'Credit — rămâne deocamdată în listă';
+
+  @override
+  String get premiumConfirm => 'Confirmă';
+
+  @override
+  String get premiumIgnore => 'Ignoră';
+
+  @override
+  String get premiumRequired =>
+      'Premium este necesar pentru conectarea băncii.';
+
+  @override
+  String get premiumApiMissing =>
+      'API-ul Premium nu este configurat. Setează NEON_FUNCTION_URL.';
 }

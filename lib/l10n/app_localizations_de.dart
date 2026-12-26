@@ -33,6 +33,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get name => 'Name';
 
   @override
+  String get expenseNameHint => 'YouTube, Spotify, Miete…';
+
+  @override
   String get loginSubtitle =>
       'Melde dich an, um Einkommen und wiederkehrende Ausgaben zu planen.';
 
@@ -227,6 +230,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get newSubcategory => 'Neue Unterkategorie';
+
+  @override
+  String get addCategory => 'Kategorie hinzufügen';
+
+  @override
+  String get parentCategory => 'Übergeordnete Kategorie';
+
+  @override
+  String get mainCategory => 'Hauptkategorie';
+
+  @override
+  String get chooseIcon => 'Symbol wählen';
 
   @override
   String get setBudget => 'Budget festlegen';
@@ -740,4 +755,78 @@ class AppLocalizationsDe extends AppLocalizations {
   String receiptScanFailed(String error) {
     return 'Beleg konnte nicht gelesen werden: $error';
   }
+
+  @override
+  String get premiumTitle => 'Premium';
+
+  @override
+  String get premiumSubtitle =>
+      'Bank verbinden und importierte Umsätze prüfen.';
+
+  @override
+  String get premiumActive => 'Premium ist aktiv';
+
+  @override
+  String get premiumInactive => 'Premium ist nicht aktiv';
+
+  @override
+  String get premiumUpgrade => 'Mit Stripe upgraden';
+
+  @override
+  String get premiumManage => 'Abo verwalten';
+
+  @override
+  String get premiumConnectBank => 'Bank verbinden';
+
+  @override
+  String get premiumSync => 'Umsätze synchronisieren';
+
+  @override
+  String get premiumRefresh => 'Status aktualisieren';
+
+  @override
+  String get premiumFinishLink => 'Verknüpfung abschließen';
+
+  @override
+  String get premiumAccounts => 'Verbundene Konten';
+
+  @override
+  String get premiumNoAccounts => 'Noch keine Bankkonten verbunden.';
+
+  @override
+  String get premiumBankAccount => 'Bankkonto';
+
+  @override
+  String get premiumInbox => 'Zu prüfende Umsätze';
+
+  @override
+  String get premiumInboxEmpty => 'Keine importierten Umsätze zur Prüfung.';
+
+  @override
+  String get premiumBankTransaction => 'Bankumsatz';
+
+  @override
+  String get premiumNeedsCategory => 'Kategorie zum Bestätigen wählen';
+
+  @override
+  String premiumSuggestedCategory(String name) {
+    return 'Vorschlag: $name';
+  }
+
+  @override
+  String get premiumCreditPending => 'Gutschrift — bleibt vorerst in der Liste';
+
+  @override
+  String get premiumConfirm => 'Bestätigen';
+
+  @override
+  String get premiumIgnore => 'Ignorieren';
+
+  @override
+  String get premiumRequired =>
+      'Premium ist erforderlich, um eine Bank zu verbinden.';
+
+  @override
+  String get premiumApiMissing =>
+      'Premium-API ist nicht konfiguriert. NEON_FUNCTION_URL setzen.';
 }

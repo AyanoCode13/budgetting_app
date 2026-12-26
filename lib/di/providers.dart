@@ -12,7 +12,9 @@ import '../data/repositories/income_category_repository.dart';
 import '../data/repositories/income_repository.dart';
 import '../data/repositories/saving_contribution_repository.dart';
 import '../data/repositories/saving_goal_repository.dart';
+import '../data/repositories/premium_repository.dart';
 import '../data/repositories/spend_transaction_repository.dart';
+import '../data/premium/premium_api_client.dart';
 import '../data/backup/backup_repository.dart';
 import '../data/backup/backup_service.dart';
 import '../data/cache/entity_list_cache.dart';
@@ -119,6 +121,20 @@ final entityListCacheProvider = Provider<EntityListCache>((ref) {
 
 final appLockRepositoryProvider = Provider<AppLockRepository>((ref) {
   return AppLockRepository(prefs: ref.watch(sharedPreferencesProvider));
+});
+
+final premiumApiClientProvider = Provider<PremiumApiClient>((ref) {
+  if (!Env.isPremiumApiConfigured) {
+    throw StateError('Missing NEON_FUNCTION_URL dart-define.');
+  }
+  return PremiumApiClient(tokenStorage: ref.watch(tokenStorageProvider));
+});
+
+final premiumRepositoryProvider = Provider<PremiumRepository>((ref) {
+  return PremiumRepository(
+    api: ref.watch(premiumApiClientProvider),
+    dataApi: ref.watch(dataApiProvider),
+  );
 });
 
 final backupRepositoryProvider = Provider<BackupRepository>((ref) {

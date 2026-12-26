@@ -150,6 +150,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get name;
 
+  /// No description provided for @expenseNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube, Spotify, rent…'**
+  String get expenseNameHint;
+
   /// No description provided for @loginSubtitle.
   ///
   /// In en, this message translates to:
@@ -521,6 +527,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New subcategory'**
   String get newSubcategory;
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @parentCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent category'**
+  String get parentCategory;
+
+  /// No description provided for @mainCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Main category'**
+  String get mainCategory;
+
+  /// No description provided for @chooseIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose icon'**
+  String get chooseIcon;
 
   /// No description provided for @setBudget.
   ///
@@ -1391,6 +1421,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not scan receipt: {error}'**
   String receiptScanFailed(String error);
+
+  /// No description provided for @premiumTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premiumTitle;
+
+  /// No description provided for @premiumSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your bank and review imported transactions.'**
+  String get premiumSubtitle;
+
+  /// No description provided for @premiumActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is active'**
+  String get premiumActive;
+
+  /// No description provided for @premiumInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is not active'**
+  String get premiumInactive;
+
+  /// No description provided for @premiumUpgrade.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade with Stripe'**
+  String get premiumUpgrade;
+
+  /// No description provided for @premiumManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage subscription'**
+  String get premiumManage;
+
+  /// No description provided for @premiumConnectBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a bank'**
+  String get premiumConnectBank;
+
+  /// No description provided for @premiumSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync transactions'**
+  String get premiumSync;
+
+  /// No description provided for @premiumRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get premiumRefresh;
+
+  /// No description provided for @premiumFinishLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish linking'**
+  String get premiumFinishLink;
+
+  /// No description provided for @premiumAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Linked accounts'**
+  String get premiumAccounts;
+
+  /// No description provided for @premiumNoAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank accounts linked yet.'**
+  String get premiumNoAccounts;
+
+  /// No description provided for @premiumBankAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank account'**
+  String get premiumBankAccount;
+
+  /// No description provided for @premiumInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions to review'**
+  String get premiumInbox;
+
+  /// No description provided for @premiumInboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No imported transactions waiting for review.'**
+  String get premiumInboxEmpty;
+
+  /// No description provided for @premiumBankTransaction.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank transaction'**
+  String get premiumBankTransaction;
+
+  /// No description provided for @premiumNeedsCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category to confirm'**
+  String get premiumNeedsCategory;
+
+  /// No description provided for @premiumSuggestedCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested: {name}'**
+  String premiumSuggestedCategory(String name);
+
+  /// No description provided for @premiumCreditPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit — kept in the inbox for now'**
+  String get premiumCreditPending;
+
+  /// No description provided for @premiumConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get premiumConfirm;
+
+  /// No description provided for @premiumIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get premiumIgnore;
+
+  /// No description provided for @premiumRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium is required to connect a bank.'**
+  String get premiumRequired;
+
+  /// No description provided for @premiumApiMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium API is not configured. Set NEON_FUNCTION_URL.'**
+  String get premiumApiMissing;
 }
 
 class _AppLocalizationsDelegate

@@ -30,6 +30,8 @@ The mobile app never opens a Postgres connection.
    - [`db/migrations/007_spend_transactions.sql`](db/migrations/007_spend_transactions.sql)
    - [`db/migrations/008_saving_contributions.sql`](db/migrations/008_saving_contributions.sql)
    - [`db/migrations/009_spend_receipt_path.sql`](db/migrations/009_spend_receipt_path.sql)
+   - [`db/migrations/010_category_icon.sql`](db/migrations/010_category_icon.sql)
+   - [`db/migrations/011_premium_bank_sync.sql`](db/migrations/011_premium_bank_sync.sql)
 4. **Refresh the Data API schema cache** on every branch that serves the app (including **production**). Until you do, new tables/columns are invisible to the REST API (`PGRST205` / missing relation).
    - Neon Console → **Postgres** → **Data API** → **Refresh schema cache**
    - Or run [`tool/refresh_neon_schema_cache.ps1`](tool/refresh_neon_schema_cache.ps1) with `NEON_API_KEY` / project / branch set in `tool/local.env`
@@ -198,4 +200,12 @@ Web builds show the in-app list only (no OS scheduling).
 
 ## Notes
 
-- Out of scope for v1: bank sync, multi-currency FX, shared households. Receipt images are device-local (not synced via Neon).
+- Premium (optional): Stripe Checkout subscription, GoCardless bank connect for Romania/EU, and AI category suggestions. Confirming a debit writes a normal spend row. Category leftover rollover stays available on the free plan.
+- Out of scope for v1: multi-currency FX, shared households. Receipt images are device-local (not synced via Neon).
+
+## Premium bank sync
+
+1. Apply [`db/migrations/011_premium_bank_sync.sql`](db/migrations/011_premium_bank_sync.sql) and refresh the Data API schema cache.
+2. Deploy the Neon Function in `src/` (`budgetapi`) with Stripe, GoCardless, and `PUBLIC_BASE_URL` secrets.
+3. Pass `NEON_FUNCTION_URL` as a `--dart-define`.
+4. Free users keep manual spend logging. Premium users open **More → Premium** to upgrade, connect a bank, sync, and confirm imported debits.

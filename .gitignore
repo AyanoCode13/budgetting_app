@@ -54,3 +54,6 @@ tool/_migrate_batches/
 
 # Leftover nested scaffold (not part of the app)
 /app/
+
+# Neon Function local install
+/node_modules/
