@@ -9,6 +9,10 @@ export default defineConfig({
       name: "budget premium api",
       source: "src/index.ts",
       env: {
+        STRIPE_PUBLISHABLE_KEY: {
+          value: process.env.STRIPE_PUBLISHABLE_KEY,
+          required: false,
+        },
         STRIPE_SECRET_KEY: {
           value: process.env.STRIPE_SECRET_KEY,
           required: false,

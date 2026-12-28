@@ -44,6 +44,14 @@
   "addExpense": "Ausgabe hinzufügen",
   "editExpense": "Ausgabe bearbeiten",
   "amount": "Betrag",
+  "savingsGoal": "Ziel",
+  "savingsGoalHint": "z. B. 12000",
+  "savingsCompletePercent": "{percent}% erreicht",
+  "@savingsCompletePercent": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
   "cadence": "Rhythmus",
   "category": "Kategorie",
   "notesOptional": "Notizen (optional)",

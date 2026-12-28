@@ -30,6 +30,12 @@ $defineMap = [ordered]@{
 if ($env:GOOGLE_CLIENT_ID) {
   $defineMap.GOOGLE_CLIENT_ID = $env:GOOGLE_CLIENT_ID
 }
+if ($env:STRIPE_PUBLISHABLE_KEY) {
+  $defineMap.STRIPE_PUBLISHABLE_KEY = $env:STRIPE_PUBLISHABLE_KEY
+}
+if ($env:NEON_FUNCTION_URL) {
+  $defineMap.NEON_FUNCTION_URL = $env:NEON_FUNCTION_URL
+}
 $json = $defineMap | ConvertTo-Json -Compress
 [System.IO.File]::WriteAllText($definesFile, $json)
 

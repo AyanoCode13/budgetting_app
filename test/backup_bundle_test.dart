@@ -50,6 +50,7 @@ void main() {
         name: 'Lunch',
         amount: 12,
         cadence: Cadence.weekly,
+        goalAmount: 12000,
       ),
     ],
     spendTransactions: [
@@ -95,6 +96,7 @@ void main() {
     );
     expect(decoded.incomes.single.name, 'Job');
     expect(decoded.expenses.single.name, 'Lunch');
+    expect(decoded.expenses.single.goalAmount, 12000);
     expect(decoded.spendTransactions.single.amount, 12);
     expect(decoded.savingGoals.single.name, 'Trip');
     expect(decoded.savingContributions.single.goalId, 'g1');
@@ -102,7 +104,9 @@ void main() {
 
   test('rejects wrong format', () {
     expect(
-      () => BackupBundle.decode('{"format":"other","version":1,"exportedAt":"2026-01-01T00:00:00Z","settings":{}}'),
+      () => BackupBundle.decode(
+        '{"format":"other","version":1,"exportedAt":"2026-01-01T00:00:00Z","settings":{}}',
+      ),
       throwsA(isA<BackupFormatException>()),
     );
   });

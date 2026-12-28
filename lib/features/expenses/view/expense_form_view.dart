@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/models/category.dart';
@@ -36,6 +37,7 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _name;
   late final TextEditingController _amount;
+  late final TextEditingController _goalAmount;
   late final ExpenseFormArgs _args;
 
   @override
@@ -50,12 +52,18 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
     _amount = TextEditingController(
       text: existing == null ? '' : existing.amount.toStringAsFixed(2),
     );
+    _goalAmount = TextEditingController(
+      text: existing?.goalAmount == null
+          ? ''
+          : existing!.goalAmount!.toStringAsFixed(2),
+    );
   }
 
   @override
   void dispose() {
     _name.dispose();
     _amount.dispose();
+    _goalAmount.dispose();
     super.dispose();
   }
 
@@ -117,6 +125,26 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
               ),
               const SizedBox(height: 12),
               AmountField(controller: _amount),
+              if (ui.showGoalField) ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _goalAmount,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(
+                      RegExp(r'^\d*\.?\d{0,2}'),
+                    ),
+                  ],
+                  decoration: InputDecoration(
+                    labelText: l10n.savingsGoal,
+                    hintText: l10n.savingsGoalHint,
+                  ),
+                  onChanged: vm.setGoalAmountText,
+                  validator: vm.validateGoalAmount,
+                ),
+              ],
               const SizedBox(height: 12),
               CadencePicker(value: ui.cadence, onChanged: vm.setCadence),
               if (ui.showDatePicker) ...[
@@ -158,6 +186,7 @@ class _ExpenseFormViewState extends ConsumerState<ExpenseFormView> {
                   if (!_formKey.currentState!.validate()) return;
                   vm.setName(_name.text);
                   vm.setAmountText(_amount.text);
+                  vm.setGoalAmountText(_goalAmount.text);
                   final ok = await vm.save();
                   if (ok && context.mounted) {
                     Navigator.of(context).pop();

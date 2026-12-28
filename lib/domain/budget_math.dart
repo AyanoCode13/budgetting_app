@@ -28,8 +28,7 @@ bool occursInMonth(DateTime? occursOn, DateTime month) {
 
 DateTime monthStart(DateTime month) => DateTime(month.year, month.month);
 
-DateTime previousMonth(DateTime month) =>
-    DateTime(month.year, month.month - 1);
+DateTime previousMonth(DateTime month) => DateTime(month.year, month.month - 1);
 
 double incomeForMonth(IncomeSource source, DateTime month) {
   if (source.cadence == Cadence.oneTime) {
@@ -94,6 +93,47 @@ double? savingProgressRatio({
 }) {
   if (targetAmount == null || targetAmount <= 0) return null;
   return contributed / targetAmount;
+}
+
+/// Logged spend linked to a planned expense (all time).
+double expenseSavedTotal({
+  required String expenseId,
+  required List<SpendTransaction> transactions,
+}) {
+  return transactions.fold<double>(
+    0,
+    (sum, tx) => sum + (tx.expenseId == expenseId ? tx.amount : 0),
+  );
+}
+
+/// Whole-number percent complete toward a savings goal.
+int? savingsCompletePercent({
+  required double saved,
+  required double? goalAmount,
+}) {
+  final ratio = savingProgressRatio(
+    contributed: saved,
+    targetAmount: goalAmount,
+  );
+  if (ratio == null) return null;
+  return (ratio * 100).round().clamp(0, 999);
+}
+
+/// True when [category] is Savings, or a subcategory of Savings.
+bool categoryIsSavings(
+  BudgetCategory category,
+  Map<String, BudgetCategory> byId,
+) {
+  if (_isSavingsCategory(category)) return true;
+  final parentId = category.parentId;
+  if (parentId == null) return false;
+  final parent = byId[parentId];
+  return parent != null && _isSavingsCategory(parent);
+}
+
+bool _isSavingsCategory(BudgetCategory category) {
+  return category.iconKey == 'savings' ||
+      category.name.trim().toLowerCase() == 'savings';
 }
 
 /// Planned spend for a top-level category (includes subcategory expenses).
@@ -228,10 +268,14 @@ BudgetSummary buildBudgetSummary({
   bool rolloverUsesActuals = true,
 }) {
   final monthKey = monthStart(month);
-  final totalIncome =
-      incomes.fold<double>(0, (sum, i) => sum + incomeForMonth(i, monthKey));
-  final totalExpenses =
-      expenses.fold<double>(0, (sum, e) => sum + expenseForMonth(e, monthKey));
+  final totalIncome = incomes.fold<double>(
+    0,
+    (sum, i) => sum + incomeForMonth(i, monthKey),
+  );
+  final totalExpenses = expenses.fold<double>(
+    0,
+    (sum, e) => sum + expenseForMonth(e, monthKey),
+  );
   final totalActualExpenses = totalActualSpendForMonth(transactions, monthKey);
   final totalSavings = savingGoals.fold<double>(
     0,
@@ -256,7 +300,11 @@ BudgetSummary buildBudgetSummary({
     final category = byId[tx.categoryId];
     if (category == null) continue;
     final topId = category.parentId ?? category.id;
-    topLevelActuals.update(topId, (v) => v + tx.amount, ifAbsent: () => tx.amount);
+    topLevelActuals.update(
+      topId,
+      (v) => v + tx.amount,
+      ifAbsent: () => tx.amount,
+    );
     topLevelTotals.putIfAbsent(topId, () => 0);
   }
 
@@ -267,52 +315,53 @@ BudgetSummary buildBudgetSummary({
     }
   }
 
-  final breakdown = topLevelTotals.entries.map((e) {
-    final cat = byId[e.key];
-    final base = cat?.monthlyBudget;
-    final actual = topLevelActuals[e.key] ?? 0;
-    double? budget;
-    double rollover = 0;
-    double? remaining;
-    if (base != null) {
-      budget = effectiveCategoryBudget(
-        baseBudget: base,
-        topCategoryId: e.key,
-        expenses: expenses,
-        byId: byId,
-        month: monthKey,
-        lookbackStart: budgetLookbackStart ??
-            resolveBudgetLookbackStart(
-              month: monthKey,
-              transactions: transactions,
-            ),
-        transactions: transactions,
-        rolloverUsesActuals: rolloverUsesActuals,
-      );
-      rollover = math.max(0.0, budget - base);
-      // Envelope remaining vs the same basis used for rollover.
-      remaining = budget - (rolloverUsesActuals ? actual : e.value);
-    }
-    return CategoryBreakdown(
-      categoryId: e.key,
-      name: cat?.name ?? 'Other',
-      amount: e.value,
-      actualAmount: actual,
-      baseBudget: base,
-      rollover: rollover,
-      budget: budget,
-      remaining: remaining,
-    );
-  }).toList()
-    ..sort((a, b) {
-      // Budgeted categories first, then by planned spend.
-      final aBudget = a.hasBudget ? 0 : 1;
-      final bBudget = b.hasBudget ? 0 : 1;
-      if (aBudget != bBudget) return aBudget.compareTo(bBudget);
-      final byPlanned = b.amount.compareTo(a.amount);
-      if (byPlanned != 0) return byPlanned;
-      return b.actualAmount.compareTo(a.actualAmount);
-    });
+  final breakdown =
+      topLevelTotals.entries.map((e) {
+        final cat = byId[e.key];
+        final base = cat?.monthlyBudget;
+        final actual = topLevelActuals[e.key] ?? 0;
+        double? budget;
+        double rollover = 0;
+        double? remaining;
+        if (base != null) {
+          budget = effectiveCategoryBudget(
+            baseBudget: base,
+            topCategoryId: e.key,
+            expenses: expenses,
+            byId: byId,
+            month: monthKey,
+            lookbackStart:
+                budgetLookbackStart ??
+                resolveBudgetLookbackStart(
+                  month: monthKey,
+                  transactions: transactions,
+                ),
+            transactions: transactions,
+            rolloverUsesActuals: rolloverUsesActuals,
+          );
+          rollover = math.max(0.0, budget - base);
+          // Envelope remaining vs the same basis used for rollover.
+          remaining = budget - (rolloverUsesActuals ? actual : e.value);
+        }
+        return CategoryBreakdown(
+          categoryId: e.key,
+          name: cat?.name ?? 'Other',
+          amount: e.value,
+          actualAmount: actual,
+          baseBudget: base,
+          rollover: rollover,
+          budget: budget,
+          remaining: remaining,
+        );
+      }).toList()..sort((a, b) {
+        // Budgeted categories first, then by planned spend.
+        final aBudget = a.hasBudget ? 0 : 1;
+        final bBudget = b.hasBudget ? 0 : 1;
+        if (aBudget != bBudget) return aBudget.compareTo(bBudget);
+        final byPlanned = b.amount.compareTo(a.amount);
+        if (byPlanned != 0) return byPlanned;
+        return b.actualAmount.compareTo(a.actualAmount);
+      });
 
   return BudgetSummary(
     month: monthKey,

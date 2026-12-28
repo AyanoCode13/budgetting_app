@@ -57,9 +57,9 @@ class _SavingGoalFormViewState extends ConsumerState<SavingGoalFormView> {
     ref.listen(savingGoalFormViewModelProvider(_args), (previous, next) {
       final message = next.errorMessage;
       if (message != null && message != previous?.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(message)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
       }
     });
 
@@ -91,17 +91,15 @@ class _SavingGoalFormViewState extends ConsumerState<SavingGoalFormView> {
               label: l10n.savingPeriodicAmount,
             ),
             const SizedBox(height: 12),
-            RecurringCadencePicker(
-              value: ui.cadence,
-              onChanged: vm.setCadence,
-            ),
+            RecurringCadencePicker(value: ui.cadence, onChanged: vm.setCadence),
             const SizedBox(height: 12),
             TextFormField(
               controller: _targetAmount,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(
-                labelText: l10n.savingTargetAmountOptional,
+                labelText: l10n.savingsGoal,
                 border: const OutlineInputBorder(),
               ),
               validator: vm.validateTargetAmount,
@@ -113,8 +111,8 @@ class _SavingGoalFormViewState extends ConsumerState<SavingGoalFormView> {
                 ui.targetDate == null
                     ? l10n.savingTargetDateOptional
                     : '${ui.targetDate!.year}-'
-                        '${ui.targetDate!.month.toString().padLeft(2, '0')}-'
-                        '${ui.targetDate!.day.toString().padLeft(2, '0')}',
+                          '${ui.targetDate!.month.toString().padLeft(2, '0')}-'
+                          '${ui.targetDate!.day.toString().padLeft(2, '0')}',
               ),
               subtitle: ui.targetDate != null
                   ? Text(l10n.savingTargetDateHelp)

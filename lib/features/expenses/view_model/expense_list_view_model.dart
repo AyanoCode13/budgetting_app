@@ -6,6 +6,7 @@ import '../../../domain/budget_math.dart';
 import '../../../domain/models/cadence.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/expense.dart';
+import '../../../domain/models/spend_transaction.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../l10n/cadence_l10n.dart';
 import '../../home/view_model/home_view_model.dart';
@@ -16,17 +17,20 @@ class ExpenseListItemUi {
   const ExpenseListItemUi({
     required this.expense,
     required this.subtitle,
+    this.goalLabel,
+    this.progressLabel,
+    this.progressRatio,
   });
 
   final Expense expense;
   final String subtitle;
+  final String? goalLabel;
+  final String? progressLabel;
+  final double? progressRatio;
 }
 
 class ExpenseGroupUi {
-  const ExpenseGroupUi({
-    required this.title,
-    required this.items,
-  });
+  const ExpenseGroupUi({required this.title, required this.items});
 
   final String title;
   final List<ExpenseListItemUi> items;
@@ -52,19 +56,20 @@ class ExpenseListUiState {
 
 final expenseListViewModelProvider =
     StateNotifierProvider<ExpenseListViewModel, ExpenseListUiState>((ref) {
-  return ExpenseListViewModel(ref);
-});
+      return ExpenseListViewModel(ref);
+    });
 
 class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
   ExpenseListViewModel(this._ref)
-      : super(
-          const ExpenseListUiState(
-            groups: AsyncValue.loading(),
-            categories: [],
-          ),
-        ) {
+    : super(
+        const ExpenseListUiState(groups: AsyncValue.loading(), categories: []),
+      ) {
     _ref.listen(expensesModelProvider, (previous, next) => _rebuild());
     _ref.listen(categoriesModelProvider, (previous, next) => _rebuild());
+    _ref.listen(
+      spendTransactionsControllerProvider,
+      (previous, next) => _rebuild(),
+    );
     _ref.listen(settingsViewModelProvider, (previous, next) => _rebuild());
     _ref.listen(appLocalizationsProvider, (previous, next) => _rebuild());
     _rebuild();
@@ -72,6 +77,7 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
 
   final Ref _ref;
   Expense? _pendingDeletion;
+
   /// Receipt relative paths to remove after snackbar dismiss (not on Undo).
   List<String> _pendingReceiptPaths = const [];
 
@@ -234,6 +240,9 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
         _group(
           expensesAsync.requireValue,
           categories,
+          transactions: _ref
+              .read(spendTransactionsControllerProvider)
+              .transactions,
           settings: settings,
           l10n: l10n,
           query: query,
@@ -249,6 +258,7 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
   static List<ExpenseGroupUi> _group(
     List<Expense> expenses,
     List<BudgetCategory> categories, {
+    required List<SpendTransaction> transactions,
     required SettingsUiState settings,
     required AppLocalizations l10n,
     String query = '',
@@ -284,16 +294,49 @@ class ExpenseListViewModel extends StateNotifier<ExpenseListUiState> {
           if (item.cadence != Cadence.monthly)
             '${settings.money(monthly)}${l10n.perMonth}',
         ].join(' · ');
+        final saved = expenseSavedTotal(
+          expenseId: item.id,
+          transactions: transactions,
+        );
+        final showSavingsGoal =
+            cat != null &&
+            categoryIsSavings(cat, byId) &&
+            item.goalAmount != null;
+        final percent = showSavingsGoal
+            ? savingsCompletePercent(saved: saved, goalAmount: item.goalAmount)
+            : null;
+        final ratio = showSavingsGoal
+            ? savingProgressRatio(
+                contributed: saved,
+                targetAmount: item.goalAmount,
+              )
+            : null;
+        final goalLabel = showSavingsGoal
+            ? l10n.savingGoalTarget(settings.money(item.goalAmount!))
+            : null;
+        final progressLabel = percent == null
+            ? null
+            : l10n.savingsCompletePercent(percent);
         if (needle.isNotEmpty) {
           final haystack = [
             item.name,
             subtitle,
             groupTitle,
             item.notes ?? '',
+            goalLabel ?? '',
+            progressLabel ?? '',
           ].join(' ').toLowerCase();
           if (!haystack.contains(needle)) continue;
         }
-        items.add(ExpenseListItemUi(expense: item, subtitle: subtitle));
+        items.add(
+          ExpenseListItemUi(
+            expense: item,
+            subtitle: subtitle,
+            goalLabel: goalLabel,
+            progressLabel: progressLabel,
+            progressRatio: ratio,
+          ),
+        );
       }
       if (items.isEmpty) continue;
       groups.add(ExpenseGroupUi(title: groupTitle, items: items));

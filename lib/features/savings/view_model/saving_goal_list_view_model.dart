@@ -17,31 +17,28 @@ final savingGoalsModelProvider = FutureProvider<List<SavingGoal>>((ref) async {
     fetch: () => ref.read(savingGoalRepositoryProvider).list(),
     loadSnapshot: () =>
         cache.load(EntityCacheKeys.savingGoals, SavingGoal.fromJson),
-    saveSnapshot: (items) => cache.save(
-      EntityCacheKeys.savingGoals,
-      items,
-      (e) => e.toCacheJson(),
-    ),
+    saveSnapshot: (items) =>
+        cache.save(EntityCacheKeys.savingGoals, items, (e) => e.toCacheJson()),
   );
 });
 
 final savingContributionsModelProvider =
     FutureProvider<List<SavingContribution>>((ref) async {
-  keepAliveWithSoftTtl(ref);
-  final cache = ref.read(entityListCacheProvider);
-  return loadCachedList<SavingContribution>(
-    fetch: () => ref.read(savingContributionRepositoryProvider).list(),
-    loadSnapshot: () => cache.load(
-      EntityCacheKeys.savingContributions,
-      SavingContribution.fromJson,
-    ),
-    saveSnapshot: (items) => cache.save(
-      EntityCacheKeys.savingContributions,
-      items,
-      (e) => e.toCacheJson(),
-    ),
-  );
-});
+      keepAliveWithSoftTtl(ref);
+      final cache = ref.read(entityListCacheProvider);
+      return loadCachedList<SavingContribution>(
+        fetch: () => ref.read(savingContributionRepositoryProvider).list(),
+        loadSnapshot: () => cache.load(
+          EntityCacheKeys.savingContributions,
+          SavingContribution.fromJson,
+        ),
+        saveSnapshot: (items) => cache.save(
+          EntityCacheKeys.savingContributions,
+          items,
+          (e) => e.toCacheJson(),
+        ),
+      );
+    });
 
 class SavingGoalListItemUi {
   const SavingGoalListItemUi({
@@ -78,10 +75,7 @@ class SavingGoalListUiState {
 sealed class _PendingSavingsDeletion {}
 
 class _PendingGoalDeletion extends _PendingSavingsDeletion {
-  _PendingGoalDeletion({
-    required this.goal,
-    required this.contributions,
-  });
+  _PendingGoalDeletion({required this.goal, required this.contributions});
 
   final SavingGoal goal;
   final List<SavingContribution> contributions;
@@ -94,15 +88,20 @@ class _PendingContributionDeletion extends _PendingSavingsDeletion {
 }
 
 final savingGoalListViewModelProvider =
-    StateNotifierProvider<SavingGoalListViewModel, SavingGoalListUiState>((ref) {
-  return SavingGoalListViewModel(ref);
-});
+    StateNotifierProvider<SavingGoalListViewModel, SavingGoalListUiState>((
+      ref,
+    ) {
+      return SavingGoalListViewModel(ref);
+    });
 
 class SavingGoalListViewModel extends StateNotifier<SavingGoalListUiState> {
   SavingGoalListViewModel(this._ref)
-      : super(const SavingGoalListUiState(items: AsyncValue.loading())) {
+    : super(const SavingGoalListUiState(items: AsyncValue.loading())) {
     _ref.listen(savingGoalsModelProvider, (previous, next) => _rebuild());
-    _ref.listen(savingContributionsModelProvider, (previous, next) => _rebuild());
+    _ref.listen(
+      savingContributionsModelProvider,
+      (previous, next) => _rebuild(),
+    );
     _ref.listen(settingsViewModelProvider, (previous, next) => _rebuild());
     _ref.listen(appLocalizationsProvider, (previous, next) => _rebuild());
     _rebuild();
@@ -132,8 +131,9 @@ class SavingGoalListViewModel extends StateNotifier<SavingGoalListUiState> {
     }
     if (target == null) return false;
 
-    final goalContributions =
-        contributions.where((c) => c.goalId == id).toList();
+    final goalContributions = contributions
+        .where((c) => c.goalId == id)
+        .toList();
 
     try {
       await _ref.read(savingGoalRepositoryProvider).delete(id);
@@ -288,10 +288,9 @@ class SavingGoalListViewModel extends StateNotifier<SavingGoalListUiState> {
             goalId: goal.id,
             contributions: contributions,
           );
-          final goalContributions = contributions
-              .where((c) => c.goalId == goal.id)
-              .toList()
-            ..sort((a, b) => b.contributedOn.compareTo(a.contributedOn));
+          final goalContributions =
+              contributions.where((c) => c.goalId == goal.id).toList()
+                ..sort((a, b) => b.contributedOn.compareTo(a.contributedOn));
 
           final ratio = savingProgressRatio(
             contributed: contributed,
@@ -300,12 +299,14 @@ class SavingGoalListViewModel extends StateNotifier<SavingGoalListUiState> {
 
           String? progressLabel;
           if (goal.targetAmount != null) {
-            final pct = ((ratio ?? 0) * 100).clamp(0, 999).round();
-            progressLabel = l10n.savingProgress(
-              settings.money(contributed),
-              settings.money(goal.targetAmount!),
-              pct,
-            );
+            final pct =
+                savingsCompletePercent(
+                  saved: contributed,
+                  goalAmount: goal.targetAmount,
+                ) ??
+                0;
+            progressLabel =
+                '${l10n.savingGoalTarget(settings.money(goal.targetAmount!))} · ${l10n.savingsCompletePercent(pct)}';
           } else if (contributed > 0) {
             progressLabel = l10n.savingContributed(settings.money(contributed));
           }

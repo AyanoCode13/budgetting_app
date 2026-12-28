@@ -11,11 +11,17 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('monthlyEquivalent', () {
     test('weekly converts correctly', () {
-      expect(monthlyEquivalent(100, Cadence.weekly), closeTo(100 * 52 / 12, 0.001));
+      expect(
+        monthlyEquivalent(100, Cadence.weekly),
+        closeTo(100 * 52 / 12, 0.001),
+      );
     });
 
     test('biweekly converts correctly', () {
-      expect(monthlyEquivalent(200, Cadence.biweekly), closeTo(200 * 26 / 12, 0.001));
+      expect(
+        monthlyEquivalent(200, Cadence.biweekly),
+        closeTo(200 * 26 / 12, 0.001),
+      );
     });
 
     test('monthly stays the same', () {
@@ -169,8 +175,9 @@ void main() {
         rolloverUsesActuals: false,
       );
 
-      final groceries = summary.categoryBreakdown
-          .firstWhere((c) => c.categoryId == 'groc');
+      final groceries = summary.categoryBreakdown.firstWhere(
+        (c) => c.categoryId == 'groc',
+      );
 
       // March: 500 - 400 = 100 unspent → April effective = 500 + 100 = 600
       expect(groceries.baseBudget, 500);
@@ -243,10 +250,7 @@ void main() {
 
       expect(summary.totalIncome, 5000);
       expect(summary.totalSavings, closeTo(100 * 52 / 12, 0.001));
-      expect(
-        summary.remaining,
-        closeTo(5000 - summary.totalSavings, 0.001),
-      );
+      expect(summary.remaining, closeTo(5000 - summary.totalSavings, 0.001));
     });
 
     test('savings stop after target date month', () {
@@ -466,6 +470,68 @@ void main() {
       );
       expect(savingProgressRatio(contributed: 150, targetAmount: null), isNull);
       expect(savingProgressRatio(contributed: 150, targetAmount: 0), isNull);
+    });
+
+    test('savings expense progress uses linked spend against the goal', () {
+      final transactions = [
+        SpendTransaction(
+          id: 's1',
+          userId: 'u1',
+          categoryId: 'c-savings',
+          amount: 2000,
+          spentOn: DateTime(2026, 3, 1),
+          expenseId: 'e-pc',
+        ),
+        SpendTransaction(
+          id: 's2',
+          userId: 'u1',
+          categoryId: 'c-savings',
+          amount: 400,
+          spentOn: DateTime(2026, 4, 1),
+          expenseId: 'e-pc',
+        ),
+        SpendTransaction(
+          id: 's3',
+          userId: 'u1',
+          categoryId: 'c-savings',
+          amount: 400,
+          spentOn: DateTime(2026, 4, 1),
+          expenseId: 'e-tax',
+        ),
+      ];
+
+      final saved = expenseSavedTotal(
+        expenseId: 'e-pc',
+        transactions: transactions,
+      );
+      expect(saved, 2400);
+      expect(savingsCompletePercent(saved: saved, goalAmount: 12000), 20);
+    });
+
+    test('recognizes Savings categories and their children', () {
+      const savings = BudgetCategory(
+        id: 'c-savings',
+        userId: 'u1',
+        name: 'Savings',
+        sortOrder: 0,
+      );
+      const pc = BudgetCategory(
+        id: 'c-pc',
+        userId: 'u1',
+        name: 'PC',
+        sortOrder: 1,
+        parentId: 'c-savings',
+      );
+      const groceries = BudgetCategory(
+        id: 'c-groc',
+        userId: 'u1',
+        name: 'Groceries',
+        sortOrder: 2,
+      );
+      final byId = {savings.id: savings, pc.id: pc, groceries.id: groceries};
+      expect(categoryIsSavings(savings, byId), isTrue);
+      expect(categoryIsSavings(pc, byId), isTrue);
+      expect(categoryIsSavings(groceries, byId), isFalse);
     });
   });
 

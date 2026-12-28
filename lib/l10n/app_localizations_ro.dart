@@ -145,6 +145,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get amount => 'Sumă';
 
   @override
+  String get savingsGoal => 'Obiectiv';
+
+  @override
+  String get savingsGoalHint => 'ex. 12000';
+
+  @override
+  String savingsCompletePercent(int percent) {
+    return 'completat $percent%';
+  }
+
+  @override
   String get cadence => 'Frecvență';
 
   @override
@@ -501,7 +512,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String savingGoalTarget(String amount) {
-    return 'Țintă $amount';
+    return 'Obiectiv $amount';
   }
 
   @override

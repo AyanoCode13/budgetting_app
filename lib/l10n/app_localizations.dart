@@ -366,6 +366,24 @@ abstract class AppLocalizations {
   /// **'Amount'**
   String get amount;
 
+  /// No description provided for @savingsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get savingsGoal;
+
+  /// No description provided for @savingsGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 12000'**
+  String get savingsGoalHint;
+
+  /// No description provided for @savingsCompletePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'complete {percent}%'**
+  String savingsCompletePercent(int percent);
+
   /// No description provided for @cadence.
   ///
   /// In en, this message translates to:
@@ -969,7 +987,7 @@ abstract class AppLocalizations {
   /// No description provided for @savingGoalTarget.
   ///
   /// In en, this message translates to:
-  /// **'Target {amount}'**
+  /// **'Goal {amount}'**
   String savingGoalTarget(String amount);
 
   /// No description provided for @logContribution.

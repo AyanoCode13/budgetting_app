@@ -32,6 +32,7 @@ The mobile app never opens a Postgres connection.
    - [`db/migrations/009_spend_receipt_path.sql`](db/migrations/009_spend_receipt_path.sql)
    - [`db/migrations/010_category_icon.sql`](db/migrations/010_category_icon.sql)
    - [`db/migrations/011_premium_bank_sync.sql`](db/migrations/011_premium_bank_sync.sql)
+   - [`db/migrations/012_expense_goal_amount.sql`](db/migrations/012_expense_goal_amount.sql)
 4. **Refresh the Data API schema cache** on every branch that serves the app (including **production**). Until you do, new tables/columns are invisible to the REST API (`PGRST205` / missing relation).
    - Neon Console → **Postgres** → **Data API** → **Refresh schema cache**
    - Or run [`tool/refresh_neon_schema_cache.ps1`](tool/refresh_neon_schema_cache.ps1) with `NEON_API_KEY` / project / branch set in `tool/local.env`
@@ -190,6 +191,7 @@ Under **More → Settings**, **Roll budgets from actual spend** (on by default) 
 2. Under **More → Savings**, create a goal with an optional target amount.
 3. Tap **+** on a goal to log a contribution (defaults to the planned period amount).
 4. The list shows contributed total, % of target, a progress bar, and recent contribution history.
+5. Planned expenses in the **Savings** category can also have a goal (for example PC → 12000). Apply [`db/migrations/012_expense_goal_amount.sql`](db/migrations/012_expense_goal_amount.sql) and refresh the Data API schema cache. Log spend linked to that expense; the Expenses list shows the goal and **complete {percent}%**.
 
 ## Payment reminders
 

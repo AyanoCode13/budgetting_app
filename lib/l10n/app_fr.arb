@@ -44,6 +44,14 @@
   "addExpense": "Ajouter une dépense",
   "editExpense": "Modifier la dépense",
   "amount": "Montant",
+  "savingsGoal": "Objectif",
+  "savingsGoalHint": "ex. 12000",
+  "savingsCompletePercent": "terminé {percent}%",
+  "@savingsCompletePercent": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
   "cadence": "Fréquence",
   "category": "Catégorie",
   "notesOptional": "Notes (facultatif)",
@@ -144,7 +152,7 @@
   "savingTargetAmountOptional": "Montant cible (facultatif)",
   "savingTargetDateOptional": "Date cible (facultatif)",
   "savingTargetDateHelp": "Les contributions prévues s’arrêtent après ce mois.",
-  "savingGoalTarget": "Cible {amount}",
+  "savingGoalTarget": "Objectif {amount}",
   "@savingGoalTarget": {
     "placeholders": {
       "amount": { "type": "String" }

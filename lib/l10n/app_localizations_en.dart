@@ -144,6 +144,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amount => 'Amount';
 
   @override
+  String get savingsGoal => 'Goal';
+
+  @override
+  String get savingsGoalHint => 'e.g. 12000';
+
+  @override
+  String savingsCompletePercent(int percent) {
+    return 'complete $percent%';
+  }
+
+  @override
   String get cadence => 'Cadence';
 
   @override
@@ -496,7 +507,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String savingGoalTarget(String amount) {
-    return 'Target $amount';
+    return 'Goal $amount';
   }
 
   @override

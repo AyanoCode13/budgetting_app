@@ -156,7 +156,44 @@ class ExpensesView extends ConsumerWidget {
                                 ),
                               ],
                             ),
-                            subtitle: Text(item.subtitle),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(item.subtitle),
+                                if (item.goalLabel != null) ...[
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item.goalLabel!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                                if (item.progressLabel != null) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    item.progressLabel!,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: theme.colorScheme.primary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                                if (item.progressRatio != null) ...[
+                                  const SizedBox(height: 6),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: LinearProgressIndicator(
+                                      value: item.progressRatio!.clamp(
+                                        0.0,
+                                        1.0,
+                                      ),
+                                      minHeight: 6,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            ),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [

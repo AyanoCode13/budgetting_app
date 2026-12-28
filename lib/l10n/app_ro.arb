@@ -44,6 +44,14 @@
   "addExpense": "Adaugă cheltuială",
   "editExpense": "Editează cheltuiala",
   "amount": "Sumă",
+  "savingsGoal": "Obiectiv",
+  "savingsGoalHint": "ex. 12000",
+  "savingsCompletePercent": "completat {percent}%",
+  "@savingsCompletePercent": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
   "cadence": "Frecvență",
   "category": "Categorie",
   "notesOptional": "Note (opțional)",
@@ -144,7 +152,7 @@
   "savingTargetAmountOptional": "Sumă țintă (opțional)",
   "savingTargetDateOptional": "Dată țintă (opțional)",
   "savingTargetDateHelp": "Contribuțiile planificate se opresc după această lună.",
-  "savingGoalTarget": "Țintă {amount}",
+  "savingGoalTarget": "Obiectiv {amount}",
   "@savingGoalTarget": {
     "placeholders": {
       "amount": { "type": "String" }

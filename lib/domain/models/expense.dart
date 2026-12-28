@@ -13,6 +13,7 @@ class Expense {
     this.timeSensitive = false,
     this.notifyDaysBefore,
     this.dueDay,
+    this.goalAmount,
   });
 
   final String id;
@@ -27,6 +28,9 @@ class Expense {
   final int? notifyDaysBefore;
   final int? dueDay;
 
+  /// Optional savings target. Null when this planned item has no goal.
+  final double? goalAmount;
+
   factory Expense.fromJson(Map<String, dynamic> json) {
     return Expense(
       id: json['id'] as String,
@@ -40,47 +44,51 @@ class Expense {
       timeSensitive: json['time_sensitive'] as bool? ?? false,
       notifyDaysBefore: (json['notify_days_before'] as num?)?.toInt(),
       dueDay: (json['due_day'] as num?)?.toInt(),
+      goalAmount: _optionalDouble(json['goal_amount']),
     );
   }
 
   Map<String, dynamic> toCacheJson() => {
-        'id': id,
-        'user_id': userId,
-        'category_id': categoryId,
-        'name': name,
-        'amount': amount,
-        'cadence': cadence.apiValue,
-        'occurs_on': occursOn == null ? null : _formatDate(occursOn!),
-        'notes': notes,
-        'time_sensitive': timeSensitive,
-        'notify_days_before': notifyDaysBefore,
-        'due_day': dueDay,
-      };
+    'id': id,
+    'user_id': userId,
+    'category_id': categoryId,
+    'name': name,
+    'amount': amount,
+    'cadence': cadence.apiValue,
+    'occurs_on': occursOn == null ? null : _formatDate(occursOn!),
+    'notes': notes,
+    'time_sensitive': timeSensitive,
+    'notify_days_before': notifyDaysBefore,
+    'due_day': dueDay,
+    'goal_amount': goalAmount,
+  };
 
   Map<String, dynamic> toInsertJson() => {
-        'category_id': categoryId,
-        'name': name,
-        'amount': amount,
-        'cadence': cadence.apiValue,
-        if (occursOn != null) 'occurs_on': _formatDate(occursOn!),
-        if (notes != null && notes!.isNotEmpty) 'notes': notes,
-        'time_sensitive': timeSensitive,
-        'notify_days_before': ?notifyDaysBefore,
-        'due_day': ?dueDay,
-      };
+    'category_id': categoryId,
+    'name': name,
+    'amount': amount,
+    'cadence': cadence.apiValue,
+    if (occursOn != null) 'occurs_on': _formatDate(occursOn!),
+    if (notes != null && notes!.isNotEmpty) 'notes': notes,
+    'time_sensitive': timeSensitive,
+    'notify_days_before': ?notifyDaysBefore,
+    'due_day': ?dueDay,
+    if (goalAmount != null) 'goal_amount': goalAmount,
+  };
 
   Map<String, dynamic> toUpdateJson() => {
-        'category_id': categoryId,
-        'name': name,
-        'amount': amount,
-        'cadence': cadence.apiValue,
-        'occurs_on': occursOn == null ? null : _formatDate(occursOn!),
-        'notes': notes,
-        'time_sensitive': timeSensitive,
-        'notify_days_before': notifyDaysBefore,
-        'due_day': dueDay,
-        'updated_at': DateTime.now().toUtc().toIso8601String(),
-      };
+    'category_id': categoryId,
+    'name': name,
+    'amount': amount,
+    'cadence': cadence.apiValue,
+    'occurs_on': occursOn == null ? null : _formatDate(occursOn!),
+    'notes': notes,
+    'time_sensitive': timeSensitive,
+    'notify_days_before': notifyDaysBefore,
+    'due_day': dueDay,
+    'goal_amount': goalAmount,
+    'updated_at': DateTime.now().toUtc().toIso8601String(),
+  };
 
   Expense copyWith({
     String? id,
@@ -94,9 +102,11 @@ class Expense {
     bool? timeSensitive,
     int? notifyDaysBefore,
     int? dueDay,
+    double? goalAmount,
     bool clearOccursOn = false,
     bool clearNotifyDaysBefore = false,
     bool clearDueDay = false,
+    bool clearGoalAmount = false,
   }) {
     return Expense(
       id: id ?? this.id,
@@ -112,6 +122,7 @@ class Expense {
           ? null
           : (notifyDaysBefore ?? this.notifyDaysBefore),
       dueDay: clearDueDay ? null : (dueDay ?? this.dueDay),
+      goalAmount: clearGoalAmount ? null : (goalAmount ?? this.goalAmount),
     );
   }
 }
@@ -120,6 +131,11 @@ double _toDouble(Object? value) {
   if (value is num) return value.toDouble();
   if (value is String) return double.parse(value);
   throw ArgumentError('Cannot parse amount: $value');
+}
+
+double? _optionalDouble(Object? value) {
+  if (value == null) return null;
+  return _toDouble(value);
 }
 
 DateTime? _parseDate(String? value) {

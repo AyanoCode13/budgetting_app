@@ -146,6 +146,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get amount => 'Betrag';
 
   @override
+  String get savingsGoal => 'Ziel';
+
+  @override
+  String get savingsGoalHint => 'z. B. 12000';
+
+  @override
+  String savingsCompletePercent(int percent) {
+    return '$percent% erreicht';
+  }
+
+  @override
   String get cadence => 'Rhythmus';
 
   @override

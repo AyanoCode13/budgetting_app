@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/notifications/reminder_scheduler.dart';
 import '../../../di/providers.dart';
+import '../../../domain/budget_math.dart';
 import '../../../domain/models/cadence.dart';
 import '../../../domain/models/category.dart';
 import '../../../domain/models/expense.dart';
@@ -41,6 +42,8 @@ class ExpenseFormUiState {
     required this.categoryId,
     required this.categoryOptions,
     required this.isEditing,
+    required this.goalAmountText,
+    this.showGoalField = false,
     this.occursOn,
     this.timeSensitive = false,
     this.notifyDaysBefore = 3,
@@ -55,6 +58,8 @@ class ExpenseFormUiState {
   final Cadence cadence;
   final String categoryId;
   final List<CategoryOptionUi> categoryOptions;
+  final String goalAmountText;
+  final bool showGoalField;
   final DateTime? occursOn;
   final bool timeSensitive;
   final int notifyDaysBefore;
@@ -82,6 +87,8 @@ class ExpenseFormUiState {
     Cadence? cadence,
     String? categoryId,
     List<CategoryOptionUi>? categoryOptions,
+    String? goalAmountText,
+    bool? showGoalField,
     DateTime? occursOn,
     bool clearOccursOn = false,
     bool? timeSensitive,
@@ -98,6 +105,8 @@ class ExpenseFormUiState {
       cadence: cadence ?? this.cadence,
       categoryId: categoryId ?? this.categoryId,
       categoryOptions: categoryOptions ?? this.categoryOptions,
+      goalAmountText: goalAmountText ?? this.goalAmountText,
+      showGoalField: showGoalField ?? this.showGoalField,
       occursOn: clearOccursOn ? null : (occursOn ?? this.occursOn),
       timeSensitive: timeSensitive ?? this.timeSensitive,
       notifyDaysBefore: notifyDaysBefore ?? this.notifyDaysBefore,
@@ -137,7 +146,11 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
     if (categoryId.isEmpty) {
       categoryId = options.isNotEmpty ? options.first.id : '';
     }
-    state = state.copyWith(categoryOptions: options, categoryId: categoryId);
+    state = state.copyWith(
+      categoryOptions: options,
+      categoryId: categoryId,
+      showGoalField: _showGoalField(categories, categoryId),
+    );
   }
 
   static ExpenseFormUiState _initial(ExpenseFormArgs args) {
@@ -152,6 +165,10 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
       cadence: existing?.cadence ?? Cadence.monthly,
       categoryId: categoryId,
       categoryOptions: options,
+      goalAmountText: existing?.goalAmount == null
+          ? ''
+          : existing!.goalAmount!.toStringAsFixed(2),
+      showGoalField: _showGoalField(args.categories, categoryId),
       occursOn: existing?.occursOn,
       timeSensitive: existing?.timeSensitive ?? false,
       notifyDaysBefore: existing?.notifyDaysBefore ?? 3,
@@ -187,12 +204,36 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
     return items;
   }
 
+  static bool _showGoalField(
+    List<BudgetCategory> categories,
+    String categoryId,
+  ) {
+    final byId = {for (final c in categories) c.id: c};
+    final category = byId[categoryId];
+    return category != null && categoryIsSavings(category, byId);
+  }
+
   void setName(String value) => state = state.copyWith(name: value);
   void setAmountText(String value) => state = state.copyWith(amountText: value);
   void setNotes(String value) => state = state.copyWith(notes: value);
   void setCadence(Cadence value) => state = state.copyWith(cadence: value);
   void setCategoryId(String value) {
-    state = state.copyWith(categoryId: value);
+    state = state.copyWith(
+      categoryId: value,
+      showGoalField: _showGoalField(_categories, value),
+    );
+  }
+
+  void setGoalAmountText(String value) =>
+      state = state.copyWith(goalAmountText: value);
+
+  String? validateGoalAmount(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final l10n = _ref.read(appLocalizationsProvider);
+    final parsed = double.tryParse(value);
+    if (parsed == null) return l10n.amountInvalid;
+    if (parsed <= 0) return l10n.amountInvalid;
+    return null;
   }
 
   void setOccursOn(DateTime? value) =>
@@ -259,6 +300,18 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
           ? _categoryName(_categories, state.categoryId)
           : state.name.trim();
 
+      final goalRaw = state.showGoalField ? state.goalAmountText.trim() : '';
+      final double? goalAmount = goalRaw.isEmpty
+          ? null
+          : double.tryParse(goalRaw);
+      if (goalRaw.isNotEmpty && (goalAmount == null || goalAmount <= 0)) {
+        state = state.copyWith(
+          isSaving: false,
+          errorMessage: l10n.amountInvalid,
+        );
+        return false;
+      }
+
       if (_existing == null) {
         await repo.create(
           categoryId: state.categoryId,
@@ -270,6 +323,7 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
           timeSensitive: state.timeSensitive,
           notifyDaysBefore: notifyDays,
           dueDay: dueDay,
+          goalAmount: goalAmount,
         );
       } else {
         await repo.update(
@@ -286,6 +340,8 @@ class ExpenseFormViewModel extends StateNotifier<ExpenseFormUiState> {
             dueDay: dueDay,
             clearNotifyDaysBefore: !state.timeSensitive,
             clearDueDay: dueDay == null,
+            goalAmount: goalAmount,
+            clearGoalAmount: goalAmount == null,
           ),
         );
       }

@@ -7,12 +7,7 @@ class ExpenseRepository {
   final DataApiClient _api;
 
   Future<List<Expense>> list() async {
-    final rows = await _api.get(
-      'expenses',
-      query: {
-        'order': 'created_at.asc',
-      },
-    );
+    final rows = await _api.get('expenses', query: {'order': 'created_at.asc'});
     return rows.map(Expense.fromJson).toList();
   }
 
@@ -26,6 +21,7 @@ class ExpenseRepository {
     bool timeSensitive = false,
     int? notifyDaysBefore,
     int? dueDay,
+    double? goalAmount,
   }) async {
     final body = {
       'category_id': categoryId,
@@ -41,6 +37,7 @@ class ExpenseRepository {
       'time_sensitive': timeSensitive,
       'notify_days_before': ?notifyDaysBefore,
       'due_day': ?dueDay,
+      'goal_amount': ?goalAmount,
     };
     final rows = await _api.insert('expenses', body);
     return Expense.fromJson(rows.first);
@@ -49,21 +46,14 @@ class ExpenseRepository {
   Future<Expense> update(Expense expense) async {
     final rows = await _api.update(
       'expenses',
-      query: {
-        'id': 'eq.${expense.id}',
-      },
+      query: {'id': 'eq.${expense.id}'},
       body: expense.toUpdateJson(),
     );
     return Expense.fromJson(rows.first);
   }
 
   Future<void> delete(String id) async {
-    await _api.delete(
-      'expenses',
-      query: {
-        'id': 'eq.$id',
-      },
-    );
+    await _api.delete('expenses', query: {'id': 'eq.$id'});
   }
 
   /// Re-insert/update with the same id (for undo delete).

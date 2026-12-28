@@ -49,6 +49,14 @@
   "addExpense": "Add expense",
   "editExpense": "Edit expense",
   "amount": "Amount",
+  "savingsGoal": "Goal",
+  "savingsGoalHint": "e.g. 12000",
+  "savingsCompletePercent": "complete {percent}%",
+  "@savingsCompletePercent": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
   "cadence": "Cadence",
   "category": "Category",
   "notesOptional": "Notes (optional)",
@@ -231,7 +239,7 @@
   "savingTargetAmountOptional": "Target amount (optional)",
   "savingTargetDateOptional": "Target date (optional)",
   "savingTargetDateHelp": "Planned contributions stop after this month.",
-  "savingGoalTarget": "Target {amount}",
+  "savingGoalTarget": "Goal {amount}",
   "@savingGoalTarget": {
     "placeholders": {
       "amount": { "type": "String" }

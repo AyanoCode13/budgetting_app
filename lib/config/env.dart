@@ -30,6 +30,12 @@ class Env {
     defaultValue: '',
   );
 
+  /// Stripe publishable key (`pk_live_...` / `pk_test_...`).
+  static const stripePublishableKey = String.fromEnvironment(
+    'STRIPE_PUBLISHABLE_KEY',
+    defaultValue: '',
+  );
+
   /// Auth API base (`…/neondb/auth`). Strips a mistaken `/callback/google`
   /// suffix — that path belongs only in Google Cloud redirect URIs.
   static String get neonAuthUrl => _normalizeAuthBase(_neonAuthUrlRaw);
@@ -42,6 +48,8 @@ class Env {
   static bool get isGoogleConfigured => googleClientId.isNotEmpty;
 
   static bool get isPremiumApiConfigured => neonFunctionUrl.trim().isNotEmpty;
+
+  static bool get isStripeConfigured => stripePublishableKey.trim().isNotEmpty;
 
   static String _normalizeAuthBase(String raw) {
     var url = raw.trim();
