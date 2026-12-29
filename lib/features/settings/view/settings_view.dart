@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../data/notifications/reminder_scheduler.dart';
 import '../../../domain/backup/backup_bundle.dart';
@@ -16,6 +17,8 @@ class SettingsView extends ConsumerWidget {
   const SettingsView({super.key});
 
   static const _systemSentinel = '__system__';
+  static const privacyPolicyUrl =
+      'https://ayanocode13.github.io/budgetting_app/privacy.html';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,6 +137,12 @@ class SettingsView extends ConsumerWidget {
             },
           ),
           const Divider(),
+          ListTile(
+            title: Text(l10n.privacyPolicy),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _openPrivacyPolicy(context),
+          ),
+          const Divider(),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Text(
@@ -144,6 +153,26 @@ class SettingsView extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _openPrivacyPolicy(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final launched = await launchUrl(
+        Uri.parse(privacyPolicyUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.errorGeneric(privacyPolicyUrl))),
+        );
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.errorGeneric(e.toString()))),
+      );
+    }
   }
 
   Future<void> _runBackup(BuildContext context, WidgetRef ref) async {

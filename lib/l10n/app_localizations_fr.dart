@@ -338,6 +338,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings => 'Paramètres';
 
   @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
   String get budgetRolloverUsesActuals =>
       'Reporter les budgets selon les dépenses réelles';
 

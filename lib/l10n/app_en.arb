@@ -159,6 +159,7 @@
   },
   "account": "Account",
   "settings": "Settings",
+  "privacyPolicy": "Privacy policy",
   "budgetRolloverUsesActuals": "Roll budgets from actual spend",
   "budgetRolloverUsesActualsHelp": "Unspent category envelopes use logged spend. Turn off to roll from the plan instead.",
   "categorySpendResetsMonthly": "Category spend resets each month. Unused budget rolls forward.",

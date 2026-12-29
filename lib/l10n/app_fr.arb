@@ -98,6 +98,7 @@
   "deleteCategoryBody": "Supprimer « {name} » ? Les dépenses associées doivent d'abord être retirées.",
   "account": "Compte",
   "settings": "Paramètres",
+  "privacyPolicy": "Politique de confidentialité",
   "budgetRolloverUsesActuals": "Reporter les budgets selon les dépenses réelles",
   "budgetRolloverUsesActualsHelp": "Les enveloppes non dépensées utilisent les dépenses enregistrées. Désactiver pour reporter selon le plan.",
   "categorySpendResetsMonthly": "Les dépenses par catégorie repartent de zéro chaque mois. Le budget inutilisé est reporté.",

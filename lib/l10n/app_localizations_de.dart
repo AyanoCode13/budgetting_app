@@ -334,6 +334,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
+  String get privacyPolicy => 'Datenschutzerklärung';
+
+  @override
   String get budgetRolloverUsesActuals => 'Budgets aus Ist-Ausgaben übertragen';
 
   @override

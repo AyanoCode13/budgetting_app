@@ -332,6 +332,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings => 'Settings';
 
   @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
   String get budgetRolloverUsesActuals => 'Roll budgets from actual spend';
 
   @override
