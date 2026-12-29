@@ -1,8 +1,8 @@
-import 'package:budgeting_app/domain/models/cadence.dart';
-import 'package:budgeting_app/domain/models/expense.dart';
-import 'package:budgeting_app/domain/models/spend_transaction.dart';
-import 'package:budgeting_app/domain/reminder_math.dart';
-import 'package:budgeting_app/domain/spend_occurrence.dart';
+import 'package:budget_planner/domain/models/cadence.dart';
+import 'package:budget_planner/domain/models/expense.dart';
+import 'package:budget_planner/domain/models/spend_transaction.dart';
+import 'package:budget_planner/domain/reminder_math.dart';
+import 'package:budget_planner/domain/spend_occurrence.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Expense _expense({

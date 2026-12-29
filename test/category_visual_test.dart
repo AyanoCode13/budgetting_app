@@ -1,4 +1,4 @@
-import 'package:budgeting_app/widgets/category_visual.dart';
+import 'package:budget_planner/widgets/category_visual.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

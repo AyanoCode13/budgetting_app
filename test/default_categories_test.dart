@@ -1,5 +1,5 @@
-import 'package:budgeting_app/domain/default_categories.dart';
-import 'package:budgeting_app/domain/models/category.dart';
+import 'package:budget_planner/domain/default_categories.dart';
+import 'package:budget_planner/domain/models/category.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

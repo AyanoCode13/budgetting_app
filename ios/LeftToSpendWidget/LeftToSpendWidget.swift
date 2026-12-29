@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-private let widgetGroupId = "group.com.budgeting.budgetingApp"
+private let widgetGroupId = "group.com.budgeting.budgetPlanner"
 
 struct LeftToSpendProvider: TimelineProvider {
   func placeholder(in context: Context) -> LeftToSpendEntry {

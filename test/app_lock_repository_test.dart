@@ -1,4 +1,4 @@
-import 'package:budgeting_app/data/lock/app_lock_repository.dart';
+import 'package:budget_planner/data/lock/app_lock_repository.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

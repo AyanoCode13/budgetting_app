@@ -1,6 +1,6 @@
-import 'package:budgeting_app/app.dart';
-import 'package:budgeting_app/di/providers.dart';
-import 'package:budgeting_app/features/auth/view_model/auth_view_model.dart';
+import 'package:budget_planner/app.dart';
+import 'package:budget_planner/di/providers.dart';
+import 'package:budget_planner/features/auth/view_model/auth_view_model.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

@@ -4,10 +4,10 @@ import 'package:home_widget/home_widget.dart';
 /// Syncs "left to spend" to Android / iOS home-screen widgets.
 class LeftToSpendWidgetSync {
   static const androidQualifiedName =
-      'com.budgeting.budgeting_app.LeftToSpendWidgetProvider';
+      'com.budgeting.budget_planner.LeftToSpendWidgetProvider';
 
   /// Must match App Group entitlements + WidgetKit UserDefaults suite.
-  static const iosAppGroupId = 'group.com.budgeting.budgetingApp';
+  static const iosAppGroupId = 'group.com.budgeting.budgetPlanner';
 
   static const iosWidgetKind = 'LeftToSpendWidget';
 

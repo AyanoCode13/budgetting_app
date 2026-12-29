@@ -1,4 +1,4 @@
-import 'package:budgeting_app/domain/receipt_amount_parser.dart';
+import 'package:budget_planner/domain/receipt_amount_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

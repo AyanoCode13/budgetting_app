@@ -1,8 +1,8 @@
-import 'package:budgeting_app/domain/chart_data.dart';
-import 'package:budgeting_app/domain/models/cadence.dart';
-import 'package:budgeting_app/domain/models/category.dart';
-import 'package:budgeting_app/domain/models/expense.dart';
-import 'package:budgeting_app/domain/models/income_source.dart';
+import 'package:budget_planner/domain/chart_data.dart';
+import 'package:budget_planner/domain/models/cadence.dart';
+import 'package:budget_planner/domain/models/category.dart';
+import 'package:budget_planner/domain/models/expense.dart';
+import 'package:budget_planner/domain/models/income_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

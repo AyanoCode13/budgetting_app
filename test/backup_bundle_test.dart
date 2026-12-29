@@ -1,12 +1,12 @@
-import 'package:budgeting_app/domain/backup/backup_bundle.dart';
-import 'package:budgeting_app/domain/models/cadence.dart';
-import 'package:budgeting_app/domain/models/category.dart';
-import 'package:budgeting_app/domain/models/expense.dart';
-import 'package:budgeting_app/domain/models/income_category.dart';
-import 'package:budgeting_app/domain/models/income_source.dart';
-import 'package:budgeting_app/domain/models/saving_contribution.dart';
-import 'package:budgeting_app/domain/models/saving_goal.dart';
-import 'package:budgeting_app/domain/models/spend_transaction.dart';
+import 'package:budget_planner/domain/backup/backup_bundle.dart';
+import 'package:budget_planner/domain/models/cadence.dart';
+import 'package:budget_planner/domain/models/category.dart';
+import 'package:budget_planner/domain/models/expense.dart';
+import 'package:budget_planner/domain/models/income_category.dart';
+import 'package:budget_planner/domain/models/income_source.dart';
+import 'package:budget_planner/domain/models/saving_contribution.dart';
+import 'package:budget_planner/domain/models/saving_goal.dart';
+import 'package:budget_planner/domain/models/spend_transaction.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

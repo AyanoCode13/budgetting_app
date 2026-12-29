@@ -1,6 +1,6 @@
-import 'package:budgeting_app/data/cache/cached_list_loader.dart';
-import 'package:budgeting_app/data/cache/entity_list_cache.dart';
-import 'package:budgeting_app/domain/models/income_category.dart';
+import 'package:budget_planner/data/cache/cached_list_loader.dart';
+import 'package:budget_planner/data/cache/entity_list_cache.dart';
+import 'package:budget_planner/domain/models/income_category.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

@@ -1,4 +1,4 @@
-package com.budgeting.budgeting_app
+package com.budgeting.budget_planner
 
 import android.app.ActivityManager
 import android.content.Intent
@@ -10,7 +10,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterFragmentActivity() {
-    private val oauthChannel = "budgeting_app/oauth"
+    private val oauthChannel = "budget_planner/oauth"
     private var oauthResult: MethodChannel.Result? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {

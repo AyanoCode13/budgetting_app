@@ -50,7 +50,7 @@ The mobile app never opens a Postgres connection.
 5. Put the same Web Client ID in `tool/local.env` as `GOOGLE_CLIENT_ID` (secret stays in Neon only).
 6. **Also create an OAuth Android client** (required for `google_sign_in` on device; missing SHA-1 shows as `[16] Account reauth failed`):
    - Application type: **Android**
-   - Package name: `com.budgeting.budgeting_app`
+   - Package name: `com.budgeting.budget_planner`
    - SHA-1 (debug keystore): run  
      `keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android -keypass android`  
      and paste the **SHA1** value (colons included is fine).
@@ -164,7 +164,7 @@ Long-press the home screen → Widgets → **Budget Planner** → **Left to spen
 
 Sources live under `ios/LeftToSpendWidget/` (kind `LeftToSpendWidget`), embedded by the Runner target.
 
-1. In [Apple Developer](https://developer.apple.com/account/) (or Xcode → Signing & Capabilities), enable the **App Group** `group.com.budgeting.budgetingApp` on both **Runner** and **LeftToSpendWidgetExtension**.
+1. In [Apple Developer](https://developer.apple.com/account/) (or Xcode → Signing & Capabilities), enable the **App Group** `group.com.budgeting.budgetPlanner` on both **Runner** and **LeftToSpendWidgetExtension**.
 2. Open `ios/Runner.xcworkspace` in Xcode, select your team for both targets, then run on a device/simulator.
 3. Add the widget: long-press home screen → **Edit** → **Add Widget** → **Left to spend**.
 

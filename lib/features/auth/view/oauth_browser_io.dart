@@ -8,7 +8,7 @@ import '../../../data/auth/auth_client.dart';
 const _callbackPort = 8787;
 const oauthCallbackURL = 'http://127.0.0.1:$_callbackPort/auth/callback';
 
-const _oauthChannel = MethodChannel('budgeting_app/oauth');
+const _oauthChannel = MethodChannel('budget_planner/oauth');
 
 /// Opens a Custom Tab / system browser for Neon→Google OAuth and waits for the
 /// callback on a local loopback HTTP server. When the callback arrives, the
@@ -98,7 +98,7 @@ String _callbackHtml({
   const intent = 'intent:#Intent;'
       'action=android.intent.action.MAIN;'
       'category=android.intent.category.LAUNCHER;'
-      'package=com.budgeting.budgeting_app;'
+      'package=com.budgeting.budget_planner;'
       'end';
   final openLink = openApp
       ? '<p><a href="$intent">Open Budget</a></p>'
