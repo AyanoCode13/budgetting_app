@@ -98,6 +98,7 @@
   "deleteCategoryBody": "\"{name}\" löschen? Zugehörige Ausgaben müssen zuerst entfernt werden.",
   "account": "Konto",
   "settings": "Einstellungen",
+  "privacyPolicy": "Datenschutzerklärung",
   "budgetRolloverUsesActuals": "Budgets aus Ist-Ausgaben übertragen",
   "budgetRolloverUsesActualsHelp": "Unverbrauchte Kategorie-Envelopes nutzen erfasste Ausgaben. Aus = Übertragung aus dem Plan.",
   "categorySpendResetsMonthly": "Kategorieausgaben starten jeden Monat bei null. Übriges Budget wird übertragen.",

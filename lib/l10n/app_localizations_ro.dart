@@ -334,6 +334,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settings => 'Setări';
 
   @override
+  String get privacyPolicy => 'Politica de confidențialitate';
+
+  @override
   String get budgetRolloverUsesActuals =>
       'Reportează bugetele din cheltuieli reale';
 
