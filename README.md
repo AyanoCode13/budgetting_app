@@ -74,6 +74,19 @@ flutter run \
 
 Keep `tool/local.env` gitignored (never commit `DATABASE_URL` passwords).
 
+### Play internal testing
+
+Release builds are signed with the upload key in `android/key.properties` and `android/upload-keystore.jks`. Both files stay gitignored. A release build fails if `android/key.properties` is missing.
+
+```bash
+flutter build appbundle --release \
+  --dart-define=NEON_DATA_API_URL=https://YOUR_ENDPOINT.apirest.../neondb/rest/v1 \
+  --dart-define=NEON_AUTH_URL=https://YOUR_ENDPOINT.neonauth.../neondb/auth \
+  --dart-define=GOOGLE_CLIENT_ID=xxxxx.apps.googleusercontent.com
+```
+
+Upload `build/app/outputs/bundle/release/app-release.aab` in Play Console under **Testing → Internal testing**. Keep the upload keystore: later Play updates must use the same key. Google Sign-In on the Play build needs an Android OAuth client for package `com.budgeting.budget_planner` and the upload certificate SHA-1.
+
 ### IDE run configs
 
 Add the same `--dart-define=...` values to your Run/Debug configuration.
