@@ -57,8 +57,9 @@ class BudgetCategory {
 }
 
 class CategorySeed {
-  const CategorySeed(this.name, [this.children = const []]);
+  const CategorySeed(this.name, [this.children = const [], this.iconKey]);
 
   final String name;
   final List<String> children;
+  final String? iconKey;
 }

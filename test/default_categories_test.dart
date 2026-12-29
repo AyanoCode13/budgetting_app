@@ -4,20 +4,22 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('new accounts seed only main categories', () {
-    expect(
-      defaultCategorySeeds.map((seed) => seed.name),
-      [
-        'Utilities',
-        'Groceries',
-        'Subscriptions',
-        'Gym',
-        'Investments',
-        'Savings',
-        'Transport',
-        'Housing',
-      ],
-    );
+    expect(defaultCategorySeeds.map((seed) => seed.name), [
+      'Utilities',
+      'Bills',
+      'Groceries',
+      'Subscriptions',
+      'Gym',
+      'Investments',
+      'Savings',
+      'Transport',
+      'Housing',
+    ]);
     expect(defaultCategorySeeds.every((seed) => seed.children.isEmpty), isTrue);
+    expect(
+      defaultCategorySeeds.firstWhere((seed) => seed.name == 'Bills').iconKey,
+      'bills',
+    );
   });
 
   test('legacy seeded children are recognized by parent and child name', () {

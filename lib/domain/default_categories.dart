@@ -2,14 +2,15 @@ import 'models/category.dart';
 
 /// Main categories seeded for new accounts. Users add their own subcategories.
 const defaultCategorySeeds = <CategorySeed>[
-  CategorySeed('Utilities'),
-  CategorySeed('Groceries'),
-  CategorySeed('Subscriptions'),
-  CategorySeed('Gym'),
-  CategorySeed('Investments'),
-  CategorySeed('Savings'),
-  CategorySeed('Transport'),
-  CategorySeed('Housing'),
+  CategorySeed('Utilities', [], 'utilities'),
+  CategorySeed('Bills', [], 'bills'),
+  CategorySeed('Groceries', [], 'cart'),
+  CategorySeed('Subscriptions', [], 'subscriptions'),
+  CategorySeed('Gym', [], 'gym'),
+  CategorySeed('Investments', [], 'chart'),
+  CategorySeed('Savings', [], 'savings'),
+  CategorySeed('Transport', [], 'car'),
+  CategorySeed('Housing', [], 'home'),
 ];
 
 /// Former default children, keyed by parent name. Used to clean existing accounts.

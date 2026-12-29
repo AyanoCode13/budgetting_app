@@ -67,7 +67,7 @@ class CategoryRepository {
     if (existing.isEmpty) {
       var sort = 0;
       for (final seed in defaultCategorySeeds) {
-        await create(name: seed.name, sortOrder: sort++);
+        await create(name: seed.name, sortOrder: sort++, iconKey: seed.iconKey);
       }
     }
     return removeLegacySeededSubcategories();

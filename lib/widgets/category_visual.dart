@@ -42,6 +42,11 @@ const categoryIconCatalog = <CategoryIconOption>[
     color: Color(0xFF0277BD),
   ),
   CategoryIconOption(
+    key: 'bills',
+    icon: Icons.receipt_long_outlined,
+    color: Color(0xFFF57F17),
+  ),
+  CategoryIconOption(
     key: 'cart',
     icon: Icons.shopping_cart_outlined,
     color: Color(0xFF2E7D32),
@@ -272,6 +277,10 @@ const _rules = <_Rule>[
       icon: Icons.electrical_services_outlined,
       color: Color(0xFF0277BD),
     ),
+  ),
+  _Rule(
+    ['bills', 'bill', 'invoice', 'invoices'],
+    CategoryVisual(icon: Icons.receipt_long_outlined, color: Color(0xFFF57F17)),
   ),
   _Rule(
     ['groceries', 'grocery', 'supermarket'],
